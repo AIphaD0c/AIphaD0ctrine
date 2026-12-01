@@ -33,6 +33,9 @@ def optimize_assets(root: Path) -> dict[str, int]:
                 if image.mode not in {"RGB", "RGBA"}:
                     image = image.convert("RGBA" if "A" in image.getbands() else "RGB")
                 image.save(target, "WEBP", quality=86, method=6)
+        except PermissionError:
+            # A build permission regression must fail CI, not silently skip images.
+            raise
         except (OSError, ValueError, UnidentifiedImageError) as exc:
             target.unlink(missing_ok=True)
             print(f"SKIP {source.relative_to(root)}: {exc}")
