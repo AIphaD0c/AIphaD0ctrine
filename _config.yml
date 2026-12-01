@@ -6,3 +6,20 @@ lang: en
 markdown: kramdown
 plugins:
   - jekyll-sitemap
+
+# Keep source code, tests, and draft archives out of the public Jekyll output.
+exclude:
+  - AIphaD0m/
+  - scripts/
+  - tests/
+  - docs/
+  - .github/
+  - .gitignore
+  - requirements-site.txt
+  - Gemfile
+  - Gemfile.lock
+  - node_modules/
+  - vendor/
+  - vial1_static.md
+  - vial2_static.md
+  - vial3_static.md
