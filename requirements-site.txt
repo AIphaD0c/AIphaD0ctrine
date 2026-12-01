@@ -1,0 +1,2 @@
+# Used to optimize compiled Pages artifacts; no server-side runtime.
+Pillow==12.3.0
