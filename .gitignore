@@ -1,0 +1,17 @@
+# Jekyll site outputs and caches
+_site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+.bundle/
+vendor/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local artifacts
+.DS_Store
+*.log
