@@ -39,6 +39,9 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Restore build output ownership after Docker Jekyll
+        run: sudo chown -R "$(id -u):$(id -g)" _site
+
       - name: Make optimized images with original fallbacks
         run: python scripts/optimize_site_images.py --root _site
       - name: Verify built pages, images and sitemap
