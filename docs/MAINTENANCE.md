@@ -78,3 +78,55 @@ Local verification:
     python scripts/validate_catalog.py --source . --built _site
 
 Pages Source was changed to GitHub Actions on 2026-12-01.
+
+
+## Phase C1 — Public release and platform link monitoring
+
+GitHub Actions workflow: `.github/workflows/c1-link-monitor.yml`.
+It runs daily at 05:37 UTC (a GitHub best-effort schedule), on
+`workflow_dispatch`, and after changes to monitored canonical metadata.
+Pull requests run offline tests only; external probes and issue writes are
+limited to the `main` branch.
+
+C1 reads these **canonical**, manually verified destinations:
+- `_data/artist_platforms.yml`: AIphaD0c's registered SoundCloud and
+  YouTube public artist profiles (the homepage uses the same source).
+- `_data/vials.yml`: SoundCloud playlist for every VIAL.
+- `_signals/*.md`: optional `soundcloud_url`, `apple_music_url`, and
+  `spotify_url` for each track.
+
+Adding a new music URL to a signal **does not claim that it is live**.
+Only use an independently verified destination. Any omitted track
+link is recorded as `unregistered`, never as a lost or broken release.
+
+The report collects **HTTP reachability**, redirect destinations,
+HTTP status and outcomes by provider. A reachable HTML page is not
+proof that a track is playable or indexed by a streaming platform.
+Status 401/403/429, bot restrictions, redirected login pages,
+5xx and network errors are uncertain/transient rather than takedowns.
+
+An automatic GitHub Issue is opened only if the **same link** returns
+404/410 to both HEAD and GET on **two separate monitoring runs**.
+The issue asks for manual inspection. Existing C1 issues are deduplicated
+and closed after the original link becomes publicly reachable.
+No URLs, filenames, lyrics, artist names, or distribution metadata
+are ever edited by C1; corrections require an approved GitHub change.
+
+Review daily reports in:
+Actions → C1 music link monitor → latest run → Summary / Artifacts.
+Artifact `c1-link-report` contains `summary.md` and `link-status.json`.
+Artifacts are retained for 30 days; GitHub Issues persist.
+The workflow reads the previous artifact for a cross-run comparison.
+If history is unavailable, the next run is treated as a first observation,
+not as confirmation of an outage.
+
+### Local commands
+
+    python -m pip install -r requirements-site.txt
+    python -m unittest discover -s tests -p test_link_monitor.py -v
+    python scripts/check_release_links.py --offline --output c1-offline
+    python scripts/check_release_links.py --output c1-report
+    python scripts/sync_c1_issues.py --report c1-report/link-status.json --dry-run
+
+Never put personal access tokens, API keys or private playlists in the
+public registry. No external API credentials are required for C1.
