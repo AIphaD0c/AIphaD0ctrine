@@ -189,3 +189,120 @@ a:focus-visible {
   margin-top: 0.5rem;
 }
 
+/* C2: discreet archival navigation and mobile-friendly static search. */
+.archive-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1.4rem;
+  border-bottom: 1px solid #263847;
+  margin-bottom: 2rem;
+  padding: 0.1rem 0 0.9rem;
+  font-size: 0.86rem;
+  letter-spacing: 0.03em;
+}
+
+.archive-nav a {
+  text-decoration: none;
+  border-bottom: 1px solid #516777;
+}
+
+.signal-search {
+  margin: 1.6rem 0 2.2rem;
+}
+
+.signal-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid #263847;
+}
+
+.search-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1 1 16rem;
+}
+
+.search-filter {
+  flex: 0 1 9rem;
+}
+
+.search-control label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.search-control input,
+.search-control select,
+.signal-search-form button {
+  box-sizing: border-box;
+  min-height: 2.8rem;
+  padding: 0.55rem 0.7rem;
+  background: #070e14;
+  border: 1px solid #526677;
+  border-radius: 2px;
+  color: #e8f4ff;
+  font: inherit;
+}
+
+.signal-search-form button {
+  background: #172630;
+  cursor: pointer;
+  min-width: 6rem;
+}
+
+.signal-search-form button:hover,
+.signal-search-form button:focus-visible {
+  background: #263d4d;
+}
+
+.search-control input:focus-visible,
+.search-control select:focus-visible {
+  outline: 2px solid #e8f4ff;
+  outline-offset: 3px;
+}
+
+.search-status,
+.search-privacy {
+  font-size: 0.87rem;
+  color: #bdd2e2;
+}
+
+.search-result-list {
+  padding: 0;
+  list-style: none;
+}
+
+.search-result {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #263847;
+}
+
+.search-result > a {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.search-result-vial {
+  margin-left: 0.8rem;
+  font-size: 0.8rem;
+  color: #bdd2e2;
+}
+
+.search-excerpt {
+  color: #c3d6e5;
+  margin: 0.5rem 0 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .archive-nav { justify-content: flex-start; }
+  .search-filter { flex: 1 1 10rem; }
+  .signal-search-form button { width: 100%; }
+}
+

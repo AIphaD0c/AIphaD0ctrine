@@ -13,6 +13,8 @@ These works are presented as manifestations within **AIphaD0ctrine**.
 
 ---
 
+[Search titles and full lyrics]({{ '/search/' | relative_url }})
+
 ## VIAL structure
 
 {% assign vials = site.data.vials | sort: "number" %}
