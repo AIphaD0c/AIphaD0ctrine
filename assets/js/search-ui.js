@@ -6,7 +6,7 @@
   var vialInput = document.getElementById("signal-vial");
   var resultArea = document.getElementById("signal-results");
   var statusArea = document.getElementById("signal-search-status");
-  var shell = document.getElementById("signal-search");
+  var shell = document.getElementById("signal-search-app");
   var search = window.AIphaD0ctrineSearch;
   if (!form || !queryInput || !vialInput || !resultArea || !statusArea || !shell || !search) return;
 
