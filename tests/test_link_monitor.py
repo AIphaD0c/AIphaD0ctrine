@@ -1,0 +1,151 @@
+"""C1 tests use deterministic stubs: no streaming provider is contacted."""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from check_release_links import Target, build_report, load_targets, probe, trusted_url
+from sync_c1_issues import issue_marker, sync
+
+
+SC = "https://soundcloud.com/aipha-d0c/sets/first"
+YT = "https://youtube.com/@AIphaD0c"
+
+
+class FakeRequests:
+    def __init__(self, responses):
+        self.responses = responses
+        self.calls = []
+
+    def __call__(self, url, method):
+        self.calls.append((url, method))
+        return self.responses[(url, method)]
+
+
+class C1Tests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "_data").mkdir()
+        (self.root / "_signals").mkdir()
+        (self.root / "_data/artist_platforms.yml").write_text(
+            'artist: "AIphaD0c"\nprofiles:\n'
+            '  soundcloud: "https://soundcloud.com/aipha-d0c"\n'
+            '  youtube: "https://youtube.com/@AIphaD0c"\n', encoding="utf-8"
+        )
+        (self.root / "_data/vials.yml").write_text(
+            f'- number: 1\n  soundcloud_url: "{SC}"\n', encoding="utf-8"
+        )
+        (self.root / "_signals/first.md").write_text(
+            '---\ntitle: "One into two"\nvial: 1\norder: 1\n'
+            'layout: signal\nlyrics_status: archived\n---\n\nJust happened.\n',
+            encoding="utf-8",
+        )
+
+    def test_registered_urls_and_unregistered_slots_are_distinct(self):
+        targets, coverage = load_targets(self.root)
+        self.assertEqual(len(targets), 3)
+        self.assertEqual(coverage["signals"], 1)
+        self.assertEqual(coverage["vials"], 1)
+        self.assertEqual(coverage["track_unregistered_soundcloud"], 1)
+        self.assertEqual(coverage["track_unregistered_spotify"], 1)
+        self.assertEqual(coverage["track_unregistered_apple_music"], 1)
+
+    def test_invalid_provider_url_rejected_by_exact_host(self):
+        self.assertTrue(trusted_url(YT, "youtube"))
+        self.assertFalse(trusted_url("https://soundcloud.com.attacker.invalid/a", "soundcloud"))
+        self.assertFalse(trusted_url("http://soundcloud.com/a", "soundcloud"))
+        self.assertFalse(trusted_url("https://example.net/a", "apple_music"))
+        self.assertFalse(trusted_url("https://u:pass@soundcloud.com/a", "soundcloud"))
+        self.assertFalse(trusted_url("https://127.0.0.1/a", "youtube"))
+        (self.root / "_data/vials.yml").write_text(
+            '- number: 1\n  soundcloud_url: "https://soundcloud.com.attacker.invalid/a"\n',
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError):
+            load_targets(self.root)
+
+    def test_head_404_needs_get_confirmation(self):
+        fake = FakeRequests({
+            (SC, "HEAD"): (404, ""),
+            (SC, "GET"): (200, ""),
+        })
+        result = probe(SC, "soundcloud", requester=fake)
+        self.assertEqual(result["status"], "reachable")
+        self.assertEqual(fake.calls, [(SC, "HEAD"), (SC, "GET")])
+
+    def test_both_404_means_candidate_not_immediate_issue(self):
+        fake = FakeRequests({
+            (SC, "HEAD"): (404, ""),
+            (SC, "GET"): (404, ""),
+        })
+        result = probe(SC, "soundcloud", requester=fake)
+        self.assertEqual(result["status"], "not_found")
+        target = [Target("vial:1:soundcloud", "vial", "VIAL.1", "soundcloud", SC)]
+        first = build_report(target, {"signals": 1, "vials": 1}, None, requester=fake)
+        self.assertFalse(first["results"][0]["confirmed_missing"])
+        second = build_report(target, {"signals": 1, "vials": 1}, first, requester=fake)
+        self.assertTrue(second["results"][0]["confirmed_missing"])
+
+    def test_changed_url_never_inherits_missing_confirmation(self):
+        fake = FakeRequests({(SC, "HEAD"): (404, ""), (SC, "GET"): (404, "")})
+        target = [Target("vial:1:soundcloud", "vial", "VIAL.1", "soundcloud", SC)]
+        previous = {
+            "results": [{
+                "id": "vial:1:soundcloud", "url": "https://soundcloud.com/old/sets/first",
+                "status": "not_found",
+            }]
+        }
+        report = build_report(target, {"signals": 1, "vials": 1}, previous, requester=fake)
+        self.assertTrue(report["results"][0]["url_changed"])
+        self.assertFalse(report["results"][0]["confirmed_missing"])
+
+    def test_rate_limit_is_not_a_broken_music_link(self):
+        fake = FakeRequests({(SC, "HEAD"): (429, "")})
+        self.assertEqual(probe(SC, "soundcloud", requester=fake)["status"], "restricted")
+        self.assertEqual(fake.calls, [(SC, "HEAD")])
+
+    def test_cross_provider_redirect_is_uncertain(self):
+        fake = FakeRequests({(SC, "HEAD"): (302, "http://127.0.0.1/internal")})
+        self.assertEqual(probe(SC, "soundcloud", requester=fake)["status"], "uncertain")
+        self.assertEqual(fake.calls, [(SC, "HEAD")])
+
+    def test_in_provider_redirect_is_reachable(self):
+        nxt = "https://www.soundcloud.com/aipha-d0c/sets/first"
+        fake = FakeRequests({(SC, "HEAD"): (302, nxt), (nxt, "HEAD"): (200, "")})
+        res = probe(SC, "soundcloud", requester=fake)
+        self.assertEqual(res["status"], "reachable")
+        self.assertEqual(res["final_url"], nxt)
+
+    def test_issue_reconciliation_is_nondestructive_and_idempotent(self):
+        row = dict(id="vial:1:soundcloud", scope="vial", name="VIAL.1",
+                   platform="soundcloud", url=SC, status="not_found",
+                   http_status=404, confirmed_missing=True)
+        report = dict(schema_version=1, mode="live", checked_at_utc="2026-12-02T05:00:00+00:00",
+                      results=[row])
+        actions = sync(report, {}, repo="", token="", dry_run=True)
+        self.assertEqual(actions, ["CREATE issue: vial:1:soundcloud"])
+        existing = {row["id"]: {"number": 7, "body": issue_marker(row["id"])}}
+        actions = sync(report, existing, repo="", token="", dry_run=True)
+        self.assertEqual(actions, ["Already tracked: vial:1:soundcloud (#7)"])
+        row["status"] = "restricted"
+        self.assertEqual(sync(report, existing, repo="", token="", dry_run=True), [])
+        row["status"] = "reachable"
+        self.assertEqual(sync(report, existing, repo="", token="", dry_run=True),
+                         ["CLOSE recovered issue: vial:1:soundcloud (#7)"])
+
+    def test_offline_never_probes_external_services(self):
+        target = [Target("vial:1:soundcloud", "vial", "VIAL.1", "soundcloud", SC)]
+        report = build_report(target, {"signals": 1, "vials": 1}, None, offline=True)
+        self.assertEqual(report["mode"], "offline")
+        self.assertEqual(report["results"][0]["status"], "not_checked")
+        self.assertEqual(report["summary"]["confirmed_missing"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
