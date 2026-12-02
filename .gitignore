@@ -15,3 +15,9 @@ __pycache__/
 # Local artifacts
 .DS_Store
 *.log
+
+# Local or Actions-only C1 monitoring evidence
+c1-report/
+c1-offline/
+c1-previous.json
+c1-previous.zip

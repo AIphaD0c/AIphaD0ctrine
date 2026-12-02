@@ -1,0 +1,112 @@
+name: C1 music link monitor
+
+on:
+  schedule:
+    - cron: '37 5 * * *'  # 05:37 UTC; schedules are best-effort
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '_data/artist_platforms.yml'
+      - '_data/vials.yml'
+      - '_signals/**'
+      - 'scripts/check_release_links.py'
+      - 'scripts/sync_c1_issues.py'
+      - 'tests/test_link_monitor.py'
+      - '.github/workflows/c1-link-monitor.yml'
+  pull_request:
+    paths:
+      - '_data/artist_platforms.yml'
+      - '_data/vials.yml'
+      - '_signals/**'
+      - 'scripts/check_release_links.py'
+      - 'scripts/sync_c1_issues.py'
+      - 'tests/test_link_monitor.py'
+      - '.github/workflows/c1-link-monitor.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c1-link-monitor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Offline validation and regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-site.txt
+      - name: Install YAML parser
+        run: python -m pip install -r requirements-site.txt
+      - name: Run link monitor unit tests
+        run: python -m unittest discover -s tests -p test_link_monitor.py -v
+      - name: Validate canonical catalog
+        run: python scripts/validate_catalog.py --source .
+      - name: Validate monitored URLs without external requests
+        run: python scripts/check_release_links.py --offline --output c1-offline
+
+  monitor:
+    name: Public link checks and review-only issue alerts
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-site.txt
+      - name: Install YAML parser
+        run: python -m pip install -r requirements-site.txt
+      - name: Recover most recent C1 report (best effort)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          artifact_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=c1-link-report&per_page=50" \
+            --jq '.artifacts | map(select(.expired == false)) | .[0].id // empty' 2>/dev/null || true)"
+          if [[ -z "$artifact_id" ]]; then
+            echo "First monitored run: no prior report."
+            exit 0
+          fi
+          echo "Checking prior report artifact $artifact_id"
+          if ! gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" > c1-previous.zip; then
+            echo "Prior artifact inaccessible; run will be treated as baseline."
+            exit 0
+          fi
+          if unzip -tq c1-previous.zip >/dev/null 2>&1; then
+            unzip -p c1-previous.zip link-status.json > c1-previous.json || rm -f c1-previous.json
+          else
+            echo "Prior artifact ZIP is invalid; run will be treated as baseline."
+          fi
+      - name: Check public SoundCloud / Spotify / Apple Music / YouTube links
+        run: python scripts/check_release_links.py --previous c1-previous.json --output c1-report
+      - name: Upload C1 evidence (JSON and readable report)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: c1-link-report
+          path: c1-report/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open or resolve issues for repeatedly missing links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/sync_c1_issues.py --report c1-report/link-status.json
