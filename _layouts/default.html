@@ -23,6 +23,7 @@
 
   <title>{{ page_title | strip | escape }}</title>
   <meta name="description" content="{{ page_description | strip | escape }}">
+  {% if page.robots %}<meta name="robots" content="{{ page.robots | escape }}">{% endif %}
   <link rel="canonical" href="{{ canonical_url }}">
 
   <meta property="og:type" content="{% if page.layout == 'signal' %}music.song{% else %}website{% endif %}">
@@ -55,6 +56,11 @@
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 </head>
 <body>
+  <nav class="archive-nav" aria-label="Archive navigation">
+    <a href="{{ '/' | relative_url }}">Transmission</a>
+    <a href="{{ '/lyrics/' | relative_url }}">Lyrics</a>
+    <a href="{{ '/search/' | relative_url }}">Search</a>
+  </nav>
   <main>
     {{ content }}
   </main>
