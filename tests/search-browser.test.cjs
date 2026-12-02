@@ -67,9 +67,21 @@ test("C2 compiled search initializes, filters lyrics and opens a song", { timeou
     });
     const page = await browser.newPage();
     const browserErrors = [];
-    page.on("pageerror", (error) => browserErrors.push(error.message));
+    page.on("pageerror", (error) => { browserErrors.push(error.message); console.error("Browser pageerror:", error.message); });
+    page.on("console", (message) => { if (message.type() === "error") console.error("Browser console:", message.text()); });
+    page.on("requestfailed", (request) => console.error("Browser request failed:", request.url(), request.failure()?.errorText));
+    page.on("response", (response) => { if (response.status() >= 400) console.error("Browser HTTP:", response.status(), response.url()); });
     const searchPath = prefix + "search/?q=HE%40T";
     await page.goto(address + searchPath, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(1100);
+    console.log("Search DOM state", await page.evaluate(() => ({
+      status: document.getElementById("signal-search-status")?.textContent,
+      app: document.getElementById("signal-search-app")?.getAttribute("data-index-url"),
+      heading: document.getElementById("signal-search")?.tagName,
+      registered: Boolean(window.AIphaD0ctrineSearch),
+      resultCount: document.querySelectorAll(".search-result").length,
+      scriptUrls: Array.from(document.scripts).map(s => s.src).filter(Boolean),
+    })));
     await page.waitForFunction(() => {
       const status = document.getElementById("signal-search-status");
       return status && /of 34 signals/.test(status.textContent);
