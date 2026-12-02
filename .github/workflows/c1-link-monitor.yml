@@ -88,7 +88,7 @@ jobs:
             exit 0
           fi
           echo "Checking prior report artifact $artifact_id"
-          if ! gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/__ARTIFACT_ID__/zip" > c1-previous.zip; then
+          if ! gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" > c1-previous.zip; then
             echo "Prior artifact inaccessible; run will be treated as baseline."
             exit 0
           fi
