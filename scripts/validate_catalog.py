@@ -140,7 +140,7 @@ def plain_text(markup: str) -> str:
     parser = TextExtractor()
     parser.feed(markup)
     parser.close()
-    return re.sub(r"\\s+", " ", " ".join(parser.parts)).strip()
+    return re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
 
 
 def built_catalog(built: Path, vials: list[dict], signals: list[dict]) -> list[str]:
