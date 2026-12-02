@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 import argparse
-import html
 import json
 import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -125,8 +125,22 @@ def check_url(value: object, domain: str, where: str, errors: list[str]) -> None
         errors.append(f"{where}: URL must be HTTPS on {domain}")
 
 
+class TextExtractor(HTMLParser):
+    """Read text from compiled HTML without regex-based tag sanitization."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+
+    def handle_data(self, data: str) -> None:
+        self.parts.append(data)
+
+
 def plain_text(markup: str) -> str:
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", " ", markup))).strip()
+    parser = TextExtractor()
+    parser.feed(markup)
+    parser.close()
+    return re.sub(r"\\s+", " ", " ".join(parser.parts)).strip()
 
 
 def built_catalog(built: Path, vials: list[dict], signals: list[dict]) -> list[str]:
