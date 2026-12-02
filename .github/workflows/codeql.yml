@@ -32,3 +32,26 @@ jobs:
           queries: security-extended
       - name: Analyze Python code
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+
+      - name: Summarize CodeQL SARIF findings
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          folder = Path(os.environ["RUNNER_WORKSPACE"]) / "results"
+          files = sorted(folder.glob("*.sarif"))
+          print(f"CodeQL SARIF files: {len(files)}")
+          for path in files:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              for run in data.get("runs", []):
+                  for result in run.get("results", []):
+                      rule = result.get("ruleId", "unknown")
+                      message = result.get("message", {}).get("text", "")
+                      loc = (result.get("locations") or [{}])[0].get("physicalLocation", {})
+                      artifact = loc.get("artifactLocation", {}).get("uri", "")
+                      line = loc.get("region", {}).get("startLine", "")
+                      print(f"SECURITY FINDING {rule} at {artifact}:{line} — {message[:240]}")
+          PY

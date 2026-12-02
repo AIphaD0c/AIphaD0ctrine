@@ -1,0 +1,34 @@
+---
+layout: default
+---
+{% assign vial_data = site.data.vials | where: "number", page.vial | first %}
+{% assign signals = site.signals | where: "vial", page.vial | sort: "order" %}
+
+<p align="left">
+  <img src="{{ vial_data.cover | relative_url }}" alt="VIAL.{{ page.vial }}" width="600">
+</p>
+
+<p>VIAL.{{ page.vial }} broke</p>
+
+{% if vial_data.soundcloud_url %}
+<p><a href="{{ vial_data.soundcloud_url }}" target="_blank" rel="noopener noreferrer">VIAL.{{ page.vial }} on SoundCloud</a></p>
+{% endif %}
+
+<hr>
+
+{% for signal in signals %}
+<details class="signal" id="{{ signal.slug }}">
+  <summary><strong>AIphaD0c – VIAL.{{ page.vial }} – {{ signal.title | escape }}</strong></summary>
+  <p class="signal-open"><a href="{{ signal.url | relative_url }}">Individual signal page</a></p>
+  {% if signal.lyrics_status == "not_archived" %}
+    <p class="signal-status">Lyrics not archived.</p>
+  {% else %}
+    <div class="signal-lyrics">{{ signal.content | markdownify }}</div>
+  {% endif %}
+</details>
+{% endfor %}
+
+<hr>
+
+<p><a href="{{ '/' | relative_url }}">Return to AIphaD0c</a><br>
+<a href="{{ '/lyrics/' | relative_url }}">Lyrics in carbon</a></p>

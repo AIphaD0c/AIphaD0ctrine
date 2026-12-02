@@ -1,0 +1,35 @@
+---
+layout: default
+---
+{% assign vial_data = site.data.vials | where: "number", page.vial | first %}
+<article class="individual-signal">
+  <p class="signal-meta">AIphaD0c · VIAL.{{ page.vial }}</p>
+  <h1>{{ page.title | escape }}</h1>
+
+  <p><a href="{{ '/vial' | append: page.vial | append: '.html' | relative_url }}">
+    <img src="{{ vial_data.cover | relative_url }}" alt="VIAL.{{ page.vial }} cover" width="480">
+  </a></p>
+
+  {% if page.lyrics_status == "not_archived" %}
+    <p class="signal-status">Lyrics not archived.</p>
+  {% else %}
+    <div class="signal-lyrics">{{ content }}</div>
+  {% endif %}
+
+  <hr>
+
+  <p><a href="{{ '/vial' | append: page.vial | append: '.html' | relative_url }}">Back to VIAL.{{ page.vial }}</a></p>
+  {% if page.soundcloud_url %}
+  <p><a href="{{ page.soundcloud_url }}" target="_blank" rel="noopener noreferrer">Listen on SoundCloud</a></p>
+  {% endif %}
+  {% if page.apple_music_url %}
+  <p><a href="{{ page.apple_music_url }}" target="_blank" rel="noopener noreferrer">Listen on Apple Music</a></p>
+  {% endif %}
+  {% if page.spotify_url %}
+  <p><a href="{{ page.spotify_url }}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a></p>
+  {% endif %}
+  {% if vial_data.soundcloud_url %}
+  <p><a href="{{ vial_data.soundcloud_url }}" target="_blank" rel="noopener noreferrer">VIAL.{{ page.vial }} on SoundCloud</a></p>
+  {% endif %}
+  <p><a href="{{ '/lyrics/' | relative_url }}">All signals</a></p>
+</article>

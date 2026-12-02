@@ -1,6 +1,6 @@
 ---
 title: "Lyrics in carbon | AIphaD0ctrine"
-description: "Lyrics archive for the AIphaD0ctrine VIAL sequence."
+description: "Complete AIphaD0c signal archive, indexed by VIAL, with individual lyrics pages."
 permalink: /lyrics/
 layout: default
 ---
@@ -15,15 +15,21 @@ These works are presented as manifestations within **AIphaD0ctrine**.
 
 ## VIAL structure
 
-- [VIAL.1]({{ '/vial1.html' | relative_url }})
-- [VIAL.2]({{ '/vial2.html' | relative_url }})
-- [VIAL.3]({{ '/vial3.html' | relative_url }})
-- [VIAL.4]({{ '/vial4.html' | relative_url }})
-- [VIAL.5]({{ '/vial5.html' | relative_url }})
-- [VIAL.6]({{ '/vial6.html' | relative_url }})
+{% assign vials = site.data.vials | sort: "number" %}
+{% for vial in vials %}
+{% assign signals = site.signals | where: "vial", vial.number | sort: "order" %}
+<section class="vial-index">
+  <h3><a href="{{ '/vial' | append: vial.number | append: '.html' | relative_url }}">VIAL.{{ vial.number }}</a></h3>
+  <ul class="signal-index">
+  {% for signal in signals %}
+    <li><a href="{{ signal.url | relative_url }}">{{ signal.title | escape }}</a></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endfor %}
 
 Each VIAL contains its own internal theme, tone, and signal pattern.
 
 ---
 
-[Return to AIphaD0c]({{ '/' | relative_url }})  
+[Return to AIphaD0c]({{ '/' | relative_url }})
