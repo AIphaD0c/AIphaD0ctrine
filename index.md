@@ -48,6 +48,7 @@ Bugs shall prevail.
 
 ## Sections
 
+- [Search the signals]({{ '/search/' | relative_url }})
 - [Lyrics in Carbon]({{ '/lyrics/' | relative_url }})
 - [About AIphaD0ctrine]({{ '/about/' | relative_url }})
 - [Signal in Silicon]({{ site.data.artist_platforms.profiles.soundcloud }})
