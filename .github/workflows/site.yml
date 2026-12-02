@@ -62,6 +62,10 @@ jobs:
           path: c2-report/
           if-no-files-found: ignore
           retention-days: 30
+      - name: Install headless Chrome test driver
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.59.1
+      - name: Browser smoke-test generated search form
+        run: node --test tests/search-browser.test.cjs
       # Legacy branch publishing remains active until Source = GitHub Actions.
       - name: Detect current Pages publication source
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

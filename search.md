@@ -11,7 +11,7 @@ robots: "noindex, follow"
 
 Find a signal in the carbon archive. Search titles, words from the lyrics, or VIAL numbers.
 
-<section class="signal-search" id="signal-search" data-index-url="{{ '/assets/search-index.json' | relative_url }}">
+<section class="signal-search" id="signal-search-app" data-index-url="{{ '/assets/search-index.json' | relative_url }}">
   <form role="search" id="signal-search-form" class="signal-search-form">
     <div class="search-control">
       <label for="signal-query">Search the signal</label>

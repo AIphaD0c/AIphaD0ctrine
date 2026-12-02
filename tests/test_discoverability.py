@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from audit_discoverability import audit_index, audit_head  # noqa: E402
+from audit_discoverability import audit_index, audit_head, audit_search_application  # noqa: E402
 
 ROOT_URL = "https://aiphad0c.github.io/AIphaD0ctrine/"
 SONG_URL = ROOT_URL + "signals/muscle-fatness/"
@@ -87,6 +87,38 @@ class C2AuditTests(unittest.TestCase):
     def test_missing_og_cover_is_detected(self) -> None:
         problems, _ = audit_head(head(cover=False), SONG_URL, require_art=True)
         self.assertTrue(any("cover" in e for e in problems))
+
+
+    def test_jekyll_heading_duplicate_id_blocks_search(self) -> None:
+        markup = (
+            '<h1 id="signal-search">Signal search</h1>'
+            '<section id="signal-search" data-index-url="/AIphaD0ctrine/assets/search-index.json">'
+            '<form id="signal-search-form"></form>'
+            '<input id="signal-query"><select id="signal-vial"></select>'
+            '<div id="signal-results"></div><p id="signal-search-status"></p></section>'
+        )
+        self.assertTrue(audit_search_application(markup))
+
+    def test_unique_search_shell_accepts_heading_slug(self) -> None:
+        markup = (
+            '<h1 id="signal-search">Signal search</h1>'
+            '<section id="signal-search-app" data-index-url="/AIphaD0ctrine/assets/search-index.json">'
+            '<form id="signal-search-form"></form>'
+            '<input id="signal-query"><select id="signal-vial"></select>'
+            '<div id="signal-results"></div><p id="signal-search-status"></p></section>'
+        )
+        self.assertEqual(audit_search_application(markup), [])
+
+    def test_duplicated_real_search_app_id_fails(self) -> None:
+        markup = (
+            '<h1 id="signal-search-app">Signal search</h1>'
+            '<section id="signal-search-app" data-index-url="/AIphaD0ctrine/assets/search-index.json">'
+            '<form id="signal-search-form"></form>'
+            '<input id="signal-query"><select id="signal-vial"></select>'
+            '<div id="signal-results"></div><p id="signal-search-status"></p></section>'
+        )
+        self.assertTrue(any("Duplicate" in message for message in audit_search_application(markup)))
+
 
 
 if __name__ == "__main__":

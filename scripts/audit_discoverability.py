@@ -117,6 +117,41 @@ class HeadScanner(HTMLParser):
         return items[0] if items else ""
 
 
+class SearchAppScanner(HTMLParser):
+    """Catch duplicate IDs and missing client-side search initialization markers."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.identifiers: Counter[str] = Counter()
+        self.index_url: str | None = None
+
+    def handle_starttag(self, tag: str, attributes: list[tuple[str, str | None]]) -> None:
+        attrs = dict(attributes)
+        identifier = attrs.get("id")
+        if identifier:
+            self.identifiers[identifier] += 1
+        if tag == "section" and identifier == "signal-search-app":
+            self.index_url = attrs.get("data-index-url")
+
+
+def audit_search_application(markup: str) -> list[str]:
+    parser = SearchAppScanner()
+    parser.feed(markup)
+    errors = [
+        f"Duplicate HTML ID: {identifier}"
+        for identifier, count in parser.identifiers.items() if count > 1
+    ]
+    if parser.identifiers["signal-search-app"] != 1:
+        errors.append("Search application container must have exactly one unique ID")
+    if parser.index_url != "/AIphaD0ctrine/assets/search-index.json":
+        errors.append("Search application is not bound to the catalog index")
+    for identifier in ("signal-search-form", "signal-query", "signal-vial",
+                       "signal-results", "signal-search-status"):
+        if parser.identifiers[identifier] != 1:
+            errors.append(f"Search control missing or non-unique: {identifier}")
+    return errors
+
+
 def audit_head(markup: str, expected_canonical: str, *, indexable: bool = True,
                require_art: bool = False) -> tuple[list[str], list[str]]:
     parser = HeadScanner()
@@ -192,6 +227,7 @@ def audit(root: Path, source: Path) -> dict:
         errors.append("Interactive search page missing")
     else:
         content = search_page.read_text(encoding="utf-8")
+        errors.extend("search/: " + issue for issue in audit_search_application(content))
         problems, notices = audit_head(content, BASE_URL + "search/",
                                        indexable=False)
         errors.extend("search/: " + issue for issue in problems)
