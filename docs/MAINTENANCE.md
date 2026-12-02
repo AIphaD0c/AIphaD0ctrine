@@ -189,3 +189,57 @@ generated `_site` pages before deployment. It loads a query for HE@T,
 searches a phrase from Muscle & Fatness, clicks the result, and checks
 that the song page loads. The smoke test, not just unit tests of the search
 ranking function, is a required publication gate.
+
+
+## Phase C3 — External signal observations
+
+C3 is a technical evidence feed for the existing daily AIphaD0c visibility
+monitor, not an additional notification system. C1 tracks registered links;
+C2 tracks crawl readiness; C3 observes external services. The three states
+are independent: registered publication link (not proof of playback),
+observed external discoverability, and independent detection requiring review.
+
+The initial adapters are Apple/iTunes catalog search (FI and US storefronts)
+and MusicBrainz recording search, with exact normalized artist and track
+matching. These are catalog observations, never independent endorsements.
+Optional Brave Search web API supports broader discovery, including artist,
+project and PETA_FAB queries daily and eight canonical track queries per UTC
+day. The current 34-track catalog is covered in five consecutive days; missed
+runs may affect coverage. Search results must contain an artist/project
+identifier, not just a generic title. Own registered links, own website/profile
+paths and platform catalog results cannot become independent mentions.
+Known promotion phrases are excluded; playlist and other external results
+are review candidates, not automatically verified organic mentions.
+Review ownership, date, independence, context and significance before
+treating a candidate as an organic mention. No snippets are saved, only minimal
+evidence fields. Provider dates may be missing or reflect release rather than
+mention dates. First-seen time is observation time, not publication time.
+
+Add an authorized Brave API key to the repository Actions secret
+`BRAVE_SEARCH_API_KEY` to enable broad web queries. Without it, Brave is
+reported as not configured; free catalog adapters still run. No search-engine
+scraping, visitor analytics, private accounts or write access to streaming
+services are used. Google/Bing index and ranking data, Spotify private analytics,
+and playlist authorship are not measured.
+
+The workflow runs daily at 04:20 UTC, on relevant main pushes and manual
+dispatch, with offline validation only on pull requests. Network failures
+are recorded as unavailable, never as evidence of absent signals. Artifacts
+contain `observations.json` and `summary.md` for 30 days; a rolling URL ledger
+(maximum 5000 entries) is restored from the latest main-branch artifact to
+deduplicate observations across runs. Loss of artifact history resets the
+baseline; new means new relative to retained history, not first-ever online.
+The daily ChatGPT monitoring task is not modified or automatically connected.
+
+Because the repository is public, treat report artifacts as potentially public.
+Do not insert credentials, private links, personal data or raw search snippets.
+C3 does not edit canonical content, publish candidates to Pages, open issues
+or create external posts. The only output is workflow summary/artifacts.
+The public website remains unchanged.
+
+Local checks:
+
+    python -m unittest discover -s tests -p test_external_signals.py -v
+    python scripts/observe_external_signals.py --offline --output c3-offline
+    python scripts/observe_external_signals.py --output c3-report
+
