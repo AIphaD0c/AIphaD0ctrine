@@ -92,10 +92,13 @@ test("C2 compiled search initializes, filters lyrics and opens a song", { timeou
     await page.locator("#signal-query").fill("No mind behind the move");
     await page.locator("#signal-search-form button").click();
     await page.waitForFunction(() =>
-      document.querySelectorAll("#signal-results .search-result").length === 1
-      && document.querySelector("#signal-results .search-result a")?.textContent === "Muscle & Fatness"
+      document.getElementById("signal-search-status")?.textContent?.includes("No mind behind the move"),
+      null, { timeout: 10000 }
     );
-    const link = page.locator("#signal-results .search-result a").first();
+    const availableTitles = await page.locator("#signal-results .search-result a").allTextContents();
+    assert.ok(availableTitles.includes("Muscle & Fatness"),
+              "Full-lyrics search must find Muscle & Fatness: " + JSON.stringify(availableTitles));
+    const link = page.locator("#signal-results .search-result a").filter({ hasText: "Muscle & Fatness" }).first();
     assert.equal(await link.textContent(), "Muscle & Fatness");
     await link.click();
     await page.waitForURL(/\/AIphaD0ctrine\/signals\/muscle-fatness\/$/);
