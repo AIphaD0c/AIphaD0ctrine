@@ -73,7 +73,7 @@ test("C2 compiled search initializes, filters lyrics and opens a song", { timeou
     await page.waitForFunction(() => {
       const status = document.getElementById("signal-search-status");
       return status && /of 34 signals/.test(status.textContent);
-    }, { timeout: 12000 });
+    }, null, { timeout: 12000 });
     assert.equal(await page.locator("#signal-search-app").count(), 1);
     assert.equal(await page.locator("#signal-results .search-result a").first().textContent(), "HE@T");
 
