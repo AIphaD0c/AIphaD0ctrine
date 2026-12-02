@@ -61,7 +61,7 @@ class CatalogTests(unittest.TestCase):
         self.write_signal("first", 1, "The pattern stayed.",
                           extra='spotify_url: "http://example.invalid/track"\n')
         *_, problems = source_catalog(self.root)
-        self.assertTrue(any("spotify.com" in p for p in problems))
+        self.assertIn("first.md/spotify_url: URL must be HTTPS on spotify.com", problems)
 
     def test_missing_compiled_page_fails(self) -> None:
         vials, signals, problems = source_catalog(self.root)
