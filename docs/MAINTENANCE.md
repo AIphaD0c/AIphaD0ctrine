@@ -174,3 +174,18 @@ Local checks:
     python -m unittest discover -s tests -p 'test_*.py' -v
     node --test tests/search-core.test.cjs
     python scripts/audit_discoverability.py --source . --root _site
+
+
+### C2 browser search regression (2026-12-02)
+
+Kramdown/Jekyll assigns `id="signal-search"` to the heading
+`# Signal search`. The client application must have a different identifier,
+`id="signal-search-app"`, otherwise `getElementById` selects the heading
+and initialization fails. The C2 audit now rejects duplicate IDs and
+a missing catalog binding in the **rendered** HTML.
+
+The Pages build runs a Chrome/Playwright end-to-end smoke test against its
+generated `_site` pages before deployment. It loads a query for HE@T,
+searches a phrase from Muscle & Fatness, clicks the result, and checks
+that the song page loads. The smoke test, not just unit tests of the search
+ranking function, is a required publication gate.
