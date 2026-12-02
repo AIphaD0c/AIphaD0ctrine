@@ -21,3 +21,6 @@ c1-report/
 c1-offline/
 c1-previous.json
 c1-previous.zip
+
+# C2 build-only, never committed search audit evidence
+c2-report/
