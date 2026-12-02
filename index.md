@@ -18,45 +18,48 @@ Only signal.
 
 ## Current transmission
 
-**AIphaD0ctrine** is a concept structure built from lyrics, sound, image, and recurrence.  
-The works do not launch. They appear.  
+**AIphaD0ctrine** is a concept structure built from lyrics, sound, image, and recurrence.
+The works do not launch. They appear.
 
 VIALs break.
 Signals appear.
 Transmissions are detected.
 
-## VIAL.6 broke.
+{% assign current_vial_data = site.data.vials | sort: "number" | last %}
+{% assign current_signals = site.signals | where: "vial", current_vial_data.number | sort: "order" %}
 
-One cell divides. A molecule escapes. An old mutation finds its moment.  
-Seeds become mustard. A pig becomes ham. Someone asks for more.  
+## VIAL.{{ current_vial_data.number }} broke.
 
-VIAL.6 follows signals through matter, bodies, machines, and the hands that keep reaching.  
-Micropenem moves through the water. Bustard passes from seed to plate.  
-50me again changes the appetite. Riff Rough finds its shape at the receiving end.  
-Watch keeps time as the watch changes hands. HE@T counts each gain and resets the price.  
-OBDICTION: The pleasure left. The pattern stayed.  
+{% if current_vial_data.intro %}
+{{ current_vial_data.intro }}
+{% endif %}
 
-The same small motion acquires a different consequence.  
-Division continues. The second hand moves on. Wanting finds another object.  
+VIAL.{{ current_vial_data.number }} follows signals through matter, bodies, machines, and the hands that keep reaching.
 
-[Enter VIAL.6]({{ '/vial6.html' | relative_url }})
+<ul class="signal-index">
+{% for signal in current_signals %}
+  <li><a href="{{ signal.url | relative_url }}">{{ signal.title | escape }}</a></li>
+{% endfor %}
+</ul>
+
+[Enter VIAL.{{ current_vial_data.number }}]({{ '/vial' | append: current_vial_data.number | append: '.html' | relative_url }})
 
 Bugs shall prevail.
 
 ## Sections
 
-- [Lyrics in Carbon](lyrics.md)
-- [About AIphaD0ctrine](about.md)
+- [Lyrics in Carbon]({{ '/lyrics/' | relative_url }})
+- [About AIphaD0ctrine]({{ '/about/' | relative_url }})
 - [Signal in Silicon](https://soundcloud.com/aipha-d0c)
 - [AIphaD0c on YouTube](https://youtube.com/@AIphaD0c)
-  
+
 ## Notice
 
-All lyrics on this site are original text associated with AIphaD0c.  
-Music may be generated, assisted, or carried through machine systems.  
+All lyrics on this site are original text associated with AIphaD0c.
+Music may be generated, assisted, or carried through machine systems.
 The signal remains the signal.
 
 ---
 
-**AIphaD0c**  
+**AIphaD0c**
 *Lyrics in carbon. Signal in silicon.*

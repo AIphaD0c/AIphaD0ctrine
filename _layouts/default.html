@@ -1,30 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" href="{{ '/favicon.ico?v=4' | relative_url }}" sizes="any">
-<link rel="icon" type="image/png" sizes="512x512" href="{{ '/favicon.png?v=4' | relative_url }}">
-<link rel="apple-touch-icon" href="{{ '/favicon.png?v=4' | relative_url }}">
+  <link rel="icon" href="{{ '/favicon.ico?v=4' | relative_url }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="512x512" href="{{ '/favicon.png?v=4' | relative_url }}">
+  <link rel="apple-touch-icon" href="{{ '/favicon.png?v=4' | relative_url }}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   {% assign page_title = page.title | default: site.title %}
   {% assign page_description = page.description | default: site.description %}
   {% assign canonical_url = page.url | absolute_url %}
+  {% assign share_image = nil %}
+  {% if page.layout == "signal" %}
+    {% capture page_title %}{{ page.title }} – VIAL.{{ page.vial }} | AIphaD0c{% endcapture %}
+    {% capture page_description %}{{ page.title }}: original lyrics from AIphaD0c VIAL.{{ page.vial }}. Lyrics in carbon. Signal in silicon.{% endcapture %}
+    {% assign vial_data = site.data.vials | where: "number", page.vial | first %}
+    {% assign share_image = vial_data.cover | absolute_url %}
+  {% elsif page.layout == "vial" %}
+    {% assign vial_data = site.data.vials | where: "number", page.vial | first %}
+    {% assign share_image = vial_data.cover | absolute_url %}
+  {% endif %}
 
-  <title>{{ page_title }}</title>
-
-  <meta name="description" content="{{ page_description | escape }}">
+  <title>{{ page_title | strip | escape }}</title>
+  <meta name="description" content="{{ page_description | strip | escape }}">
   <link rel="canonical" href="{{ canonical_url }}">
 
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="{{ page_title | escape }}">
-  <meta property="og:description" content="{{ page_description | escape }}">
+  <meta property="og:type" content="{% if page.layout == 'signal' %}music.song{% else %}website{% endif %}">
+  <meta property="og:title" content="{{ page_title | strip | escape }}">
+  <meta property="og:description" content="{{ page_description | strip | escape }}">
   <meta property="og:url" content="{{ canonical_url }}">
   <meta property="og:site_name" content="{{ site.title | escape }}">
+  {% if share_image %}<meta property="og:image" content="{{ share_image }}">{% endif %}
 
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="{{ page_title | escape }}">
-  <meta name="twitter:description" content="{{ page_description | escape }}">
+  <meta name="twitter:card" content="{% if share_image %}summary_large_image{% else %}summary{% endif %}">
+  <meta name="twitter:title" content="{{ page_title | strip | escape }}">
+  <meta name="twitter:description" content="{{ page_description | strip | escape }}">
+  {% if share_image %}<meta name="twitter:image" content="{{ share_image }}">{% endif %}
+
+  {% if page.layout == "signal" %}
+  {% capture album_name %}VIAL.{{ page.vial }}{% endcapture %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MusicRecording",
+    "name": {{ page.title | jsonify }},
+    "byArtist": {"@type": "MusicGroup", "name": {{ site.artist | jsonify }}},
+    "inAlbum": {"@type": "MusicAlbum", "name": {{ album_name | strip | jsonify }}},
+    "image": {{ share_image | jsonify }},
+    "url": {{ canonical_url | jsonify }}
+  }
+  </script>
+  {% endif %}
 
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 </head>

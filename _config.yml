@@ -23,3 +23,10 @@ exclude:
   - vial1_static.md
   - vial2_static.md
   - vial3_static.md
+
+# Phase B canonical signal catalog.
+artist: AIphaD0c
+collections:
+  signals:
+    output: true
+    permalink: /signals/:name/
