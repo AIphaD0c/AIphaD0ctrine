@@ -1,0 +1,23 @@
+---
+layout: null
+permalink: /assets/search-index.json
+sitemap: false
+---
+{% assign items = site.signals | sort: "title" %}
+{
+  "schema_version": 1,
+  "catalog": "AIphaD0ctrine",
+  "total": {{ items.size }},
+  "signals": [
+  {% for signal in items %}
+    {
+      "title": {{ signal.title | jsonify }},
+      "vial": {{ signal.vial }},
+      "order": {{ signal.order }},
+      "url": {{ signal.url | relative_url | jsonify }},
+      "lyrics_status": {{ signal.lyrics_status | jsonify }},
+      "lyrics": {{ signal.content | markdownify | strip_html | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+  {% endfor %}
+  ]
+}
