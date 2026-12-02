@@ -42,4 +42,4 @@ Find a signal in the carbon archive. Search titles, words from the lyrics, or VI
 [Browse the complete lyric archive]({{ '/lyrics/' | relative_url }})
 
 <script defer src="{{ '/assets/js/search-core.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/search-ui.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/search-ui.js' | relative_url }}?v=20261202a"></script>
