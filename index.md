@@ -50,8 +50,8 @@ Bugs shall prevail.
 
 - [Lyrics in Carbon]({{ '/lyrics/' | relative_url }})
 - [About AIphaD0ctrine]({{ '/about/' | relative_url }})
-- [Signal in Silicon](https://soundcloud.com/aipha-d0c)
-- [AIphaD0c on YouTube](https://youtube.com/@AIphaD0c)
+- [Signal in Silicon]({{ site.data.artist_platforms.profiles.soundcloud }})
+- [AIphaD0c on YouTube]({{ site.data.artist_platforms.profiles.youtube }})
 
 ## Notice
 
