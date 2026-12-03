@@ -83,7 +83,7 @@ Pages Source was changed to GitHub Actions on 2026-12-01.
 ## Phase C1 — Public release and platform link monitoring
 
 GitHub Actions workflow: `.github/workflows/c1-link-monitor.yml`.
-It runs daily at 05:37 UTC (a GitHub best-effort schedule), on
+It runs daily at 04:05 UTC (a GitHub best-effort schedule), on
 `workflow_dispatch`, and after changes to monitored canonical metadata.
 Pull requests run offline tests only; external probes and issue writes are
 limited to the `main` branch.
@@ -274,8 +274,8 @@ create pull requests or deploy the site. No additional API subscription
 or secret is required. GitHub Actions uses its normal read-only token
 to retrieve evidence.
 
-The workflow runs daily at 06:10 UTC (08:10 Finnish winter time,
-09:10 summer time), on manual dispatch and on relevant C4.1 main pushes.
+The workflow runs daily at 04:40 UTC (06:40 Finnish winter time,
+07:40 summer time), on manual dispatch and on relevant C4.1 main pushes.
 Pull requests run offline tests only. GitHub schedules are best-effort;
 C4.1 reads the latest completed main-branch runs at collection time,
 not necessarily all the runs scheduled for that calendar day.
@@ -391,7 +391,7 @@ Manual dispatch defaults to live=false. To activate a single live test:
    summary.md, retained 30 days). Public-repository artifacts are
    potentially public; do not use confidential evidence or commentary.
 
-No recurring paid model calls are configured. The C4.1 daily schedule
+C4.5 authorizes one scheduled model attempt per UTC day; see the C4.5 policy below. The C4.1 daily schedule
 and C3 Brave request budget are unchanged. GitHub token permissions
 remain contents:read and actions:read; credentials are scoped to their
 respective collection and inference steps. There is no tool access,
@@ -417,8 +417,8 @@ completed main-branch proposal run and the latest completed diagnostic
 run, validates their workflow identity and provenance, and refuses a
 failed, missing, stale or superseded source. It never silently falls back
 to an older live proposal. A dry run or empty findings does not authorize
-a change. Live proposals must come from the first attempt of an explicit
-manual C4.2 dispatch. The 48-hour freshness limit applies to both runs
+a change. Live proposals must come from the first attempt of an explicit manual
+C4.2 dispatch or the bounded C4.5 daily schedule. The 48-hour freshness limit applies to both runs
 and the underlying diagnostic contract. A new diagnostic run requires
 a new proposal before the old one may be reviewed by this gate.
 
@@ -488,9 +488,9 @@ do not create code changes or issues. Unproposed findings are not closed.
 
 Workflow: C4.4 controlled maintenance loop (c4-loop.yml). It runs after
 main-branch C4.3 completion, on relevant main pushes, manual dispatch and
-daily at 06:40 UTC. PRs run offline regression tests. The daily run is a
-review/feedback check, not an automatic paid model call. C4.2 live inference
-continues to require an explicit manual dispatch. A superseded or expired
+daily at 05:10 UTC. PRs run offline regression tests. The daily run is a
+review/feedback check, not an automatic paid model call. C4.2 live inference is permitted on the bounded C4.5 daily schedule or
+an explicit manual dispatch. A superseded or expired
 proposal will require a new C4.2 live run before new actions are possible.
 The C3 query budget is unchanged.
 
@@ -569,5 +569,73 @@ Local offline tests:
     python -m unittest discover -s tests -p test_maintenance_loop.py -v
 
 The governing design is unchanged: LLM proposes; deterministic code
-disposes; humans authorize. A complete daily loop without a manual model
-dispatch would require a separately authorized recurring inference policy.
+disposes; humans authorize. C4.5 adds the owner-authorized recurring inference and reporting policy below.
+
+
+## Phase C4.5 — Human interface and notifications
+
+The owner authorized daily bounded inference and reporting on 2026-12-03.
+The scheduled workflow chain is coordinated in UTC:
+C1 04:05, C3 04:20, C4.1 04:40, C4.2 04:55, C4.4 fallback 05:10,
+C4.5 fallback 05:18. C4.3 and C4.4 also follow their upstream workflows.
+C4.5 refreshes after C4.4 completes. GitHub schedules are best-effort;
+a delayed or incomplete chain is explicitly reported, not assumed healthy.
+The earlier schedule leaves time before the Finnish morning digest even
+during daylight saving time.
+
+C4.2's scheduled inference is limited to the first attempt of the earliest
+scheduled main-branch run of the current UTC day. It checks GitHub's run
+history and requires a completed diagnostic from the same UTC day before
+using the OpenAI key. Missing, delayed, ambiguous or incomplete history
+blocks the scheduled call. Reruns are dry runs. A failed daily attempt is
+not retried automatically. Manual live dispatches remain individually
+authorized and are additional to the scheduled budget. All original
+request, output, evidence and tool-access limits remain in force. There is
+no model call when there are no eligible findings. This is a per-day
+scheduled attempt cap, not an API account spending cap. C4.3 accepts
+the scheduled origin only for the first attempt and same-day evidence;
+all other gate and mutation restrictions remain unchanged.
+
+C4.5 is read-only. It retrieves the latest C4.1–C4.4 reports, reports
+their workflow and evidence status separately, recomputes the C4.4 plan,
+checks current main and compares it with the saved plan. A missing,
+failed, stale or superseded source cannot produce an actionable queue.
+It identifies matching draft/open/closed/merged maintenance PRs from
+their controlled marker and branch. Candidate rows include old and new
+destination (old only if safe to display), priority, finding, gate run,
+base commit, candidate ID, matching PRs and approval link. Candidates
+still require independent identity and public reachability verification
+in C4.4 preflight; C4.5 does not claim that verification has occurred.
+A matching earlier closed or merged PR is marked for review, not
+presented as a new approval request. Post-merge feedback uses C4.4's
+exact-revision C1/C2 evidence, not a playback or deployment claim.
+
+The GitHub workflow c4-human-interface.yml emits report.json and
+summary.md in artifact c45-human-report (30 days). It makes no
+OpenAI/Brave requests and has only read permissions. It cannot approve,
+open PRs, merge, alter content, or rotate credentials. Owner approval
+remains in C4.4: approve_pr=true with the current gate_run, base_commit
+and candidate_id, followed by human review and merge of the draft PR.
+
+The non-secret repository Actions variable OPENAI_KEY_EXPIRES_ON may
+contain an ISO date (YYYY-MM-DD). The initial default, 2027-01-02, is an
+estimate based on the owner's statement on 2026-12-03 that the key lasts
+30 days. Set or update the variable to the actual expiration date after
+each rotation; it is not the key itself. Warnings begin seven days
+before expiration, become urgent two days before, and remain expired
+until updated. No secret is read or its actual validity inferred from
+this date. A failed API call is distinct from an expiry-date warning.
+
+The existing ChatGPT AIphaD0c visibility task includes maintenance and
+approval reporting; the separate hourly P1 condition watch alerts
+only on new or materially changed verified critical findings. Both
+are read-only and preserve the owner approval boundary. Delivery and
+connector access in scheduled runs are best-effort and must be verified
+on their first runs. GitHub remains the authoritative evidence and
+approval surface.
+
+Local offline tests:
+
+    python -m unittest discover -s tests -p test_maintenance_reporting.py -v
+
+LLM proposes. Deterministic code disposes. Humans authorize.

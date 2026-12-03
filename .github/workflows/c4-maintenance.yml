@@ -2,7 +2,7 @@ name: C4.1 maintenance diagnostics
 
 on:
   schedule:
-    - cron: '10 6 * * *'  # 06:10 UTC; after C1 and C3 scheduled runs
+    - cron: '40 4 * * *'  # 04:40 UTC; after C1 and C3 scheduled runs
   workflow_dispatch:
   pull_request:
     paths:

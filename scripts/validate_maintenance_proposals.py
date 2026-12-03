@@ -160,9 +160,12 @@ def check(proposal, diagnostic, provenance, now):
             return result
         require(status == "review_required" and proposal.get("mode") == "live"
                 and type(proposal.get("api_calls")) is int and proposal["api_calls"] == 1
-                and proposal.get("model") == MODEL and pm.get("event") == "workflow_dispatch"
+                and proposal.get("model") == MODEL and pm.get("event") in {"workflow_dispatch", "schedule"}
                 and type(pm.get("run_attempt")) is int and pm["run_attempt"] == 1,
                 "invalid_live_authorization")
+        if pm["event"] == "schedule":
+            require(start.date() == pt.date() == timestamp(diagnostic["checked_at_utc"]).date()
+                    == timestamp(dm["finished_at_utc"]).date(), "scheduled_diagnostic_not_current")
         require(set(proposal) == {"schema_version", "checked_at_utc", "model", "mode", "status",
                 "api_calls", "execution_authorized", "usage", "provenance", "eligible_findings",
                 "omitted_findings", "request_bytes", "not_proposed", "proposals"},

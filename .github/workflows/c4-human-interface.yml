@@ -1,0 +1,77 @@
+name: C4.5 human interface and reporting
+
+on:
+  schedule:
+    - cron: '18 5 * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['C4.4 controlled maintenance loop']
+    types: [completed]
+    branches: [main]
+  pull_request:
+    paths:
+      - 'scripts/maintenance_reporting.py'
+      - 'scripts/maintenance_loop.py'
+      - 'scripts/propose_maintenance.py'
+      - 'scripts/validate_maintenance_proposals.py'
+      - 'tests/test_maintenance*.py'
+      - '.github/workflows/c4-human-interface.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/maintenance_reporting.py'
+      - 'tests/test_maintenance_reporting.py'
+      - '.github/workflows/c4-human-interface.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c45-report-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-site.txt
+      - run: python -m unittest discover -s tests -p 'test_maintenance*.py' -v
+
+  report:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-site.txt
+      - name: Build current owner review report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_KEY_EXPIRES_ON: ${{ vars.OPENAI_KEY_EXPIRES_ON }}
+        run: python scripts/maintenance_reporting.py --output "${RUNNER_TEMP}/c45-report"
+      - name: Retain owner report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: c45-human-report
+          path: ${{ runner.temp }}/c45-report/
+          if-no-files-found: error
+          retention-days: 30
