@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +21,11 @@ PROJECT = "AIphaD0ctrine"
 UA = "AIphaD0ctrine-C3/1.0 (https://github.com/AIphaD0c/AIphaD0ctrine)"
 TRACKING = {"si", "fbclid", "gclid", "igshid"}
 MAX_BODY = 4_000_000
+BRAVE_TRACK_BATCH = 17
+BRAVE_LANGUAGE_BATCH = 5
+BRAVE_RESULT_COUNT = 20
+BRAVE_LANGUAGES = ("fi", "de", "es", "fr", "pt", "it", "sv", "nl", "pl",
+                   "ja", "ko", "zh-hans", "hi", "ar", "tr")
 
 
 def norm(value):
@@ -164,10 +170,12 @@ def classify_web(url, title, description, own):
     return "independent_candidate"
 
 
-def brave(query, target, rows, own, key):
+def brave(query, target, rows, own, key, language="en"):
     data = get_json("https://api.search.brave.com/res/v1/web/search",
-                    {"q": query, "count": 10, "search_lang": "en",
-                     "text_decorations": "false"},
+                    {"q": query, "count": BRAVE_RESULT_COUNT, "country": "ALL",
+                     "search_lang": language, "spellcheck": "false",
+                     "text_decorations": "false", "result_filter": "web",
+                     "extra_snippets": "false"},
                     {"X-Subscription-Token": key})
     web = data.get("web", {})
     if not isinstance(web, dict) or not isinstance(web.get("results", []), list):
@@ -190,43 +198,69 @@ def brave(query, target, rows, own, key):
     return results
 
 
-def query_plan(rows, now, batch=8):
+def query_plan(rows, now):
+    """Stable UTC-day rotation: 3 broad, up to 17 tracks, 5 languages."""
     keys = sorted(rows)
-    start = (now.date().toordinal() * batch) % max(1, len(keys))
-    selected = [keys[(start + i) % len(keys)] for i in range(min(batch, len(keys)))]
-    return [(ARTIST, '"' + ARTIST + '"'), (PROJECT, '"' + PROJECT + '"'),
-            ("PETA_FAB", '"' + ARTIST + '" "PETA_FAB"')] + [
-        (slug, '"' + ARTIST + '" "' + rows[slug]["title"].replace('"', '') + '"')
-        for slug in selected]
+    day = now.date().toordinal()
+    start = (day * BRAVE_TRACK_BATCH) % max(1, len(keys))
+    selected = [keys[(start + i) % len(keys)]
+                for i in range(min(BRAVE_TRACK_BATCH, len(keys)))]
+    plan = [(ARTIST, '"' + ARTIST + '"', "en"),
+            (PROJECT, '"' + PROJECT + '"', "en"),
+            ("PETA_FAB", '"' + ARTIST + '" "PETA_FAB"', "en")]
+    plan += [(slug, '"' + ARTIST + '" "' + rows[slug]["title"].replace('"', '') + '"', "en")
+             for slug in selected]
+    lang_start = (day * BRAVE_LANGUAGE_BATCH) % len(BRAVE_LANGUAGES)
+    plan += [("artist-project", '"' + ARTIST + '" OR "' + PROJECT + '"',
+              BRAVE_LANGUAGES[(lang_start + i) % len(BRAVE_LANGUAGES)])
+             for i in range(BRAVE_LANGUAGE_BATCH)]
+    return plan
 
 
 def collect(rows, own, now, key=None, offline=False):
     coverage, observations = [], []
+    brave_observations = []
+    last_brave_start = None
 
-    def run(name, target, fn):
+    def run(name, target, fn, language=None):
+        entry = {"provider": name, "target": target}
+        if language:
+            entry.update(country="ALL", search_lang=language)
         if offline:
-            coverage.append({"provider": name, "target": target, "status": "offline"})
+            coverage.append({**entry, "status": "offline"})
             return
         try:
             values = [v for v in fn() if v is not None]
-            observations.extend(values)
-            coverage.append({"provider": name, "target": target, "status": "ok",
-                             "matched": len(values)})
+            if name == "brave":
+                # Search results are transient; no individual Brave data in artifacts.
+                brave_observations.extend(values)
+                coverage.append({**entry, "status": "ok"})
+            else:
+                observations.extend(values)
+                coverage.append({**entry, "status": "ok", "matched": len(values)})
         except Exception as exc:
-            # Never include exception strings: a URL or error could contain credentials.
-            coverage.append({"provider": name, "target": target, "status": "unavailable",
+            coverage.append({**entry, "status": "unavailable",
                              "error_type": type(exc).__name__})
 
     for country in ("fi", "us"):
         run("apple-" + country, ARTIST, lambda country=country: apple(rows, country))
     run("musicbrainz", ARTIST, lambda: musicbrainz(rows))
-    for target, query in query_plan(rows, now):
+    for target, query, language in query_plan(rows, now):
         if not key:
             coverage.append({"provider": "brave", "target": target,
+                             "country": "ALL", "search_lang": language,
                              "status": "offline" if offline else "not_configured"})
         else:
-            run("brave", target, lambda: brave(query, target, rows, own, key))
-    return coverage, observations
+            if not offline:
+                # Stay below two requests/sec; no automatic retries.
+                if last_brave_start is not None:
+                    time.sleep(max(0.0, 1.0 - (time.monotonic() - last_brave_start)))
+                last_brave_start = time.monotonic()
+            run("brave", target, lambda: brave(query, target, rows, own, key, language),
+                language)
+    # Retain only aggregate, non-reconstructable operational counts from Brave.
+    # No URL, snippet, date, track attribution or hash of a result is persisted.
+    return coverage, observations + brave_observations
 
 
 def merge_observations(values, previous, stamp):
@@ -250,7 +284,11 @@ def merge_observations(values, previous, stamp):
 
 def report(rows, coverage, observations, previous, now):
     stamp = now.isoformat(timespec="seconds")
-    current, ledger = merge_observations(observations, previous, stamp)
+    brave_values = [e for e in observations if e["provider"] == "brave"]
+    catalog_values = [e for e in observations if e["provider"] != "brave"]
+    brave_urls = {e["url"] for e in brave_values}
+    brave_candidates = {e["url"] for e in brave_values if e["kind"].endswith("_candidate")}
+    current, ledger = merge_observations(catalog_values, previous, stamp)
     for slug, row in rows.items():
         relevant = [e for x in current for e in x["evidence"] if slug in e["signals"]]
         row["publication"] = "registered_link" if row["registered_release_links"] else "not_registered"
@@ -260,28 +298,31 @@ def report(rows, coverage, observations, previous, now):
         row["independent_detection"] = ("candidate_requires_review" if any(e["kind"] in {
             "independent_candidate", "playlist_candidate"} for e in relevant)
             else "not_verified")
-    return {"schema_version": 1, "checked_at_utc": stamp, "coverage": coverage,
+    return {"schema_version": 2, "checked_at_utc": stamp, "coverage": coverage,
+            "brave_summary": {"unique_matched_urls": len(brave_urls),
+                              "candidate_urls": len(brave_candidates),
+                              "individual_results_retained": False},
             "signals": rows, "observations": current, "ledger": ledger,
             "limitations": ["Search results are not proof of actual indexing or listening.",
                             "Candidates are not verified organic mentions.",
-                            "Absent results and unavailable sources do not imply absence."]}
+                            "Absent results and unavailable sources do not imply absence.",
+                            "Brave observations are transient; aggregate counts only, no historical Brave URL ledger."]}
 
 
 def render(result):
     from collections import Counter
     counts = Counter(c["status"] for c in result["coverage"])
     observations = result["observations"]
-    candidates = [x for x in observations if any(e["kind"].endswith("_candidate")
-                                                 for e in x["evidence"])]
     lines = ["# C3 — External signal observations", "", result["checked_at_utc"], "",
              f"- Canonical signals: {len(result['signals'])}",
              f"- Source/query coverage: {dict(counts)}",
-             f"- Unique URLs observed: {len(observations)}",
+             f"- Catalog URLs observed: {len(observations)}",
              f"- New URLs relative to retained baseline: {sum(x['new'] for x in observations)}",
-             f"- Independent/playlist candidates requiring review: {len(candidates)}",
+             f"- Brave unique matched URLs (this run only): {result['brave_summary']['unique_matched_urls']}",
+             f"- Brave independent/playlist candidate URLs (unverified, this run only): {result['brave_summary']['candidate_urls']}",
              "- Verified organic mentions: not automatically determined.", "",
-             "No result is not proof of absence. See JSON for coverage, source dates, URLs and signal attribution.",
-             "Untrusted search snippets are not retained or rendered.", ""]
+             "No result is not proof of absence. See JSON for coverage and non-Brave catalog evidence.",
+             "Brave Search results (including URLs) are not retained or rendered. Search powered by Brave.", ""]
     return "\n".join(lines)
 
 
@@ -297,8 +338,16 @@ def main():
     if args.previous and args.previous.is_file():
         try:
             data = json.loads(args.previous.read_text(encoding="utf-8"))
-            if data.get("schema_version") == 1 and isinstance(data.get("ledger"), list):
-                previous = data["ledger"]
+            if isinstance(data.get("ledger"), list):
+                if data.get("schema_version") == 2:
+                    previous = data["ledger"]
+                elif data.get("schema_version") == 1:
+                    # Legacy ledger lacks provenance; preserve only URLs independently
+                    # evidenced by a non-Brave catalog in the previous report.
+                    safe = {x["url"] for x in data.get("observations", [])
+                            if any(e.get("provider") in {"apple-fi", "apple-us", "musicbrainz"}
+                                   for e in x.get("evidence", []))}
+                    previous = [x for x in data["ledger"] if x.get("url") in safe]
         except (OSError, ValueError, AttributeError):
             pass
     now = datetime.now(timezone.utc)
