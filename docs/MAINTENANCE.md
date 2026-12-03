@@ -203,17 +203,24 @@ The initial adapters are Apple/iTunes catalog search (FI and US storefronts)
 and MusicBrainz recording search, with exact normalized artist and track
 matching. These are catalog observations, never independent endorsements.
 Optional Brave Search web API supports broader discovery, including artist,
-project and PETA_FAB queries daily and eight canonical track queries per UTC
-day. The current 34-track catalog is covered in five consecutive days; missed
-runs may affect coverage. Search results must contain an artist/project
+project and PETA_FAB queries daily, 17 canonical track queries and five
+rotating language queries per UTC day. The current 34-track catalog is
+covered in two consecutive days; 15 additional languages rotate over three
+days. Missed runs or catalog changes may affect coverage. All Brave queries
+use country=ALL, count=20, spellcheck=false, and web results only. English
+is used for the broad and track queries; language-specific queries rotate
+through fi, de, es, fr, pt-br, it, sv, nl, pl, jp, ko, zh-hans, hi, ar, tr. Search results must contain an artist/project
 identifier, not just a generic title. Own registered links, own website/profile
 paths and platform catalog results cannot become independent mentions.
 Known promotion phrases are excluded; playlist and other external results
 are review candidates, not automatically verified organic mentions.
 Review ownership, date, independence, context and significance before
-treating a candidate as an organic mention. No snippets are saved, only minimal
-evidence fields. Provider dates may be missing or reflect release rather than
-mention dates. First-seen time is observation time, not publication time.
+treating a candidate as an organic mention. Brave results are processed only
+in memory. Reports retain aggregate counts and query execution status, not
+individual Brave URLs, dates, snippets, hashes or per-signal evidence.
+The independently sourced Apple/MusicBrainz evidence remains persistent.
+Provider dates may be missing or reflect release rather than mention dates.
+First-seen time is observation time, not publication time.
 
 Add an authorized Brave API key to the repository Actions secret
 `BRAVE_SEARCH_API_KEY` to enable broad web queries. Without it, Brave is
@@ -222,12 +229,26 @@ scraping, visitor analytics, private accounts or write access to streaming
 services are used. Google/Bing index and ranking data, Spotify private analytics,
 and playlist authorship are not measured.
 
+The Brave request budget is 25 per full-catalog run, with no automatic
+retries and at least one second between request starts. A 31-day month with
+one run per day uses 775 requests; additional push/manual runs consume
+extra credits. Set usage limits and disable auto-reload in the Brave dashboard
+if spending must be capped. The code does not enforce an account-wide cap.
+Brave's 2026-09-01 terms and Help & Feedback prohibit persistent result
+storage without separate rights. Do not retain or redistribute Brave result
+URLs or snippets; review the terms at https://api-dashboard.search.brave.com/terms-of-service
+and https://api-dashboard.search.brave.com/documentation/resources/help-feedback.
+Use independent public web verification for actionable candidate links.
+
 The workflow runs daily at 04:20 UTC, on relevant main pushes and manual
 dispatch, with offline validation only on pull requests. Network failures
 are recorded as unavailable, never as evidence of absent signals. Artifacts
-contain `observations.json` and `summary.md` for 30 days; a rolling URL ledger
-(maximum 5000 entries) is restored from the latest main-branch artifact to
-deduplicate observations across runs. Loss of artifact history resets the
+contain `observations.json` (schema 2) and `summary.md` for 30 days; a rolling
+catalog-only URL ledger (maximum 5000 entries) is restored from the latest
+main-branch artifact to deduplicate catalog observations across runs.
+Legacy schema-1 history is migrated only for URLs with non-Brave evidence
+in the preceding report. Brave-derived individual data is not carried forward.
+Any old artifacts containing Brave data must be removed separately. Loss of artifact history resets the
 baseline; new means new relative to retained history, not first-ever online.
 The daily ChatGPT monitoring task is not modified or automatically connected.
 
