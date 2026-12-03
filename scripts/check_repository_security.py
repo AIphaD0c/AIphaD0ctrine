@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""D1 repository policy: deterministic checks, not a substitute for server rules."""
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+from pathlib import Path
+
+import yaml
+
+
+class StrictLoader(yaml.BaseLoader):
+    pass
+
+
+def strict_mapping(loader, node):
+    result = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node)
+        if not isinstance(key, str) or key in result:
+            raise ValueError("duplicate or non-scalar YAML key")
+        result[key] = loader.construct_object(value_node)
+    return result
+
+
+StrictLoader.add_constructor("tag:yaml.org,2002:map", strict_mapping)
+
+PIN = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[a-f0-9]{40}\Z")
+MAIN = "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'"
+OWNER = ("github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'"
+         " && inputs.approve_pr && github.actor == 'AIphaD0c' && github.run_attempt == 1")
+UPSTREAM = ("github.event_name != 'workflow_run' || "
+            "(github.event.workflow_run.head_repository.full_name == github.repository && "
+            "github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request')")
+WRITE_JOBS = {
+    ("site.yml", "deploy"): {"pages", "id-token"},
+    ("c1-link-monitor.yml", "monitor"): {"issues"},
+    ("c4-loop.yml", "issues"): {"issues"},
+    ("c4-loop.yml", "draft-pr"): {"contents", "pull-requests"},
+    ("codeql.yml", "codeql"): {"security-events"},
+}
+SECRET_JOBS = {
+    ("c3-external-signals.yml", "observe"): ("BRAVE_SEARCH_API_KEY", "python scripts/observe_external_signals.py"),
+    ("c4-proposals.yml", "propose"): ("OPENAI_API_KEY", "python scripts/propose_maintenance.py --live"),
+}
+SENSITIVE_NAMES = re.compile(
+    r"(?:^|/)(?:\.env(?:\.[^/]+)?|\.netrc|id_(?:rsa|ed25519|ecdsa|dsa)|"
+    r"credentials\.json|service-account\.json|[^/]+\.(?:pem|p12|pfx|key))$", re.I)
+REPORT_DIRS = {"c1-report", "c1-offline", "c2-report", "c3-report", "c3-offline",
+               "c4-input", "c4-report", "c42-input", "c42-report", "c43-input", "c43-report",
+               "c44-report", "c45-report", "d1-report"}
+SECRET_PATTERNS = (
+    re.compile(rb"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
+    re.compile(rb"(?<![A-Za-z0-9_-])(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}|sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,})(?![A-Za-z0-9_-])"),
+    re.compile(rb"(?<![A-Z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Z0-9])"),
+)
+ALLOWED_EVENTS = {"push", "pull_request", "schedule", "workflow_dispatch", "workflow_run"}
+SCOPES = {"actions", "attestations", "checks", "contents", "deployments", "discussions",
+          "id-token", "issues", "models", "packages", "pages", "pull-requests",
+          "security-events", "statuses", "artifact-metadata"}
+
+
+def writes(permissions):
+    if not isinstance(permissions, dict):
+        raise ValueError("permissions must be an explicit mapping")
+    if any(key not in SCOPES or val not in {"read", "write", "none"}
+           for key, val in permissions.items()):
+        raise ValueError("unknown permission or level")
+    return {key for key, val in permissions.items() if val == "write"}
+
+
+def contains_secret(value):
+    if isinstance(value, dict):
+        return any(contains_secret(k) or contains_secret(v) for k, v in value.items())
+    if isinstance(value, list):
+        return any(contains_secret(v) for v in value)
+    return isinstance(value, str) and bool(re.search(r"\bsecrets\s*(?:[.\[]|}})", value, re.I))
+
+
+def inspect_workflow(path, raw):
+    findings = []
+    def add(rule, job="workflow"):
+        findings.append((rule, path, job))
+    try:
+        # Alias expansion and duplicate keys are disallowed by design.
+        if any(isinstance(t, (yaml.tokens.AliasToken, yaml.tokens.AnchorToken)) for t in yaml.scan(raw)):
+            raise ValueError("YAML aliases are not allowed")
+        workflow = yaml.load(raw, Loader=StrictLoader)
+        if not isinstance(workflow, dict) or not isinstance(workflow.get("jobs"), dict):
+            raise ValueError("invalid workflow")
+        events = workflow.get("on")
+        event_names = set(events if isinstance(events, (dict, list)) else [events])
+        if not event_names or not event_names <= ALLOWED_EVENTS:
+            add("unsupported_event")
+        if "workflow_run" in event_names:
+            trigger = events.get("workflow_run") if isinstance(events, dict) else None
+            if (not isinstance(trigger, dict) or trigger.get("branches") != ["main"]
+                    or trigger.get("types") != ["completed"]):
+                add("unsafe_workflow_run_trigger")
+            if workflow["jobs"].get("validate", {}).get("if") != UPSTREAM:
+                add("missing_upstream_repository_guard")
+        inherited = workflow.get("permissions")
+        if writes(inherited):
+            add("workflow_level_write")
+        if contains_secret({k: v for k, v in workflow.items() if k != "jobs"}):
+            add("workflow_level_secret")
+        filename = Path(path).name
+        for job, spec in workflow["jobs"].items():
+            if not isinstance(spec, dict):
+                add("invalid_job", job)
+                continue
+            allowed = WRITE_JOBS.get((filename, job), set())
+            actual = writes(spec.get("permissions", inherited))
+            if actual != allowed:
+                add("unexpected_write_permissions", job)
+            if actual:
+                expected = (OWNER if (filename, job) == ("c4-loop.yml", "draft-pr")
+                            else "github.ref == 'refs/heads/main' && needs.build.outputs.pages_source == 'workflow'"
+                            if (filename, job) == ("site.yml", "deploy")
+                            else MAIN if filename != "codeql.yml" else None)
+                if expected and spec.get("if") != expected:
+                    add("missing_privileged_job_guard", job)
+            if spec.get("runs-on") != "ubuntu-latest":
+                add("unexpected_runner", job)
+            if not str(spec.get("timeout-minutes", "")).isdigit() or not 1 <= int(spec["timeout-minutes"]) <= 30:
+                add("missing_or_excessive_timeout", job)
+            if contains_secret({k: v for k, v in spec.items() if k != "steps"}):
+                add("job_level_secret", job)
+            steps = spec.get("steps")
+            if not isinstance(steps, list):
+                add("unsupported_job_type", job)
+                continue
+            for step in steps:
+                if not isinstance(step, dict):
+                    add("invalid_step", job)
+                    continue
+                uses = step.get("uses")
+                if uses is not None:
+                    if not isinstance(uses, str) or not PIN.fullmatch(uses):
+                        add("unpinned_or_unsupported_action", job)
+                    elif uses.startswith("actions/checkout@"):
+                        cfg = step.get("with", {})
+                        if (not isinstance(cfg, dict) or cfg.get("persist-credentials") != "false"
+                                or any(k in cfg for k in ("ref", "repository", "token", "ssh-key"))):
+                            add("unsafe_checkout", job)
+                if not isinstance(step.get("run", ""), str) or "${{" in step.get("run", ""):
+                    add("inline_expression_in_shell", job)
+                if contains_secret(step):
+                    expected = SECRET_JOBS.get((filename, job))
+                    env = step.get("env", {})
+                    other = {k: v for k, v in step.items() if k != "env"}
+                    if (not expected or spec.get("if") != MAIN or not isinstance(env, dict)
+                            or env.get(expected[0]) != "${{ secrets." + expected[0] + " }}"
+                            or not step.get("run", "").startswith(expected[1])
+                            or contains_secret(other)
+                            or contains_secret({k:v for k,v in env.items() if k != expected[0]})):
+                        add("unexpected_secret_scope", job)
+    except (ValueError, TypeError, KeyError, AttributeError, yaml.YAMLError):
+        add("invalid_workflow_yaml_or_contract")
+    return findings
+
+
+def tracked_paths(root):
+    data = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True,
+                          check=True, timeout=30).stdout
+    return [p.decode("utf-8") for p in data.split(b"\0") if p]
+
+
+def inspect_repository(root):
+    findings = []
+    files = sorted((root / ".github/workflows").glob("*.y*ml"))
+    if not files:
+        findings.append(("no_workflows", ".github/workflows", "repository"))
+    for path in files:
+        findings += inspect_workflow(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8"))
+    for name in tracked_paths(root):
+        path = root / name
+        parts = Path(name).parts
+        if SENSITIVE_NAMES.search(name) and not name.endswith(".env.example"):
+            findings.append(("sensitive_filename", name, "repository"))
+        if any(part in REPORT_DIRS for part in parts) or re.fullmatch(r"c[134][a-z0-9-]*-previous\.(json|zip)", path.name):
+            findings.append(("tracked_local_evidence", name, "repository"))
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 2_000_000:
+            continue
+        data = path.read_bytes()
+        if b"\0" in data:
+            continue  # binary/archive content is not inspected by this limited check
+        if any(pattern.search(data) for pattern in SECRET_PATTERNS):
+            findings.append(("possible_credential", name, "repository"))
+    return findings
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path("."))
+    args = parser.parse_args()
+    findings = inspect_repository(args.root.resolve())
+    if findings:
+        for rule, path, job in findings:
+            # Print only fixed finding class and repository path, never matched text.
+            print(f"D1 BLOCK: {rule} — {path!r} ({job!r})")
+        raise SystemExit(1)
+    print("D1 policy passed: workflow boundaries and limited tracked-file checks.")
+    print("Server rules, historical secrets, binary archives and dependencies require separate controls.")
+
+
+if __name__ == "__main__":
+    main()
