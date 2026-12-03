@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlsplit, parse_qs, urlencode
+from urllib.parse import urlsplit, urlunsplit, parse_qs, parse_qsl, urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 import yaml
@@ -24,6 +24,7 @@ import maintenance_change_guard as guard
 from collect_maintenance_evidence import artifact_bytes, json_api
 from diagnose_maintenance import load_json, timestamp
 from validate_catalog import source_catalog, FM_RE
+from check_release_links import probe
 
 REPO = "AIphaD0c/AIphaD0ctrine"
 GATE_WORKFLOW = "c4-security.yml"
@@ -140,13 +141,29 @@ def upstream(diagnostic, source, now):
     return payload
 
 
+def apple_url(value):
+    """Strip only Apple's numeric uo tracking parameter; reject all other extras."""
+    if not isinstance(value, str) or not 1 <= len(value) <= 500:
+        return None
+    try:
+        p = urlsplit(value)
+        if p.scheme != "https" or p.netloc != "music.apple.com" or p.fragment or "%" in p.path:
+            return None
+        pairs = parse_qsl(p.query, keep_blank_values=True, max_num_fields=4)
+        if len({k for k, _ in pairs}) != len(pairs) or any(
+                k not in {"i", "uo"} or not re.fullmatch(r"[0-9]+", v) for k, v in pairs):
+            return None
+        clean = urlunsplit(("https", p.netloc, p.path, urlencode([(k, v) for k, v in pairs if k != "uo"]), ""))
+        return clean if guard.strict_destination(FIELD, clean) else None
+    except ValueError:
+        return None
+
+
 def apple_track(url):
-    if not guard.strict_destination(FIELD, url):
+    clean = apple_url(url)
+    if clean is None:
         return None
-    p = urlsplit(url)
-    # No encoded path segments are needed for identifying an Apple track.
-    if "%" in p.path:
-        return None
+    p = urlsplit(clean)
     country = p.path.split("/")[1]
     track = parse_qs(p.query).get("i", [p.path.rsplit("/", 1)[-1]])[0]
     if country not in {"fi", "us"} or not re.fullmatch(r"[1-9][0-9]{0,18}", track):
@@ -170,7 +187,7 @@ def apple_rows(report):
             if (e.get("url") == url and e.get("provider") == "apple-"+country
                     and e.get("kind") == "catalog_discovery" and isinstance(slugs, list)
                     and len(slugs) == 1 and isinstance(slugs[0], str) and SLUG.fullmatch(slugs[0])):
-                found.setdefault(slugs[0], {}).setdefault(trackid, set()).add(url)
+                found.setdefault(slugs[0], {}).setdefault(trackid, set()).add(apple_url(url))
     return found
 
 
@@ -333,7 +350,8 @@ def approval(root, now):
     require(os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
             and os.environ.get("GITHUB_REF") == "refs/heads/main"
             and os.environ.get("GITHUB_RUN_ATTEMPT") == "1"
-            and os.environ.get("C44_APPROVE") == "true", "human_dispatch_required")
+            and os.environ.get("GITHUB_ACTOR", "").casefold() == "aiphad0c"
+            and os.environ.get("C44_APPROVE") == "true", "owner_dispatch_required")
     raw = os.environ.get("C44_GATE_RUN", "")
     require(bool(re.fullmatch(r"[1-9][0-9]{0,15}", raw)), "invalid_approved_gate_id")
     base, cid = os.environ.get("C44_BASE", ""), os.environ.get("C44_CANDIDATE", "")
@@ -346,6 +364,8 @@ def approval(root, now):
 def stage(root, now):
     candidate, pv = approval(root, now)
     verify_identity(candidate, catalog(root))
+    require(probe(candidate["operation"]["new_url"], "apple_music").get("status") == "reachable",
+            "apple_destination_not_publicly_reachable")
     target = root/candidate["operation"]["path"]
     target.write_bytes(pv["candidate_bytes"])  # local disposable, read-only-token runner
     require(git(root, "diff", "--name-only") == candidate["operation"]["path"], "unexpected_local_diff")
@@ -395,12 +415,15 @@ def sync_issues(plan_data):
     if not rows:
         return []
     existing = set()
+    gate_marker = f"<!-- C44-GATE:{plan_data['gate_run_id']} -->"
     for page in range(1, 21):
-        issues = gh(f"/issues?state=open&per_page=100&page={page}")
+        issues = gh(f"/issues?state=all&per_page=100&page={page}")
         require(isinstance(issues, list), "invalid_issue_response")
         for issue in issues:
             if "pull_request" not in issue:
-                existing.update(re.findall(r"<!-- C44-ISSUE:([a-z0-9_.-]+) -->", issue.get("body") or ""))
+                body = issue.get("body") or ""
+                if issue.get("state") == "open" or gate_marker in body:
+                    existing.update(re.findall(r"<!-- C44-ISSUE:([a-z0-9_.-]+) -->", body))
         if len(issues) < 100:
             break
     else:
@@ -411,7 +434,7 @@ def sync_issues(plan_data):
         if key in existing:
             continue
         require(bool(ISSUE_ID.fullmatch(key)), "issue_id_denied")
-        body = (f"<!-- C44-ISSUE:{key} -->\nC4.3 validated review decision.\n"
+        body = (f"<!-- C44-ISSUE:{key} -->\n{gate_marker}\nC4.3 validated review decision.\n"
                 f"Priority: {row['priority']}\nAction: {row['action']}\n"
                 f"Gateway run: {plan_data['gate_run_id']}\n"
                 "Manual investigation required. No automatic fix, secret change or merge.")
