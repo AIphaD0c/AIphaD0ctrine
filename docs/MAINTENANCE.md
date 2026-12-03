@@ -331,7 +331,7 @@ reports with suffix -1):
 
     python scripts/diagnose_maintenance.py --input c4-input --output c4-report
 
-Later phase C4.4 requires separate approval and implementation.
+C4.4 is described below.
 No model can write to the repository or change its own authority under
 C4.1. The governing design remains: LLM proposes; deterministic code
 disposes; humans authorize changes.
@@ -406,7 +406,7 @@ Local dry run with diagnostics.json and provenance.json in c42-input:
     python scripts/propose_maintenance.py
 
 The independent C4.3 validation/security gateway is described below.
-The C4.4 approval workflow remains a separate phase. A review_required report
+The C4.4 approval workflow is described below. A review_required report
 means that a bounded proposal was produced, not that any fix is approved.
 
 
@@ -473,7 +473,101 @@ Local gateway with an independently collected c43-input directory:
 
     python scripts/validate_maintenance_proposals.py
 
-C4.4 is separate. A later writer must independently verify a narrowly
-scoped operation and explicit human approval against a pinned revision
-and re-run the guard and existing catalog/site tests before any PR or
-deployment. C4.3 alone cannot produce an approved mutation.
+C4.4 implements the separately approved writer described below.
+C4.3 alone cannot produce an approved mutation.
+
+
+## Phase C4.4 — Controlled maintenance loop
+
+C4.4 re-collects and independently validates the latest completed main-branch
+C4.3 decision against its current C4.2 and C4.1 sources. It never trusts a
+gate artifact alone or falls back to an older successful proposal. A new
+diagnostic, missing/failed gate, stale evidence or changed digest blocks the
+plan. The 48-hour source limit still applies. No-change and observe decisions
+do not create code changes or issues. Unproposed findings are not closed.
+
+Workflow: C4.4 controlled maintenance loop (c4-loop.yml). It runs after
+main-branch C4.3 completion, on relevant main pushes, manual dispatch and
+daily at 06:40 UTC. PRs run offline regression tests. The daily run is a
+review/feedback check, not an automatic paid model call. C4.2 live inference
+continues to require an explicit manual dispatch. A superseded or expired
+proposal will require a new C4.2 live run before new actions are possible.
+The C3 query budget is unchanged.
+
+### Review plan and issue triage
+
+The read-only plan produces maintenance-plan.json and maintenance-plan.md in
+c44-maintenance-plan (30-day retention). It carries only bounded, typed
+decisions and verified-format candidate destinations from non-Brave catalog
+evidence. The separate issues job independently recomputes the plan and may
+create at most three P1/P2 manual-review issues per run. It deduplicates
+open findings and closed findings for the same gate, and does not duplicate
+C1's missing-link issues. It never closes issues automatically or edits
+repository content. Free-text AI commentary is not propagated.
+
+### Narrowly scoped draft pull requests
+
+The first automated PR implementation is restricted to Apple Music links
+in existing _signals/<slug>.md files. SoundCloud and Spotify remain
+manual review: no independently verified identity adapter is implemented.
+Candidates come from the C3 Apple FI/US catalog observations, not guessed
+or AI-generated URLs. A unique canonical title and one unambiguous Apple
+track ID are required. The numeric Apple uo tracking parameter is stripped;
+other query parameters except the numeric track identifier are refused.
+The C4.3 metadata guard must allow the change. A replacement additionally
+requires the exact current URL to match the confirmed missing C1 link.
+The candidate binds the gate ID, current repository commit, finding,
+operation, original file SHA-256 and resulting SHA-256 to a candidate ID.
+
+To authorize one draft PR, inspect the current plan artifact and its
+proposed destination, then manually dispatch c4-loop.yml on main as the
+repository owner AIphaD0c with approve_pr=true and the exact gate_run,
+base_commit and candidate_id from that plan. The default is plan only.
+The approval is limited to the first attempt of that dispatch, not a
+general approval to change content. Any new evidence or main revision
+invalidates the pinned approval.
+
+The read-only preflight independently performs one public Apple catalog
+lookup by track ID and storefront, checks exact artist name, normalized
+unique canonical title and matching returned track ID/storefront, and
+requires a reachable public destination using C1's link checker. This is
+not proof of playback rights. It stages the byte-preserving preview only
+in a disposable checkout, then runs the full Python, search, Jekyll,
+image, catalog, C2 and browser regressions. Only the resulting candidate
+digest passes to the separate writer. The writer has a fresh checkout,
+recomputes the plan and guard, compares the digest and checks main again.
+It can create one new deterministic c4-maintenance/<candidate-id> branch,
+one single-file commit and one draft PR. Existing branch creation failure
+stops the operation rather than overwriting it. A failure after branch
+creation may leave an unmerged branch for manual review. There is no
+merge call, force push, deletion or write to main in this implementation.
+The writer's GitHub token is separate from the read-only preflight and
+has contents:write/pull-requests:write; repository settings or branch
+protection must be configured separately to enforce this boundary at the
+server. GitHub must allow Actions to create pull requests; the setting is
+not changed by C4.4. No automatic approval is performed. A human must
+review the draft and merge using normal repository controls. If a
+GITHUB_TOKEN-created PR does not trigger standard PR CI, manually run
+the site workflow on that branch before merging; the preflight already
+runs the same build and browser checks.
+
+### Feedback
+
+The independent feedback job checks up to ten recently merged C4.4 PRs
+from the most recent 30 closed PRs. It looks for C1 and C2 evidence on the
+exact merge commit and a reachable exact registered URL. It reports
+pending rather than inferring success across revisions, missing artifacts
+or unsuccessful workflows. It runs even if the current plan is blocked.
+The c44-feedback artifact is retained 30 days. Human merge triggers A
+publication and C1 monitoring through the existing workflows, not a
+second deployment path. Feedback proves only reachability and a passing
+technical site audit, not music playback, external indexing or organic
+resonance. No model or Brave API key is used by C4.4.
+
+Local offline tests:
+
+    python -m unittest discover -s tests -p test_maintenance_loop.py -v
+
+The governing design is unchanged: LLM proposes; deterministic code
+disposes; humans authorize. A complete daily loop without a manual model
+dispatch would require a separately authorized recurring inference policy.
