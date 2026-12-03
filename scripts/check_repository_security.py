@@ -75,7 +75,7 @@ def contains_secret(value):
         return any(contains_secret(k) or contains_secret(v) for k, v in value.items())
     if isinstance(value, list):
         return any(contains_secret(v) for v in value)
-    return isinstance(value, str) and bool(re.search(r"\bsecrets\s*(?:[.\[]|}})", value, re.I))
+    return isinstance(value, str) and bool(re.search(r"\$\{\{[^}]*\bsecrets\b", value, re.I | re.S))
 
 
 def inspect_workflow(path, raw):
