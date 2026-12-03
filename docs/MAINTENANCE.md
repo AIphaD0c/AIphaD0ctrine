@@ -331,7 +331,7 @@ reports with suffix -1):
 
     python scripts/diagnose_maintenance.py --input c4-input --output c4-report
 
-Later phases C4.3–C4.4 require separate approval and implementation.
+Later phase C4.4 requires separate approval and implementation.
 No model can write to the repository or change its own authority under
 C4.1. The governing design remains: LLM proposes; deterministic code
 disposes; humans authorize changes.
@@ -405,6 +405,75 @@ Local dry run with diagnostics.json and provenance.json in c42-input:
 
     python scripts/propose_maintenance.py
 
-The independent C4.3 validation/security gateway and C4.4 approval
-workflow are not implemented by this phase. A review_required report
+The independent C4.3 validation/security gateway is described below.
+The C4.4 approval workflow remains a separate phase. A review_required report
 means that a bounded proposal was produced, not that any fix is approved.
+
+
+## Phase C4.3 — Validation and security gateway
+
+C4.3 is a second, read-only gate after C4.2. It downloads the latest
+completed main-branch proposal run and the latest completed diagnostic
+run, validates their workflow identity and provenance, and refuses a
+failed, missing, stale or superseded source. It never silently falls back
+to an older live proposal. A dry run or empty findings does not authorize
+a change. Live proposals must come from the first attempt of an explicit
+manual C4.2 dispatch. The 48-hour freshness limit applies to both runs
+and the underlying diagnostic contract. A new diagnostic run requires
+a new proposal before the old one may be reviewed by this gate.
+
+The gate independently retrieves diagnostics.json from the exact
+referenced C4.1 run and reconstructs the C4.2 input and evidence digest.
+It checks provenance, eligible findings, priorities, source run IDs,
+allowed actions, unique references, request size, output-token bounds,
+cost estimate and accounting for omitted findings. A separate action
+policy maps accepted actions to no_change, observe, manual_review or
+metadata_review. Unrecognized or forbidden fields and actions block the
+batch. All free-text model commentary is discarded, not trusted as
+instructions, copied into the gate report, or executed. This is contract
+validation, not independent proof of the truth of every upstream finding.
+
+The future change boundary is default-deny. maintenance_change_guard.py
+is a pure structural preview helper, not a workflow writer. It allows
+only existing _signals/<canonical-slug>.md files and the optional scalar
+soundcloud_url, apple_music_url and spotify_url front-matter fields.
+Additions require the optional-metadata review class and an absent field.
+Replacements require the exact matching confirmed missing-link finding.
+The existing file SHA-256 must match; symlinks, traversal, missing files,
+ambiguous or duplicate front matter and non-allowlisted URLs are denied.
+Only the specified metadata line may change; all other header lines and
+the entire original lyrics body remain byte-for-byte unchanged. No general
+patch, file creation, deletion, rename, code edit or permission change is
+accepted. All other paths, including workflows, scripts, AIphaD0m, covers,
+site templates and catalog registry, are denied. A preview is NOT identity
+verification or permission to write. The helper is deliberately limited to
+flat LF-delimited scalar front matter and conservative platform URL forms.
+It is exercised offline and is not invoked on current C4.2 advisory output.
+No candidate URL can be supplied by the existing model contract. External
+identity and destination verification and human authorization remain
+mandatory for any future C4.4 implementation.
+
+Workflow: C4.3 validation and security gateway (c4-security.yml).
+PRs run offline regression tests. Main changes and manual dispatch run
+the gate; main C4.2 workflow completion also triggers it. The gate uses
+trusted default-branch code for workflow_run and a read-only GitHub token.
+It has no OpenAI or Brave key, no extra external provider requests, no
+write token, and no authority to open issues, create PRs, deploy or merge.
+It emits security-gate.json and summary.md (artifact c43-security-gate,
+retained 30 days), including a blocked report when evidence cannot be
+read. A blocked status fails the workflow. A successful review gate
+never authorizes execution: execution_authorized=false,
+repository_write_authorized=false and approved_mutations=[] are invariant.
+
+Local tests:
+
+    python -m unittest discover -s tests -p test_maintenance_security.py -v
+
+Local gateway with an independently collected c43-input directory:
+
+    python scripts/validate_maintenance_proposals.py
+
+C4.4 is separate. A later writer must independently verify a narrowly
+scoped operation and explicit human approval against a pinned revision
+and re-run the guard and existing catalog/site tests before any PR or
+deployment. C4.3 alone cannot produce an approved mutation.
