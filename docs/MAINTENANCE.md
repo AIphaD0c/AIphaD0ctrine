@@ -331,7 +331,80 @@ reports with suffix -1):
 
     python scripts/diagnose_maintenance.py --input c4-input --output c4-report
 
-Later phases C4.2–C4.4 require separate approval and implementation.
+Later phases C4.3–C4.4 require separate approval and implementation.
 No model can write to the repository or change its own authority under
 C4.1. The governing design remains: LLM proposes; deterministic code
 disposes; humans authorize changes.
+
+
+## Phase C4.2 — AI maintenance proposal engine
+
+C4.2 consumes the latest completed, successful main-branch C4.1
+diagnostics.json artifact. It refuses to fall back past a failed latest
+run, accepts only schema 1 with matching run provenance and a diagnostic
+timestamp within 48 hours, and never collects new C1–C3 observations.
+It sends a compact projection of the diagnostic report to the OpenAI
+Responses API: numeric counters, source states, finding reference IDs,
+known finding classes, priorities and permitted action classes. No raw
+external search text, individual Brave result URLs, lyrics, repository
+source files, GitHub token or API key is included in the model input.
+
+Model: gpt-6-luna (reasoning effort none; structured JSON output).
+The API uses a fixed HTTPS endpoint with redirects disabled and store=false.
+This requests no stored Responses API object; it is not a claim of zero
+provider retention. A single authorized run can attempt at most one API
+request, no automatic retries, request JSON at most 12,000 bytes, output
+at most 1,600 tokens, up to 8 prioritized finding references, up to 5
+proposals. Actual input/output token usage is reported when available,
+along with an estimated standard-rate USD cost (2026-12-03: USD 0.10
+per million input tokens and USD 0.50 per million output tokens).
+This is a per-run bound, not an account-wide or monthly billing cap.
+
+Every proposal must reference a real diagnostic finding and use an
+allowlisted action for its class. The priority and source run ID are
+derived in Python, not chosen by the model. Duplicate or nonexistent
+references, unknown actions, urgent-finding bypasses, malformed output,
+refusals and incomplete responses are rejected. Bounded rationale and
+verification commentary are explicitly untrusted, stored only in the
+review JSON, never executed or rendered into the job summary. The
+local checks enforce shape and limited syntax, not factual accuracy.
+The summary uses only fixed action labels. Unselected findings are
+reported separately. All proposals are marked review_only and
+execution_authorized=false. No URLs, executable patches, file paths,
+commands, credential changes or canonical content changes are accepted
+as structured operations. Actual link verification, patch generation,
+full security validation and controlled mutation are future phases.
+
+The workflow c4-proposals.yml runs offline tests on relevant PRs.
+On main pushes it runs an evidence-only dry run; no model is called.
+Manual dispatch defaults to live=false. To activate a single live test:
+
+1. Set up an OpenAI API project and confirm its credits/billing limits
+   (ChatGPT billing is separate; eligible subscriptions may claim API
+   credits). Create a project key with only the required API permissions.
+2. Add the key as a GitHub Actions repository secret OPENAI_API_KEY.
+   Never commit the key or include it in a chat or report.
+3. Actions > C4.2 AI maintenance proposals > Run workflow > main >
+   live=true. Only the first attempt of an explicit live dispatch may
+   call the API; reruns use dry-run mode. Empty findings require no call.
+4. Review the c42-maintenance-proposals artifact (proposals.json and
+   summary.md, retained 30 days). Public-repository artifacts are
+   potentially public; do not use confidential evidence or commentary.
+
+No recurring paid model calls are configured. The C4.1 daily schedule
+and C3 Brave request budget are unchanged. GitHub token permissions
+remain contents:read and actions:read; credentials are scoped to their
+respective collection and inference steps. There is no tool access,
+write token, automatic issue/PR creation or deployment in C4.2.
+
+Local regression tests (mock API, no charge):
+
+    python -m unittest discover -s tests -p test_maintenance_proposals.py -v
+
+Local dry run with diagnostics.json and provenance.json in c42-input:
+
+    python scripts/propose_maintenance.py
+
+The independent C4.3 validation/security gateway and C4.4 approval
+workflow are not implemented by this phase. A review_required report
+means that a bounded proposal was produced, not that any fix is approved.
