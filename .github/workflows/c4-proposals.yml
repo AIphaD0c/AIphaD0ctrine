@@ -1,6 +1,8 @@
 name: C4.2 AI maintenance proposals
 
 on:
+  schedule:
+    - cron: '55 4 * * *'
   workflow_dispatch:
     inputs:
       live:
@@ -65,10 +67,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/propose_maintenance.py --collect
       - name: Dry-run preparation (no model call)
-        if: github.event_name != 'workflow_dispatch' || !inputs.live || github.run_attempt != 1
+        if: github.run_attempt != 1 || (github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.live))
         run: python scripts/propose_maintenance.py
-      - name: Explicitly authorized single API call
-        if: github.event_name == 'workflow_dispatch' && inputs.live && github.run_attempt == 1
+      - name: Single scheduled or explicitly authorized API call
+        if: github.run_attempt == 1 && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.live))
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python scripts/propose_maintenance.py --live
