@@ -1,0 +1,82 @@
+name: C4.2 AI maintenance proposals
+
+on:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: 'Authorize one OpenAI API request (false = no-cost dry run)'
+        type: boolean
+        default: false
+        required: true
+  pull_request:
+    paths:
+      - 'scripts/propose_maintenance.py'
+      - 'scripts/collect_maintenance_evidence.py'
+      - 'scripts/diagnose_maintenance.py'
+      - 'tests/test_maintenance_proposals.py'
+      - '.github/workflows/c4-proposals.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/propose_maintenance.py'
+      - 'scripts/collect_maintenance_evidence.py'
+      - 'scripts/diagnose_maintenance.py'
+      - 'tests/test_maintenance_proposals.py'
+      - '.github/workflows/c4-proposals.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c4-proposals-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Run offline proposal regression tests
+        run: python -m unittest discover -s tests -p test_maintenance_proposals.py -v
+
+  propose:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Retrieve latest C4.1 diagnostic evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/propose_maintenance.py --collect
+      - name: Dry-run preparation (no model call)
+        if: github.event_name != 'workflow_dispatch' || !inputs.live || github.run_attempt != 1
+        run: python scripts/propose_maintenance.py
+      - name: Explicitly authorized single API call
+        if: github.event_name == 'workflow_dispatch' && inputs.live && github.run_attempt == 1
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python scripts/propose_maintenance.py --live
+      - name: Retain review-only proposal report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: c42-maintenance-proposals
+          path: c42-report/
+          if-no-files-found: ignore
+          retention-days: 30
