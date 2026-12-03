@@ -1,0 +1,217 @@
+name: C4.4 controlled maintenance loop
+
+on:
+  schedule:
+    - cron: '40 6 * * *'
+  workflow_dispatch:
+    inputs:
+      approve_pr:
+        description: 'Owner authorizes exactly one draft link PR (false = plan only)'
+        type: boolean
+        default: false
+        required: true
+      gate_run:
+        description: 'Gate run ID from the current C4.4 plan'
+        type: string
+        required: false
+      base_commit:
+        description: '40-character base commit from the plan'
+        type: string
+        required: false
+      candidate_id:
+        description: '64-character candidate ID from the plan'
+        type: string
+        required: false
+  workflow_run:
+    workflows: ['C4.3 validation and security gateway']
+    types: [completed]
+    branches: [main]
+  pull_request:
+    paths:
+      - 'scripts/maintenance_loop.py'
+      - 'scripts/maintenance_change_guard.py'
+      - 'scripts/validate_maintenance_proposals.py'
+      - 'scripts/propose_maintenance.py'
+      - 'scripts/diagnose_maintenance.py'
+      - 'scripts/collect_maintenance_evidence.py'
+      - 'tests/test_maintenance*.py'
+      - '.github/workflows/c4-loop.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/maintenance_loop.py'
+      - 'tests/test_maintenance_loop.py'
+      - '.github/workflows/c4-loop.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c44-loop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-site.txt
+      - run: python -m unittest discover -s tests -p 'test_maintenance*.py' -v
+
+  plan:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-site.txt
+      - name: Independently revalidate gate and prepare bounded maintenance plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/maintenance_loop.py plan --output "${RUNNER_TEMP}/c44-plan"
+      - name: Retain plan and blocked status
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: c44-maintenance-plan
+          path: ${{ runner.temp }}/c44-plan/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  issues:
+    needs: plan
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-site.txt
+      - name: Recompute trusted decisions and deduplicate P1/P2 review issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/maintenance_loop.py issues
+
+  feedback:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-site.txt
+      - name: Check merged maintenance PRs against exact revision C1 and C2 evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/maintenance_loop.py feedback --output "${RUNNER_TEMP}/c44-feedback"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: c44-feedback
+          path: ${{ runner.temp }}/c44-feedback/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  preflight:
+    needs: plan
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.approve_pr && github.actor == 'AIphaD0c' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+      pages: read
+    outputs:
+      candidate_sha: ${{ steps.stage.outputs.candidate_sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-site.txt
+      - name: Verify exact owner approval, Apple identity and link reachability; stage local preview
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          C44_APPROVE: ${{ inputs.approve_pr }}
+          C44_GATE_RUN: ${{ inputs.gate_run }}
+          C44_BASE: ${{ inputs.base_commit }}
+          C44_CANDIDATE: ${{ inputs.candidate_id }}
+        run: python scripts/maintenance_loop.py stage
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - run: node --test tests/search-core.test.cjs
+      - run: python scripts/validate_catalog.py --source .
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1
+        with:
+          source: ./
+          destination: ./_site
+      - run: sudo chown -R "$(id -u):$(id -g)" _site
+      - run: python scripts/optimize_site_images.py --root _site
+      - run: python scripts/validate_site.py --root _site
+      - run: python scripts/validate_catalog.py --source . --built _site
+      - run: python scripts/audit_discoverability.py --source . --root _site --output "${RUNNER_TEMP}/c44-audit"
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.59.1
+      - run: node --test tests/search-browser.test.cjs
+
+  draft-pr:
+    needs: preflight
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.approve_pr && github.actor == 'AIphaD0c' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-site.txt
+      - name: Revalidate current gate, main revision and preflight digest; create one draft PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          C44_APPROVE: ${{ inputs.approve_pr }}
+          C44_GATE_RUN: ${{ inputs.gate_run }}
+          C44_BASE: ${{ inputs.base_commit }}
+          C44_CANDIDATE: ${{ inputs.candidate_id }}
+          C44_PREFLIGHT_SHA: ${{ needs.preflight.outputs.candidate_sha }}
+        run: python scripts/maintenance_loop.py publish
