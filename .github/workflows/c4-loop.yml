@@ -2,7 +2,7 @@ name: C4.4 controlled maintenance loop
 
 on:
   schedule:
-    - cron: '40 6 * * *'
+    - cron: '10 5 * * *'
   workflow_dispatch:
     inputs:
       approve_pr:
