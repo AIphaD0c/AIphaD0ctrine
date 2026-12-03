@@ -86,9 +86,41 @@ class ExternalSignals(unittest.TestCase):
     def test_rotation_covers_catalog(self):
         sample = {str(i): {"title": str(i)} for i in range(34)}
         seen = set()
-        for day in range(5):
-            seen.update(target for target, _ in c3.query_plan(sample, NOW + timedelta(days=day)))
+        languages = set()
+        for day in range(3):
+            plan = c3.query_plan(sample, NOW + timedelta(days=day))
+            self.assertEqual(len(plan), 25)
+            self.assertEqual(len(set(plan)), 25)
+            self.assertEqual(sum(lang == "en" for _, _, lang in plan), 20)
+            languages.update(lang for _, _, lang in plan if lang != "en")
+            if day < 2:
+                seen.update(target for target, _, _ in plan)
         self.assertTrue(set(sample) <= seen)
+        self.assertEqual(languages, set(c3.BRAVE_LANGUAGES))
+        self.assertEqual(len(languages), 15)
+
+    @patch.object(c3, "get_json")
+    def test_brave_parameters(self, get):
+        get.return_value = {"web": {"results": []}}
+        c3.brave('"AIphaD0c"', c3.ARTIST, rows(), set(), "fake", "de")
+        params = get.call_args.args[1]
+        self.assertEqual(params["country"], "ALL")
+        self.assertEqual(params["search_lang"], "de")
+        self.assertEqual(params["count"], 20)
+        self.assertEqual(params["spellcheck"], "false")
+        self.assertEqual(params["result_filter"], "web")
+        self.assertEqual(params["extra_snippets"], "false")
+
+    @patch.object(c3, "get_json")
+    def test_offline_full_catalog_budget(self, get):
+        sample = {str(i): {"title": str(i)} for i in range(34)}
+        coverage, found = c3.collect(sample, set(), NOW, "fake", True)
+        get.assert_not_called()
+        self.assertEqual(found, [])
+        self.assertEqual(len(coverage), 28)
+        self.assertEqual(sum(x["provider"] == "brave" for x in coverage), 25)
+        self.assertTrue(all(x["country"] == "ALL" for x in coverage
+                            if x["provider"] == "brave"))
 
     def test_dedup_and_baseline_survive_empty_run(self):
         ev = c3.evidence("https://example.com/a?utm_source=x", "brave",
@@ -102,14 +134,25 @@ class ExternalSignals(unittest.TestCase):
         self.assertFalse(again[0]["new"])
         self.assertEqual(again[0]["first_seen"], "2026-12-02")
 
-    def test_three_distinct_states(self):
-        ev = c3.evidence("https://example.com/a", "brave", "independent_candidate", ["watch"])
-        report = c3.report(rows(), [], [ev], [], NOW)
+    def test_three_distinct_states_and_transient_brave_results(self):
+        ev = c3.evidence("https://example.com/a", "brave", "independent_candidate",
+                         ["watch"], "2026-12-01")
+        cat = c3.evidence("https://music.apple.com/fi/song/1", "apple-fi",
+                          "catalog_discovery", ["watch"])
+        report = c3.report(rows(), [], [ev, ev, cat], [], NOW)
         watch = report["signals"]["watch"]
         self.assertEqual(watch["publication"], "registered_link")
-        self.assertEqual(watch["discovery"], "not_observed_this_run")
-        self.assertEqual(watch["independent_detection"], "candidate_requires_review")
+        self.assertEqual(watch["discovery"], "observed")
+        self.assertEqual(watch["independent_detection"], "not_verified")
         self.assertEqual(report["signals"]["heat"]["publication"], "not_registered")
+        self.assertEqual(report["brave_summary"]["unique_matched_urls"], 1)
+        self.assertEqual(report["brave_summary"]["candidate_urls"], 1)
+        self.assertFalse(report["brave_summary"]["individual_results_retained"])
+        self.assertNotIn("https://example.com/a", str(report))
+        self.assertNotIn("2026-12-01", str(report))
+        self.assertEqual(len(report["ledger"]), 1)
+        self.assertEqual(len(report["observations"]), 1)
+        self.assertNotIn("https://example.com/a", c3.render(report))
 
 
 if __name__ == "__main__":
