@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 import yaml
 from validate_catalog import FM_RE, OPTIONAL_LINKS, source_catalog
@@ -217,6 +218,25 @@ def query_plan(rows, now):
     return plan
 
 
+BRAVE_ERROR_CODES = {"VALIDATION", "SUBSCRIPTION_TOKEN_INVALID",
+                     "SUBSCRIPTION_TOKEN_INACTIVE", "SUBSCRIPTION_TOKEN_DEACTIVATED",
+                     "QUOTA_LIMITED", "RATE_LIMITED", "INTERNAL",
+                     "SUBSCRIPTION_TOKEN_MISSING"}
+
+
+def safe_http_diagnostic(exc, provider):
+    result = {"http_status": exc.code}
+    if provider == "brave":
+        try:
+            payload = json.loads(exc.read(16384))
+            code = payload.get("error", {}).get("code")
+            if isinstance(code, str) and code in BRAVE_ERROR_CODES:
+                result["api_error_code"] = code
+        except (OSError, ValueError, AttributeError, TypeError):
+            pass
+    return result
+
+
 def collect(rows, own, now, key=None, offline=False):
     coverage, observations = [], []
     brave_observations = []
@@ -238,6 +258,9 @@ def collect(rows, own, now, key=None, offline=False):
             else:
                 observations.extend(values)
                 coverage.append({**entry, "status": "ok", "matched": len(values)})
+        except HTTPError as exc:
+            coverage.append({**entry, "status": "unavailable",
+                             "error_type": "HTTPError", **safe_http_diagnostic(exc, name)})
         except Exception as exc:
             coverage.append({**entry, "status": "unavailable",
                              "error_type": type(exc).__name__})
@@ -312,10 +335,16 @@ def report(rows, coverage, observations, previous, now):
 def render(result):
     from collections import Counter
     counts = Counter(c["status"] for c in result["coverage"])
+    brave_coverage = Counter(c["status"] for c in result["coverage"] if c["provider"] == "brave")
+    http_errors = Counter((c["provider"], c["http_status"], c.get("api_error_code", ""))
+                          for c in result["coverage"] if "http_status" in c)
     observations = result["observations"]
     lines = ["# C3 — External signal observations", "", result["checked_at_utc"], "",
              f"- Canonical signals: {len(result['signals'])}",
              f"- Source/query coverage: {dict(counts)}",
+             f"- Brave query status: {dict(brave_coverage)}",
+             *[f"- HTTP error: {provider} {status} {code or '-'} ({count} queries)"
+               for (provider, status, code), count in sorted(http_errors.items())],
              f"- Catalog URLs observed: {len(observations)}",
              f"- New URLs relative to retained baseline: {sum(x['new'] for x in observations)}",
              f"- Brave unique matched URLs (this run only): {result['brave_summary']['unique_matched_urls']}",
