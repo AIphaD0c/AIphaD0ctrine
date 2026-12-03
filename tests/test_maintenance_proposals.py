@@ -1,8 +1,11 @@
 import json
+import sys
 import unittest
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock, patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import propose_maintenance as p
 
 NOW = datetime(2026, 12, 3, 10, tzinfo=timezone.utc)
