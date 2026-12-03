@@ -24,8 +24,8 @@ MAX_BODY = 4_000_000
 BRAVE_TRACK_BATCH = 17
 BRAVE_LANGUAGE_BATCH = 5
 BRAVE_RESULT_COUNT = 20
-BRAVE_LANGUAGES = ("fi", "de", "es", "fr", "pt", "it", "sv", "nl", "pl",
-                   "ja", "ko", "zh-hans", "hi", "ar", "tr")
+BRAVE_LANGUAGES = ("fi", "de", "es", "fr", "pt-br", "it", "sv", "nl", "pl",
+                   "jp", "ko", "zh-hans", "hi", "ar", "tr")
 
 
 def norm(value):
