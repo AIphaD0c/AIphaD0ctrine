@@ -131,6 +131,27 @@ def policy(identifier, priority):
     raise ProposalError("unknown_finding_class")
 
 
+def scheduled_allowed(runs, current_id, diagnostic, now):
+    """Only the earliest scheduled run of this UTC day may attempt inference.
+
+    A missed or failed daily run is not retried automatically. Manual dispatch
+    remains separately authorized. GitHub history is checked before key use.
+    """
+    day = now.date()
+    if timestamp(diagnostic["updated_at"]).date() != day:
+        raise ProposalError("daily_diagnostic_not_current")
+    today = [r for r in runs if r.get("event") == "schedule"
+             and r.get("head_branch") == "main"
+             and timestamp(r["created_at"]).date() == day]
+    if not today or not any(r.get("id") == current_id for r in today):
+        raise ProposalError("daily_run_not_confirmed")
+    first = min(today, key=lambda r: (timestamp(r["created_at"]), run_id(r["id"])))
+    if first["id"] != current_id:
+        raise ProposalError("daily_attempt_already_reserved")
+    if first.get("run_attempt") != 1:
+        raise ProposalError("scheduled_retry_denied")
+
+
 def collect(repo, directory):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ProposalError("invalid_repository")
@@ -143,10 +164,24 @@ def collect(repo, directory):
         raise ProposalError("latest_diagnostic_run_not_successful")
     run = runs[0]
     rid = run_id(run["id"])
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and os.environ.get("GITHUB_RUN_ATTEMPT") == "1":
+        now = datetime.now(timezone.utc)
+        if os.environ.get("GITHUB_REF") != "refs/heads/main":
+            raise ProposalError("scheduled_branch_denied")
+        current_id = run_id(int(os.environ["GITHUB_RUN_ID"]))
+        day = now.date().isoformat()
+        history = json_api(f"repos/{repo}/actions/workflows/c4-proposals.yml/runs"
+                           f"?branch=main&event=schedule&created={day}&per_page=100")
+        if type(history.get("total_count")) is not int or history["total_count"] > 100:
+            raise ProposalError("daily_history_incomplete")
+        scheduled_allowed(history["workflow_runs"], current_id, run, now)
     sha = run["head_sha"]
     if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha):
         raise ProposalError("invalid_commit")
     raw = artifact_bytes(repo, rid, "c4-maintenance-diagnostics", "diagnostics.json")
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and os.environ.get("GITHUB_RUN_ATTEMPT") == "1":
+        if timestamp(json.loads(raw)["checked_at_utc"]).date() != now.date():
+            raise ProposalError("daily_diagnostic_not_current")
     (directory / "diagnostics.json").write_bytes(raw)
     (directory / "provenance.json").write_text(json.dumps({
         "run_id": rid, "head_sha": sha, "finished_at_utc": run["updated_at"],
@@ -423,6 +458,9 @@ def main():
     if args.collect:
         try:
             collect(os.environ.get("GITHUB_REPOSITORY", ""), args.input)
+        except ProposalError as exc:
+            print("C4.2 evidence collection blocked: " + str(exc))
+            raise SystemExit(1) from None
         except Exception:
             # Never log API errors, artifact content or subprocess output.
             print("C4.2 evidence collection failed; no model call authorized.")
