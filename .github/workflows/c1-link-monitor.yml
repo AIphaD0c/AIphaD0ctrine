@@ -2,7 +2,7 @@ name: C1 music link monitor
 
 on:
   schedule:
-    - cron: '37 5 * * *'  # 05:37 UTC; schedules are best-effort
+    - cron: '05 4 * * *'  # 04:05 UTC; schedules are best-effort
   workflow_dispatch:
   push:
     branches: [main]
