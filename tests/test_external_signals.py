@@ -1,4 +1,6 @@
+import io
 import sys
+from urllib.error import HTTPError
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -82,6 +84,15 @@ class ExternalSignals(unittest.TestCase):
         get.assert_not_called()
         self.assertEqual(found, [])
         self.assertTrue(all(r["status"] == "offline" for r in coverage))
+
+    def test_http_diagnostics_do_not_leak_response(self):
+        exc = HTTPError("https://example.com/?token=secret", 422, "secret", {},
+                        io.BytesIO(b'{"error":{"code":"SUBSCRIPTION_TOKEN_INVALID","detail":"secret"}}'))
+        self.assertEqual(c3.safe_http_diagnostic(exc, "brave"),
+                         {"http_status": 422, "api_error_code": "SUBSCRIPTION_TOKEN_INVALID"})
+        exc = HTTPError("https://example.com", 429, "secret", {},
+                        io.BytesIO(b'{"error":{"code":"secret","detail":"secret"}}'))
+        self.assertEqual(c3.safe_http_diagnostic(exc, "brave"), {"http_status": 429})
 
     def test_rotation_covers_catalog(self):
         sample = {str(i): {"title": str(i)} for i in range(34)}
