@@ -306,6 +306,23 @@ def render(report):
              "| Source | Report state | Workflow conclusion | Run ID |", "|---|---|---|---|"]
     for s, d in report["sources"].items():
         lines.append(f"| {s.upper()} | {d['state']} | {d.get('conclusion', 'unknown')} | {d.get('run_id', '—')} |")
+    lines += ["", "## Source coverage", ""]
+    c1, c2, c3 = (report["sources"][s] for s in SOURCES)
+    if c1["state"] == "available":
+        lines.append(f"- C1: {c1['registered_links']} registered links; "
+                     f"{c1['statuses'].get('reachable', 0)} reachable; "
+                     f"{len(c1['confirmed_missing'])} repeatedly missing.")
+    if c2["state"] == "available":
+        lines.append(f"- C2: {c2['audited_pages']}/{c2['indexable_expected']} audited pages; "
+                     f"{c2['errors']} errors; {c2['warnings']} warnings.")
+    if c3["state"] == "available":
+        for provider, p in c3["providers"].items():
+            lines.append(f"- C3 {provider}: {p['ok']}/{p['total']} successful queries; "
+                         f"{p['unavailable']} unavailable; {p['not_configured']} unconfigured.")
+        lines.append(f"- C3: {c3['catalog_urls']} catalog URLs; "
+                     f"{c3['new_catalog_urls']} new relative to the retained baseline; "
+                     f"{c3['brave_matches']} Brave matched URLs; "
+                     f"{c3['brave_candidates']} unverified candidates (this run only).")
     lines += ["", "## Prioritized findings", ""]
     if not report["findings"]:
         lines.append("No findings under the implemented rules; not proof of universal health.")
