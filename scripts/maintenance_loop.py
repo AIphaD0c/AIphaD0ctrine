@@ -341,9 +341,37 @@ def selected(root, plan_data, gate_run, base, candidate_id):
     return candidate, pv
 
 
+REQUIRED_MAIN_CHECKS = {"D1 policy", "build", "CodeQL (python)",
+                        "CodeQL (javascript-typescript)", "CodeQL (actions)"}
+
+
+def enforce_main_rules(rows):
+    """Fail closed for draft PR writes unless server-side main rules are active.
+
+    The branch-rules API reports active rules, not every bypass permission.
+    The owner must independently ensure automation is not exempted.
+    """
+    require(isinstance(rows, list) and len(rows) < 100 and all(isinstance(r, dict) for r in rows),
+            "main_rules_unverifiable")
+    types = {r.get("type") for r in rows}
+    require({"deletion", "non_fast_forward", "pull_request", "required_status_checks"} <= types,
+            "main_rules_missing")
+    reviews = [r.get("parameters", {}) for r in rows if r.get("type") == "pull_request"]
+    require(any(type(p.get("required_approving_review_count")) is int
+                and p["required_approving_review_count"] >= 1
+                and p.get("dismiss_stale_reviews_on_push") is True for p in reviews),
+            "main_review_rule_missing")
+    checks = [r.get("parameters", {}) for r in rows if r.get("type") == "required_status_checks"]
+    require(any(p.get("strict_required_status_checks_policy") is True
+                and REQUIRED_MAIN_CHECKS <= {c.get("context") for c in p.get("required_status_checks", [])}
+                for p in checks), "main_required_checks_missing")
+
+
 def current_main(base):
     require(SHA.fullmatch(base) and gh("/git/ref/heads/main")["object"]["sha"] == base,
             "main_advanced")
+    require(gh("/branches/main").get("protected") is True, "main_not_protected")
+    enforce_main_rules(gh("/rules/branches/main?per_page=100"))
 
 
 def approval(root, now):

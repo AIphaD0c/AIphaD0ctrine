@@ -177,5 +177,41 @@ class LoopTests(unittest.TestCase):
         gh.assert_not_called()
 
 
+class MainRulesTests(unittest.TestCase):
+    def rules(self):
+        return [
+            {"type": "deletion"},
+            {"type": "non_fast_forward"},
+            {"type": "pull_request", "parameters": {
+                "required_approving_review_count": 1, "dismiss_stale_reviews_on_push": True}},
+            {"type": "required_status_checks", "parameters": {
+                "strict_required_status_checks_policy": True,
+                "required_status_checks": [{"context": name} for name in sorted(loop.REQUIRED_MAIN_CHECKS)]}},
+        ]
+
+    def test_active_rules_required(self):
+        loop.enforce_main_rules(self.rules())
+        for i in range(4):
+            with self.assertRaises(loop.LoopError):
+                loop.enforce_main_rules([r for j, r in enumerate(self.rules()) if j != i])
+
+    def test_review_and_checks_cannot_be_weakened(self):
+        for key, value in (("required_approving_review_count", 0), ("dismiss_stale_reviews_on_push", False)):
+            rules = self.rules()
+            rules[2]["parameters"][key] = value
+            with self.assertRaises(loop.LoopError):
+                loop.enforce_main_rules(rules)
+        rules = self.rules()
+        rules[3]["parameters"]["required_status_checks"].pop()
+        with self.assertRaises(loop.LoopError):
+            loop.enforce_main_rules(rules)
+
+    @patch.object(loop, "gh")
+    def test_unprotected_main_refuses_writer(self, gh):
+        gh.side_effect = [{"object": {"sha": BASE}}, {"protected": False}]
+        with self.assertRaisesRegex(loop.LoopError, "main_not_protected"):
+            loop.current_main(BASE)
+
+
 if __name__ == "__main__":
     unittest.main()

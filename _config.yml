@@ -20,6 +20,24 @@ exclude:
   - Gemfile.lock
   - node_modules/
   - vendor/
+  - c1-report/
+  - c1-offline/
+  - c1-previous.json
+  - c1-previous.zip
+  - c2-report/
+  - c3-report/
+  - c3-offline/
+  - c3-previous.json
+  - c3-previous.zip
+  - c4-input/
+  - c4-report/
+  - c42-input/
+  - c42-report/
+  - c43-input/
+  - c43-report/
+  - c44-report/
+  - c45-report/
+  - d1-report/
   - vial1_static.md
   - vial2_static.md
   - vial3_static.md

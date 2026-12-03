@@ -24,3 +24,34 @@ c1-previous.zip
 
 # C2 build-only, never committed search audit evidence
 c2-report/
+
+# D1 — local credentials, runtime data and monitoring artifacts
+.env
+.env.*
+!.env.example
+.netrc
+*.pem
+*.p12
+*.pfx
+*.key
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+credentials.json
+service-account.json
+c3-offline/
+c3-report/
+c3-previous.json
+c3-previous.zip
+c4-input/
+c4-report/
+c42-input/
+c42-report/
+c43-input/
+c43-report/
+c44-report/
+c45-report/
+d1-report/
+AIphaD0m/output/
+AIphaD0m/.venv/
