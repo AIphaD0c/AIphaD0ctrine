@@ -264,3 +264,74 @@ Local checks:
     python scripts/observe_external_signals.py --offline --output c3-offline
     python scripts/observe_external_signals.py --output c3-report
 
+
+
+## Phase C4.1 — Deterministic maintenance diagnostics
+
+C4.1 is a read-only orchestration layer over C1, C2 and C3. It does not
+use an LLM, perform external searches, edit the catalog, open issues,
+create pull requests or deploy the site. No additional API subscription
+or secret is required. GitHub Actions uses its normal read-only token
+to retrieve evidence.
+
+The workflow runs daily at 06:10 UTC (08:10 Finnish winter time,
+09:10 summer time), on manual dispatch and on relevant C4.1 main pushes.
+Pull requests run offline tests only. GitHub schedules are best-effort;
+C4.1 reads the latest completed main-branch runs at collection time,
+not necessarily all the runs scheduled for that calendar day.
+
+Evidence:
+- C1: link-status.json from c1-link-report.
+- C2: discoverability.json from c2-discoverability.
+- C3: schema-2 observations.json from c3-external-observations.
+
+The collector selects the two latest distinct completed main-branch
+workflow run IDs per source, including failed runs, and retrieves their
+run-scoped reports. It does not substitute a prior successful report
+when the latest report is missing. ZIP files are read without extraction;
+untrusted report free text, URLs, snippets and credentials are not copied
+into C4 output. C1/C3 reports older than 48 hours are flagged as stale.
+C2 is event-driven and is not stale solely because of age; missing
+or expired evidence still requires attention. Different commit SHAs
+are reported separately; cross-source catalog count mismatches are
+actionable only for the same commit.
+
+Priority rules:
+- P1 / critical: failed or timed-out site build, C2 errors or incomplete
+  indexable-page audit coverage.
+- P2 / action_required: missing, invalid or stale evidence, repeated C1
+  public 404/410, full Brave outage, API authentication/configuration
+  problems, repeated complete provider outages, same-revision catalog
+  mismatch or other unsuccessful workflow.
+- P3 / watch: first C1 404/410, restricted/uncertain link checks,
+  isolated or partial provider failures and C2 non-blocking warnings.
+- INFO / no_action_required: optional unregistered track destinations,
+  different source revisions and unverified Brave candidate counts.
+  No-action status means only that the implemented rules detected no
+  actionable problem in the available evidence.
+
+Repeated C3 outages require failure in two distinct successful workflow
+runs with increasing report timestamps within seven days. C1's own
+repeated-missing flag is used as evidence; C4.1 does not create duplicate
+C1 issues. No search hit is not proof of no organic resonance. Brave
+individual search results are never retained by C4.1.
+
+Outputs: Actions → C4.1 maintenance diagnostics → Summary and artifact
+c4-maintenance-diagnostics (diagnostics.json and summary.md; 30 days).
+The workflow succeeding means diagnostics executed, not that every
+upstream system is healthy. Read the report status and findings.
+
+Local offline checks:
+
+    python -m unittest discover -s tests -p test_maintenance_diagnostics.py -v
+
+To diagnose existing local evidence, supply a directory containing
+manifest.json and c1-0.json, c2-0.json, c3-0.json (optionally previous
+reports with suffix -1):
+
+    python scripts/diagnose_maintenance.py --input c4-input --output c4-report
+
+Later phases C4.2–C4.4 require separate approval and implementation.
+No model can write to the repository or change its own authority under
+C4.1. The governing design remains: LLM proposes; deterministic code
+disposes; humans authorize changes.
