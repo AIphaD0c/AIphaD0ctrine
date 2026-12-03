@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -164,6 +163,10 @@ def check(proposal, diagnostic, provenance, now):
                 and proposal.get("model") == MODEL and pm.get("event") == "workflow_dispatch"
                 and type(pm.get("run_attempt")) is int and pm["run_attempt"] == 1,
                 "invalid_live_authorization")
+        require(set(proposal) == {"schema_version", "checked_at_utc", "model", "mode", "status",
+                "api_calls", "execution_authorized", "usage", "provenance", "eligible_findings",
+                "omitted_findings", "request_bytes", "not_proposed", "proposals"},
+                "unexpected_envelope_field")
         # Reconstruct the exact C4.2 input from the independently retrieved
         # diagnostic, not from claims in the proposal artifact.
         safe, evidence, meta = prepare(diagnostic, dm, now)
@@ -181,6 +184,9 @@ def check(proposal, diagnostic, provenance, now):
                 and integer(usage["input_tokens"], 1, 1_000_000)
                 and integer(usage["output_tokens"], 1, MAX_OUTPUT_TOKENS),
                 "invalid_usage")
+        estimate = round((usage["input_tokens"] * .10 + usage["output_tokens"] * .50) / 1_000_000, 8)
+        require(type(usage["estimated_usd"]) in (int, float)
+                and usage["estimated_usd"] == estimate, "usage_estimate_mismatch")
         rows = proposal["proposals"]
         require(isinstance(rows, list) and 1 <= len(rows) <= 5, "invalid_proposal_count")
         seen, decisions = set(), []
