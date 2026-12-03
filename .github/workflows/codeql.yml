@@ -1,57 +1,45 @@
-name: CodeQL Python security scan
+name: CodeQL security scan
 
 on:
   push:
     branches: [main]
-    paths:
-      - '**/*.py'
-      - '.github/workflows/codeql.yml'
   pull_request:
-    paths:
-      - '**/*.py'
-      - '.github/workflows/codeql.yml'
   schedule:
     - cron: '25 5 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: read
-  security-events: write
-  actions: read
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   codeql:
+    name: CodeQL (${{ matrix.language }})
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript, actions]
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Initialize CodeQL for Python
+        with:
+          persist-credentials: false
+      - name: Initialize CodeQL
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
-          languages: python
+          languages: ${{ matrix.language }}
+          build-mode: none
           queries: security-extended
-      - name: Analyze Python code
+      - name: Analyze and upload CodeQL findings
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
-
-      - name: Summarize CodeQL SARIF findings
-        if: always()
-        run: |
-          python - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          folder = Path(os.environ["RUNNER_WORKSPACE"]) / "results"
-          files = sorted(folder.glob("*.sarif"))
-          print(f"CodeQL SARIF files: {len(files)}")
-          for path in files:
-              data = json.loads(path.read_text(encoding="utf-8"))
-              for run in data.get("runs", []):
-                  for result in run.get("results", []):
-                      rule = result.get("ruleId", "unknown")
-                      message = result.get("message", {}).get("text", "")
-                      loc = (result.get("locations") or [{}])[0].get("physicalLocation", {})
-                      artifact = loc.get("artifactLocation", {}).get("uri", "")
-                      line = loc.get("region", {}).get("startLine", "")
-                      print(f"SECURITY FINDING {rule} at {artifact}:{line} — {message[:240]}")
-          PY
+        with:
+          category: /language:${{ matrix.language }}
