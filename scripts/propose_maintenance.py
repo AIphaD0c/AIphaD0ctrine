@@ -214,6 +214,9 @@ def prepare(report, provenance, now):
         if priority not in PRIORITY or source not in SOURCES:
             raise ProposalError("invalid_finding")
         kind, actions = policy(identifier, priority)
+        expected_source = "cross-source" if identifier.startswith("catalog.") else identifier.split(".")[0]
+        if source != expected_source:
+            raise ProposalError("finding_source_mismatch")
         if identifier in seen:
             raise ProposalError("duplicate_finding")
         seen.add(identifier)
@@ -228,8 +231,11 @@ def prepare(report, provenance, now):
     for i, (priority, identifier, source, kind, actions) in enumerate(allowed[:MAX_FINDINGS], 1):
         ref = f"F{i}"
         # The model receives only a ref and closed-vocabulary facts.
-        candidates.append({"ref": ref, "priority": priority, "source": source,
-                           "kind": kind, "allowed_actions": actions})
+        candidate = {"ref": ref, "priority": priority, "source": source,
+                     "kind": kind, "allowed_actions": actions}
+        if kind in {"provider_configuration", "provider_coverage"}:
+            candidate["provider"] = identifier.split(".")[1]
+        candidates.append(candidate)
         evidence[ref] = {"finding_id": identifier, "priority": priority, "source": source,
                          "allowed_actions": actions, "source_run_id": refs.get(source)}
     safe = {"diagnostic_status": status, "sources": safe_sources, "findings": candidates,
@@ -304,8 +310,8 @@ def parse_response(response):
 
 
 def plain(value):
-    # Treat free text as untrusted commentary. No links, markup, commands,
-    # code blocks, control characters or multiline fields are rendered.
+    # Treat free text as untrusted commentary. Restrict its syntax; this is
+    # not semantic validation. No commentary is ever executed or rendered.
     if not isinstance(value, str) or not 5 <= len(value) <= 400:
         raise ProposalError("invalid_commentary_length")
     if not re.fullmatch(r"[A-Za-z0-9 .,:;!?()'/_-]+", value):
@@ -338,6 +344,11 @@ def validate_proposals(data, evidence):
                           "rationale_untrusted": plain(row["rationale"]),
                           "verification_untrusted": plain(row["verification"]),
                           "state": "review_only", "execution_authorized": False})
+    # A model cannot promote optional work ahead of an omitted P1/P2 issue.
+    urgent_omitted = [PRIORITY[e["priority"]] for ref, e in evidence.items()
+                      if ref not in seen and e["priority"] in {"P1", "P2"}]
+    if urgent_omitted and any(PRIORITY[p["priority"]] > min(urgent_omitted) for p in proposals):
+        raise ProposalError("urgent_finding_bypassed")
     proposals.sort(key=lambda p: (PRIORITY[p["priority"]], p["finding_ref"]))
     return proposals
 
