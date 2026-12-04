@@ -103,6 +103,22 @@ def classify(policy, role, operation):
     return {"decision": decision, "execution_authorized": False}
 
 
+def require_eligible(root, role, operation):
+    """Block a CLI entry point unless the reviewed contract permits its class.
+
+    This is a prerequisite, not authentication or approval. Existing runtime
+    checks must still verify identity, evidence and resource constraints.
+    """
+    try:
+        policy = load_policy(Path(root) / ".github/policy/constitution.json")
+        result = classify(policy, role, operation)
+    except (OSError, ValueError, TypeError):
+        raise PolicyError("invalid_policy_contract") from None
+    if result["decision"] not in {"eligible_subject_to_runtime_controls", "owner_approval_required"}:
+        raise PolicyError("operation_not_eligible")
+    return result["decision"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("."))
