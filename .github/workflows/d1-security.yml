@@ -36,3 +36,5 @@ jobs:
         run: python -m unittest discover -s tests -p test_governance_policy.py -v
       - name: Validate D2 constitution
         run: python scripts/governance_policy.py
+      - name: Test E2 offline worker fixtures
+        run: python -m unittest discover -s tests -p test_e2_fixture_worker.py -v
