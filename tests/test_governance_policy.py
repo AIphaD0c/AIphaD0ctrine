@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -70,6 +71,35 @@ class GovernanceTests(unittest.TestCase):
         modified["requirements"]["main_server_rules_required"] = False
         with self.assertRaises(gp.PolicyError):
             gp.validate_policy(modified)
+
+    def test_runtime_gate_rejects_missing_invalid_and_ineligible_policy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaises(gp.PolicyError):
+                gp.require_eligible(root, "maintenance", "create_bounded_review_issue")
+            path = root / ".github/policy/constitution.json"
+            path.parent.mkdir(parents=True)
+            path.write_text('{"default_decision":"allow"}', encoding="utf-8")
+            with self.assertRaises(gp.PolicyError):
+                gp.require_eligible(root, "maintenance", "create_bounded_review_issue")
+        with self.assertRaises(gp.PolicyError):
+            gp.require_eligible(ROOT, "maintenance", "merge_pr")
+        self.assertEqual(gp.require_eligible(ROOT, "maintenance", "prepare_apple_link_draft_after_owner_approval"),
+                         "owner_approval_required")
+
+    def test_cli_blocks_privileged_work_when_contract_fails(self):
+        import maintenance_loop as loop
+        import propose_maintenance as proposal
+        with mock.patch.object(gp, "require_eligible", side_effect=gp.PolicyError("blocked")):
+            with mock.patch.object(proposal, "evaluate") as evaluate, mock.patch.object(sys, "argv", ["proposal", "--live"]):
+                with self.assertRaises(SystemExit):
+                    proposal.main()
+                evaluate.assert_not_called()
+            for mode, target in [("issues", "plan"), ("stage", "stage"), ("publish", "publish")]:
+                with self.subTest(mode=mode), mock.patch.object(loop, target) as operation, mock.patch.object(sys, "argv", ["loop", mode]):
+                    with self.assertRaises(SystemExit):
+                        loop.main()
+                    operation.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -135,3 +135,19 @@ and draft PR publication. These are additional preconditions, not substitutes
 for the existing authorization and evidence guards. Account-wide quotas,
 identity-bound enforcement at all entry points, the CODEOWNERS server setting,
 and a budget controller remain separate controls.
+
+## D2.1 — command entry-point enforcement
+
+The C4.2 live CLI and the C4.4 issues, stage and publish CLI modes validate
+the reviewed manifest and classify their corresponding capability before
+proceeding. Missing, invalid or ineligible policy blocks the operation.
+Read-only and dry-run modes remain available. A policy classification is
+only a necessary precondition: the existing workflow actor, approval,
+evidence, run and resource checks remain necessary and unchanged.
+
+This check protects these command entry points against accidental invocation
+without the reviewed policy; it is not an authentication boundary against a
+caller who can alter code, environment or the selected checkout. It does not
+bind every Python function, prevent direct provider API use, enforce GitHub
+rules or account-wide spending limits, or grant owner approval. Workflows
+must continue to use trusted main-branch code and scoped credentials.

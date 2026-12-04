@@ -14,6 +14,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from collect_maintenance_evidence import artifact_bytes, json_api, select_runs
 from diagnose_maintenance import load_json, timestamp
+import governance_policy
 
 MODEL = "gpt-6-luna"
 ENDPOINT = "https://api.openai.com/v1/responses"
@@ -455,6 +456,13 @@ def main():
     parser.add_argument("--input", type=Path, default=Path("c42-input"))
     parser.add_argument("--output", type=Path, default=Path("c42-report"))
     args = parser.parse_args()
+    if args.live:
+        try:
+            governance_policy.require_eligible(Path(__file__).resolve().parent.parent,
+                                               "inference", "prepare_review_proposal")
+        except governance_policy.PolicyError:
+            print("C4.2 blocked: invalid or ineligible D2 policy; no model call authorized.")
+            raise SystemExit(1) from None
     if args.collect:
         try:
             collect(os.environ.get("GITHUB_REPOSITORY", ""), args.input)
