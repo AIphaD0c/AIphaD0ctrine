@@ -21,6 +21,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 import yaml
 import validate_maintenance_proposals as gate
 import maintenance_change_guard as guard
+import governance_policy
 from collect_maintenance_evidence import artifact_bytes, json_api
 from diagnose_maintenance import load_json, timestamp
 from validate_catalog import source_catalog, FM_RE
@@ -517,6 +518,14 @@ def main():
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
     try:
+        operations = {"issues": "create_bounded_review_issue",
+                      "stage": "prepare_apple_link_draft_after_owner_approval",
+                      "publish": "prepare_apple_link_draft_after_owner_approval"}
+        if args.mode in operations:
+            try:
+                governance_policy.require_eligible(args.root, "maintenance", operations[args.mode])
+            except governance_policy.PolicyError:
+                raise LoopError("constitutional_policy_denied") from None
         if args.mode == "stage":
             value = stage(args.root, now)
             print("Local preview verified; no repository write.")

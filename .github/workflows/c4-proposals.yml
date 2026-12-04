@@ -62,15 +62,17 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+      - name: Validate D2 constitution before proposal operations
+        run: python scripts/governance_policy.py
       - name: Retrieve latest C4.1 diagnostic evidence
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/propose_maintenance.py --collect
       - name: Dry-run preparation (no model call)
-        if: github.run_attempt != 1 || (github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.live))
+        if: github.run_attempt != 1 || (github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.live || github.actor != 'AIphaD0c'))
         run: python scripts/propose_maintenance.py
       - name: Single scheduled or explicitly authorized API call
-        if: github.run_attempt == 1 && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.live))
+        if: github.run_attempt == 1 && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.live && github.actor == 'AIphaD0c'))
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python scripts/propose_maintenance.py --live
