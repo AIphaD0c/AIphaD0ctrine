@@ -44,6 +44,11 @@ local production plane, trust boundaries, owner approval, job protocol and
 stop/recovery design. It complements the engine-neutral experiential architecture;
 it does not grant worker execution rights or change the current Phase 0 status.
 
+## Offline worker fixture (E2)
+
+[E2 Local Worker](E2_LOCAL_WORKER.md) documents the synthetic supervisor and
+its regression tests. No production execution authority is granted.
+
 ## Quick start
 
 ```bash
