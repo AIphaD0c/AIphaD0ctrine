@@ -44,6 +44,43 @@ SECRET_JOBS = {
     ("c3-external-signals.yml", "observe"): ("BRAVE_SEARCH_API_KEY", "python scripts/observe_external_signals.py"),
     ("c4-proposals.yml", "propose"): ("OPENAI_API_KEY", "python scripts/propose_maintenance.py --live"),
 }
+# D3 adds an independent cooperative stop precondition to existing operations.
+D3_ENVIRONMENT = "d3-automation"
+D3_LIVE_IF = ("github.run_attempt == 1 && (github.event_name == 'schedule' || "
+              "(github.event_name == 'workflow_dispatch' && inputs.live && github.actor == 'AIphaD0c'))")
+D3_TARGETS = {
+    ("c1-link-monitor.yml", "monitor"): "python scripts/sync_c1_issues.py --report c1-report/link-status.json",
+    ("c3-external-signals.yml", "observe"): "python scripts/observe_external_signals.py --previous c3-previous.json --output c3-report",
+    ("c4-proposals.yml", "propose"): "python scripts/propose_maintenance.py --live",
+    ("c4-loop.yml", "issues"): "python scripts/maintenance_loop.py issues",
+    ("c4-loop.yml", "preflight"): "python scripts/maintenance_loop.py stage",
+    ("c4-loop.yml", "draft-pr"): "python scripts/maintenance_loop.py publish",
+}
+
+
+def d3_gate(key):
+    step = {"name": "D3 continuity stop gate",
+            "env": {"D3_AUTOMATION_ENABLE": "${{ secrets.D3_AUTOMATION_ENABLE }}"},
+            "run": "python scripts/continuity_guard.py"}
+    if key == ("c4-proposals.yml", "propose"):
+        step["if"] = D3_LIVE_IF
+    return step
+
+
+def d3_guard_valid(key, spec, steps):
+    if spec.get("environment") != D3_ENVIRONMENT or spec.get("continue-on-error", "false") != "false":
+        return False
+    target = D3_TARGETS[key]
+    indices = [i for i, step in enumerate(steps)
+               if isinstance(step, dict) and step.get("run") == target]
+    gates = [i for i, step in enumerate(steps) if step == d3_gate(key)]
+    if len(indices) != 1 or len(gates) != 1 or gates[0] != indices[0] - 1:
+        return False
+    operation = steps[indices[0]]
+    return (operation.get("if") == d3_gate(key).get("if")
+            and operation.get("continue-on-error", "false") == "false")
+
+
 SENSITIVE_NAMES = re.compile(
     r"(?:^|/)(?:\.env(?:\.[^/]+)?|\.netrc|id_(?:rsa|ed25519|ecdsa|dsa)|"
     r"credentials\.json|service-account\.json|[^/]+\.(?:pem|p12|pfx|key))$", re.I)
@@ -106,6 +143,9 @@ def inspect_workflow(path, raw):
         if contains_secret({k: v for k, v in workflow.items() if k != "jobs"}):
             add("workflow_level_secret")
         filename = Path(path).name
+        for expected_file, expected_job in D3_TARGETS:
+            if expected_file == filename and expected_job not in workflow["jobs"]:
+                add("missing_d3_job", expected_job)
         for job, spec in workflow["jobs"].items():
             if not isinstance(spec, dict):
                 add("invalid_job", job)
@@ -131,6 +171,9 @@ def inspect_workflow(path, raw):
             if not isinstance(steps, list):
                 add("unsupported_job_type", job)
                 continue
+            key = (filename, job)
+            if key in D3_TARGETS and not d3_guard_valid(key, spec, steps):
+                add("missing_or_unsafe_d3_guard", job)
             for step in steps:
                 if not isinstance(step, dict):
                     add("invalid_step", job)
@@ -146,7 +189,7 @@ def inspect_workflow(path, raw):
                             add("unsafe_checkout", job)
                 if not isinstance(step.get("run", ""), str) or "${{" in step.get("run", ""):
                     add("inline_expression_in_shell", job)
-                if contains_secret(step):
+                if contains_secret(step) and not (key in D3_TARGETS and step == d3_gate(key)):
                     expected = SECRET_JOBS.get((filename, job))
                     env = step.get("env", {})
                     other = {k: v for k, v in step.items() if k != "env"}
