@@ -37,6 +37,13 @@ This directory contains:
 
 The current code is intentionally engine-agnostic. It can later connect to Unreal Engine, Unity, WebXR, spatial video, haptics, or other embodiment platforms.
 
+## Production architecture (E1)
+
+[Production Architecture v0.1](PRODUCTION_ARCHITECTURE.md) specifies the proposed
+local production plane, trust boundaries, owner approval, job protocol and
+stop/recovery design. It complements the engine-neutral experiential architecture;
+it does not grant worker execution rights or change the current Phase 0 status.
+
 ## Quick start
 
 ```bash
