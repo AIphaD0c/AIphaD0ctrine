@@ -100,30 +100,35 @@ class FixtureWorkerTests(unittest.TestCase):
                 except BaseException as exc:
                     errors.append(exc)
 
-            thread = threading.Thread(target=execute)
-            thread.start()
-            try:
-                deadline = time.monotonic() + 2
-                while time.monotonic() < deadline:
-                    try:
-                        if self.record(job)["state"] == "RUNNING":
-                            break
-                    except FileNotFoundError:
-                        pass
-                    time.sleep(0.01)
-                else:
-                    self.fail("fixture did not enter RUNNING")
-                with self.assertRaisesRegex(FixtureError, "worker_busy"):
-                    controller.run_fixture(self.job(), 20, 2000)
-            finally:
-                controller.set_fixture_control("STOP")
-                thread.join(6)
+            import subprocess
+            launched = threading.Event()
+            children = []
+            original = subprocess.Popen
+
+            def launch(*args, **kwargs):
+                child = original(*args, **kwargs)
+                children.append(child)
+                launched.set()
+                return child
+
+            with mock.patch("aiphad0m.fixture_worker.subprocess.Popen", side_effect=launch):
+                thread = threading.Thread(target=execute)
+                thread.start()
+                try:
+                    self.assertTrue(launched.wait(2), "fixed child did not launch")
+                    self.assertEqual(self.record(job)["state"], "RUNNING")
+                    with self.assertRaisesRegex(FixtureError, "worker_busy"):
+                        controller.run_fixture(self.job(), 20, 2000)
+                finally:
+                    stopped = time.monotonic()
+                    controller.set_fixture_control("STOP")
+                    thread.join(6)
             self.assertFalse(thread.is_alive())
             self.assertFalse(errors)
             self.assertEqual(results[0]["state"], "CANCELLED")
-            self.assertIn(results[0]["events"][-1]["reason"],
-                          {"stop_before_dispatch", "stop_during_fixture", "stop_before_receipt"})
-            self.assertLess(time.monotonic() - deadline, 1)
+            self.assertEqual(results[0]["events"][-1]["reason"], "stop_during_fixture")
+            self.assertIsNotNone(children[0].poll())
+            self.assertLess(time.monotonic() - stopped, 3)
 
     def test_interrupted_journal_requires_manual_recovery(self):
         with FixtureWorker(self.root) as worker:
