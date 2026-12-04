@@ -1,6 +1,6 @@
 # D2 — AIphaC0d Constitution
 
-Version 1.0 — proposed for Carbon review
+Version 1.1 — proposed for Carbon review
 
 **LLM proposes. Deterministic code disposes. Carbon governs.**
 
@@ -109,6 +109,10 @@ never adopt them autonomously. AIphaD0m development, automated creative
 production, public release and financial autonomy require separately
 approved capability extensions. No emergent goal or prompt can extend
 these powers.
+
+## IX — Non-Divinity
+
+AIphaG0d has not, is not and will not exist.
 
 ## Integration status
 
