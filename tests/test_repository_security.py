@@ -1,3 +1,5 @@
+import copy
+import os
 import subprocess
 import sys
 import tempfile
@@ -6,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import check_repository_security as policy
+import continuity_guard
 
 PIN = "a" * 40
 WORKFLOW = f"""name: Example
@@ -70,6 +73,58 @@ class PolicyTests(unittest.TestCase):
         for path in sorted((root / ".github/workflows").glob("*.y*ml")):
             with self.subTest(path=path.name):
                 self.assertEqual(policy.inspect_workflow(path.name, path.read_text()), [])
+
+    def test_d3_exact_stop_value(self):
+        for value in (None, "", "STOP", "run", "RUN ", "true", "1", "unknown"):
+            with self.subTest(value=value):
+                self.assertFalse(continuity_guard.enabled(value))
+        self.assertTrue(continuity_guard.enabled("RUN"))
+
+    def test_d3_cli_blocks_without_disclosing_input(self):
+        script = Path(__file__).resolve().parents[1] / "scripts/continuity_guard.py"
+        for value, expected in ((None, 1), ("STOP", 1), ("not-a-control-value", 1), ("RUN", 0)):
+            env = dict(os.environ)
+            env.pop("D3_AUTOMATION_ENABLE", None)
+            if value is not None:
+                env["D3_AUTOMATION_ENABLE"] = value
+            result = subprocess.run([sys.executable, str(script)], env=env,
+                                    capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, expected)
+            self.assertNotIn("not-a-control-value", result.stdout + result.stderr)
+
+    def test_d3_guard_tampering_blocks(self):
+        root = Path(__file__).resolve().parents[1]
+        for (filename, job), target in policy.D3_TARGETS.items():
+            raw = (root / ".github/workflows" / filename).read_text()
+            workflow = policy.yaml.load(raw, Loader=policy.StrictLoader)
+            spec = workflow["jobs"][job]
+            self.assertTrue(policy.d3_guard_valid((filename, job), spec, spec["steps"]))
+            for mutation in ("remove", "move", "bypass", "wrong_environment",
+                             "wrong_secret", "target_always", "job_continue", "target_continue"):
+                with self.subTest(filename=filename, job=job, mutation=mutation):
+                    altered = copy.deepcopy(workflow)
+                    changed = altered["jobs"][job]
+                    steps = changed["steps"]
+                    index = next(i for i, step in enumerate(steps) if step.get("run") == target)
+                    gate = steps[index - 1]
+                    if mutation == "remove":
+                        steps.pop(index - 1)
+                    elif mutation == "move":
+                        steps[index - 1], steps[index] = steps[index], steps[index - 1]
+                    elif mutation == "bypass":
+                        gate["continue-on-error"] = "true"
+                    elif mutation == "wrong_environment":
+                        changed["environment"] = "uncontrolled"
+                    elif mutation == "wrong_secret":
+                        gate["env"]["D3_AUTOMATION_ENABLE"] = "RUN"
+                    elif mutation == "target_always":
+                        steps[index]["if"] = "always()"
+                    elif mutation == "job_continue":
+                        changed["continue-on-error"] = "true"
+                    elif mutation == "target_continue":
+                        steps[index]["continue-on-error"] = "true"
+                    findings = policy.inspect_workflow(filename, policy.yaml.safe_dump(altered))
+                    self.assertIn(("missing_or_unsafe_d3_guard", filename, job), findings)
 
     def test_tracked_credentials_and_reports(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -98,6 +98,7 @@ jobs:
     needs: plan
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    environment: d3-automation
     timeout-minutes: 8
     permissions:
       contents: read
@@ -113,6 +114,10 @@ jobs:
       - run: python -m pip install -r requirements-site.txt
       - name: Validate D2 constitution before privileged maintenance
         run: python scripts/governance_policy.py
+      - name: D3 continuity stop gate
+        env:
+          D3_AUTOMATION_ENABLE: ${{ secrets.D3_AUTOMATION_ENABLE }}
+        run: python scripts/continuity_guard.py
       - name: Recompute trusted decisions and deduplicate P1/P2 review issues
         env:
           GH_TOKEN: ${{ github.token }}
@@ -151,6 +156,7 @@ jobs:
     needs: plan
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.approve_pr && github.actor == 'AIphaD0c' && github.run_attempt == 1
     runs-on: ubuntu-latest
+    environment: d3-automation
     timeout-minutes: 12
     permissions:
       contents: read
@@ -168,6 +174,10 @@ jobs:
       - run: python -m pip install -r requirements-site.txt
       - name: Validate D2 constitution before privileged maintenance
         run: python scripts/governance_policy.py
+      - name: D3 continuity stop gate
+        env:
+          D3_AUTOMATION_ENABLE: ${{ secrets.D3_AUTOMATION_ENABLE }}
+        run: python scripts/continuity_guard.py
       - name: Verify exact owner approval, Apple identity and link reachability; stage local preview
         id: stage
         env:
@@ -197,6 +207,7 @@ jobs:
     needs: preflight
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.approve_pr && github.actor == 'AIphaD0c' && github.run_attempt == 1
     runs-on: ubuntu-latest
+    environment: d3-automation
     timeout-minutes: 8
     permissions:
       contents: write
@@ -212,6 +223,10 @@ jobs:
       - run: python -m pip install -r requirements-site.txt
       - name: Validate D2 constitution before privileged maintenance
         run: python scripts/governance_policy.py
+      - name: D3 continuity stop gate
+        env:
+          D3_AUTOMATION_ENABLE: ${{ secrets.D3_AUTOMATION_ENABLE }}
+        run: python scripts/continuity_guard.py
       - name: Revalidate current gate, main revision and preflight digest; create one draft PR
         env:
           GH_TOKEN: ${{ github.token }}

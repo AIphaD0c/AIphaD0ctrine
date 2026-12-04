@@ -61,6 +61,7 @@ jobs:
     needs: validate
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    environment: d3-automation
     timeout-minutes: 15
     permissions:
       contents: read
@@ -110,6 +111,10 @@ jobs:
           path: c1-report/
           if-no-files-found: error
           retention-days: 30
+      - name: D3 continuity stop gate
+        env:
+          D3_AUTOMATION_ENABLE: ${{ secrets.D3_AUTOMATION_ENABLE }}
+        run: python scripts/continuity_guard.py
       - name: Open or resolve issues for repeatedly missing links
         env:
           GH_TOKEN: ${{ github.token }}

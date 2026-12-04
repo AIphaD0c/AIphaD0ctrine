@@ -52,6 +52,7 @@ jobs:
     needs: validate
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    environment: d3-automation
     timeout-minutes: 15
     permissions:
       contents: read
@@ -78,6 +79,10 @@ jobs:
               unzip -p c3-previous.zip observations.json > c3-previous.json || rm -f c3-previous.json
             fi
           fi
+      - name: D3 continuity stop gate
+        env:
+          D3_AUTOMATION_ENABLE: ${{ secrets.D3_AUTOMATION_ENABLE }}
+        run: python scripts/continuity_guard.py
       - name: Collect source observations
         env:
           BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}

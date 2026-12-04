@@ -51,6 +51,7 @@ jobs:
     needs: validate
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    environment: d3-automation
     timeout-minutes: 5
     permissions:
       contents: read
@@ -71,6 +72,11 @@ jobs:
       - name: Dry-run preparation (no model call)
         if: github.run_attempt != 1 || (github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.live || github.actor != 'AIphaD0c'))
         run: python scripts/propose_maintenance.py
+      - name: D3 continuity stop gate
+        if: github.run_attempt == 1 && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.live && github.actor == 'AIphaD0c'))
+        env:
+          D3_AUTOMATION_ENABLE: ${{ secrets.D3_AUTOMATION_ENABLE }}
+        run: python scripts/continuity_guard.py
       - name: Single scheduled or explicitly authorized API call
         if: github.run_attempt == 1 && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.live && github.actor == 'AIphaD0c'))
         env:
