@@ -26,11 +26,10 @@ def main():
     trust.public_key()
     gate = supervisor.ProductionSupervisor(
         stop_directory=config["stop_directory"], state_path=args.config_dir / "state",
-        policy=policy, context=None,
+        policy=policy, context=None, driver_directory=args.config_dir,
     )
     try:
-        gate.run_stage(None, None, expected_stage="E4",
-                       predecessor_receipt_sha256=None, cycle_deadline=None)
+        gate.run_stage(None, None)
     except supervisor.SupervisorError as exc:
         print(json.dumps({"dispatch": "denied", "reason": str(exc), "backend_started": False,
                           "carbon_public_key": "verified"}))

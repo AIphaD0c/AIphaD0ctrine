@@ -11,9 +11,26 @@ Use scripts/check_production_supervisor.py with the existing verifier config
 directory to exercise the actual refusal path. This diagnostic supplies no
 backend or runnable request. The current D2 manifest denies dispatch.
 
-The production backend and trusted journal integration remain separate.
-Before enabling dispatch, review the isolated runner, immutable stage input
-handoff, independently enforced quotas and crash cleanup, authenticated
-journal and predecessor evidence, and explicit D2 activation. Process group
-cleanup does not cover escaped descendants or failure of the supervisor
-itself. Job claims are intentionally retained on failure and reuse is denied.
+## Driver and journal
+
+The supervisor obtains stage order, cycle deadline and predecessor receipt
+from its owner-only journal. Callers submit the signed plan and stage
+bundles. A running stage found after restart is quarantined. No missing or
+substituted predecessor is accepted. A failed stage retains its durable
+claim and must not be retried under the same job ID.
+
+The driver requires an owner-only production-toolchain.json record with
+schema_version, runner (absolute path), and runner_sha256. Bind the exact
+toolchain record digest into the reviewed verifier context and signed plan.
+The pinned runner consumes a single JSON request on standard input containing
+stage, plan_bundle_hex and stage_bundle_hex. Bundle arrays contain payload,
+approval and detached signature in order. The runner must return one bounded
+JSON receipt on standard output with schema_version, stage, job_id and
+result_sha256. The supervisor binds the receipt to the exact stage and
+journals its digest. The runner is responsible for hashing the stage result.
+
+Before enabling dispatch, review and provision the actual isolated runner,
+independent OS quotas and crash cleanup, the asset and output storage
+boundary, and D2 activation. Process group cleanup covers descendants that
+stay in the group. The approved runner is responsible for external
+containment. STOP is checked before any production toolchain access.

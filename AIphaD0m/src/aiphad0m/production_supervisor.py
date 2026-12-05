@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import fcntl
 import hmac
-import json
 import os
 import signal
 import stat
@@ -13,6 +12,7 @@ from pathlib import Path
 
 from . import job_protocol as p
 from . import production_verifier as verifier
+from .production_driver import Journal, MAX_RECEIPT_BYTES, ProductionDriver, verified_receipt
 
 LEASE_FIELDS = {"mode", "plan_sha256", "expires_at"}
 POLL_SECONDS = 0.1
@@ -102,40 +102,68 @@ def supervise_process(child, check):
 class ProductionSupervisor:
     """Trusted host wiring; requests contain signed data and no executable."""
 
-    def __init__(self, *, stop_directory, state_path, policy, context, backend=None):
+    def __init__(self, *, stop_directory, state_path, policy, context, backend=None, driver_directory=None):
         self.stop_directory = Path(stop_directory)
         self.state_path = Path(state_path)
         self.policy = policy
         self.context = context
         self.backend = backend
+        self.driver_directory = driver_directory
 
-    def run_stage(self, plan_bundle, stage_bundle, *, expected_stage,
-                  predecessor_receipt_sha256, cycle_deadline):
+    def run_stage(self, plan_bundle, stage_bundle):
         # The STOP gate precedes request parsing, locks, claims and tool access.
         lease_bytes, lease = require_dispatch(self.stop_directory, self.policy)
-        require(self.backend is not None, "production_backend_unavailable")
+        backend = self.backend
+        if backend is None and self.driver_directory is not None:
+            backend = ProductionDriver.from_config(self.driver_directory)
+        require(backend is not None, "production_backend_unavailable")
         require(hmac.compare_digest(lease["plan_sha256"], p.digest(plan_bundle[0])),
                 "production_lease_plan_mismatch")
         require(self.context.envelope == self.policy["local_production"], "production_policy_mismatch")
+        require(backend.toolchain_sha256 == self.context.toolchain_sha256,
+                "production_toolchain_pin_mismatch")
         fd = state_directory(self.state_path)
         try:
             try:
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise SupervisorError("production_cycle_busy") from None
-            self._run_locked(fd, plan_bundle, stage_bundle, expected_stage,
-                             predecessor_receipt_sha256, cycle_deadline, lease_bytes, lease)
+            return self._run_locked(fd, plan_bundle, stage_bundle, lease_bytes, lease, backend)
         finally:
             os.close(fd)
 
-    def _run_locked(self, fd, plan_bundle, stage_bundle, expected_stage,
-                    predecessor, cycle_deadline, initial_lease, lease):
+    def _run_locked(self, fd, plan_bundle, stage_bundle, initial_lease, lease, backend):
+        journal = Journal(fd)
+        record = journal.load()
+        plan_sha = p.digest(plan_bundle[0])
+        lease_sha = p.digest(initial_lease)
+        plan = p._object(plan_bundle[0], p.MAX_JOB_BYTES, verifier.PLAN_FIELDS)
+        if record is not None and record["state"] == "running":
+            journal.save(dict(record, state="quarantined"))
+            raise SupervisorError("production_cycle_interrupted")
+        new_cycle = record is None or (
+            record["state"] in ("complete", "quarantined") and record["cycle_id"] != plan["cycle_id"]
+        )
+        if new_cycle:
+            verified = verifier.verify_plan(*plan_bundle, self.context)
+            record = {
+                "cycle_id": verified.cycle_id, "plan_sha256": plan_sha, "lease_sha256": lease_sha,
+                "deadline": min(int(time.time() + plan["limits"]["timeout_ms"] / 1000),
+                                verified.expires_at, lease["expires_at"]),
+                "state": "ready", "receipts": [],
+            }
+        require(record["state"] == "ready" and record["plan_sha256"] == plan_sha
+                and record["lease_sha256"] == lease_sha, "production_cycle_not_ready")
+        index = len(record["receipts"])
+        require(index < len(verifier.STAGES), "production_cycle_complete")
+        expected_stage = verifier.STAGES[index]
+        predecessor = record["receipts"][-1] if index else None
+        cycle_deadline = record["deadline"]
         stage_sha = verifier.verify_stage(
             *stage_bundle, self.context, plan_bundle=plan_bundle, expected_stage=expected_stage,
             predecessor_receipt_sha256=predecessor, cycle_deadline=cycle_deadline,
         )
-        plan = p._object(plan_bundle[0], p.MAX_JOB_BYTES, verifier.PLAN_FIELDS)
-        stage = plan["stages"][verifier.STAGES.index(expected_stage)]
+        stage = plan["stages"][index]
         approval = p._object(stage_bundle[1], p.MAX_APPROVAL_BYTES, p.APPROVAL_FIELDS)
         deadline = min(cycle_deadline, approval["expires_at"], lease["expires_at"])
         monotonic_deadline = time.monotonic() + stage["timeout_ms"] / 1000
@@ -155,10 +183,24 @@ class ProductionSupervisor:
                 require(not any(item in revocation[field] for item in values), "approval_revoked")
 
         check()
+        if new_cycle:
+            claim_stage(fd, "cycle-" + record["cycle_id"], plan_sha)
         claim_stage(fd, stage["job_id"], stage_sha)
-        check()
-        # Owner-reviewed backend supplies fixed argv from its pinned installation.
-        # Neither the production plan nor the stage approval supplies commands.
-        child = subprocess.Popen(self.backend.argv_for(expected_stage),
-                                 stdin=subprocess.DEVNULL, env={}, start_new_session=True)
-        supervise_process(child, check)
+        journal.save(dict(record, state="running"))
+        try:
+            with backend.launch(expected_stage, plan_bundle, stage_bundle, check) as (child, receipt):
+                def monitor():
+                    check()
+                    require(os.fstat(receipt.fileno()).st_size <= MAX_RECEIPT_BYTES,
+                            "production_runner_receipt_too_large")
+
+                supervise_process(child, monitor)
+                receipt_sha = verified_receipt(receipt, expected_stage, stage["job_id"], stage_sha)
+            check()
+            record["receipts"].append(receipt_sha)
+            record["state"] = "complete" if len(record["receipts"]) == len(verifier.STAGES) else "ready"
+            journal.save(record)
+            return receipt_sha
+        except BaseException:
+            journal.save(dict(record, state="quarantined"))
+            raise
