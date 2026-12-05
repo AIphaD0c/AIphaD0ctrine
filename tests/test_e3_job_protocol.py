@@ -29,7 +29,7 @@ class JobProtocolTests(unittest.TestCase):
         public = self.key.public_key().public_bytes(
             serialization.Encoding.Raw, serialization.PublicFormat.Raw)
         self.context = p.TrustedFixtureContext(
-            "fixture-worker-1", p.digest(b"test-build"),
+            "fixture-worker-1", p.fixture_build_sha256(),
             p.digest((ROOT / ".github/policy/constitution.json").read_bytes()),
             public)
         self.now = int(time.time())
@@ -103,6 +103,11 @@ class JobProtocolTests(unittest.TestCase):
                             serialization.Encoding.Raw, serialization.PublicFormat.Raw)}):
             with self.subTest(changes=list(changes)):
                 self.assert_denied(context=dataclasses.replace(self.context, **changes))
+
+    def test_measured_build_mismatch(self):
+        bundle = self.signed()
+        with mock.patch.object(p, "fixture_build_sha256", return_value="0" * 64):
+            self.assert_denied(bundle)
 
     def test_revocation_snapshot(self):
         bundle = self.signed()
