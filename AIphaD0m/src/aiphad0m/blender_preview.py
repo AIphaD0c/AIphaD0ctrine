@@ -319,7 +319,8 @@ def run_approved_preview(root, job_bytes, approval_bytes, signature, context):
             if not worker._running_allowed():
                 worker._record(name, record, "CANCELLED", "stop_before_dispatch")
                 return record
-            if not approved.issued_at <= time.time() < approved.expires_at:
+            now = time.time()
+            if not approved.issued_at <= now < approved.expires_at or now + approved.timeout_ms / 1000 > approved.expires_at:
                 worker._record(name, record, "CANCELLED", "approval_before_dispatch")
                 return record
             start = time.monotonic()
