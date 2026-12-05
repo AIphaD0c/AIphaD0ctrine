@@ -238,7 +238,9 @@ class QualityTests(unittest.TestCase):
         for path in (self.root / ("job-" + self.media_id + ".json"),
                      self.movie, self.media / "audio.wav", self.media / "preview.fcpxml"):
             original = path.read_bytes()
-            path.write_bytes(original + b"x")
+            # A syntactically valid but byte-changed journal reaches E6;
+            # a corrupt JSON journal is separately blocked by E2 recovery.
+            path.write_bytes(original + (b"\n" if path.suffix == ".json" else b"x"))
             with self.disk(), mock.patch.object(q.subprocess, "Popen") as launch:
                 result = self.run_quality()
                 self.assertEqual(result["quality_report"]["decision"], "QUARANTINED")
@@ -246,6 +248,18 @@ class QualityTests(unittest.TestCase):
             self.assertFalse((self.stage() / "quality.json").exists())
             path.write_bytes(original)
             self.job["job_id"] = uuid.uuid4().hex
+
+    def test_corrupt_journal_latches_recovery_before_quality_claim(self):
+        self.control("RUN")
+        path = self.root / ("job-" + self.media_id + ".json")
+        path.write_bytes(b"{broken")
+        with self.disk(), mock.patch.object(q.subprocess, "Popen") as launch:
+            with self.assertRaisesRegex(FixtureError, "journal_recovery_required"):
+                self.run_quality()
+            launch.assert_not_called()
+        self.assertTrue((self.root / "recovery-required").is_file())
+        self.assertEqual((self.root / "control").read_bytes(), b"STOP")
+        self.assertFalse((self.root / ("job-" + self.job["job_id"] + ".json")).exists())
 
     def test_copied_frame_changed_denied(self):
         self.control("RUN")
