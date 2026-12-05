@@ -312,7 +312,7 @@ def inspect_audio(raw, wav_raw, q):
     return {"samples_per_channel": count, "peak": peak,
             "rms_dbfs": [round(20 * math.log10(math.sqrt(s / count) / 32768), 3) for s in squares],
             "nonzero_sample_frames": nonzero, "channel_balance_db": 0.0,
-            "exact_synthetic_pcm": True}
+            "exact_synthetic_pcm": True, "decoded_pcm_sha256": p.digest(raw)}
 
 
 def _mae(first, second):
@@ -323,6 +323,7 @@ def _mae(first, second):
 def inspect_video(path, source_dir, entries, q, check):
     frame_bytes = q.width * q.height * 3
     previous = None
+    decoded_hash = hashlib.sha256()
     black, frozen, jumps, max_error = 0, 0, 0, 0.0
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as handle:
@@ -333,6 +334,7 @@ def inspect_video(path, source_dir, entries, q, check):
             check()
             raw = handle.read(frame_bytes)
             _require(len(raw) == frame_bytes, "decoded_video_length")
+            decoded_hash.update(raw)
             image = Image.frombytes("RGB", (q.width, q.height), raw)
             source = m._regular_bytes(source_dir / entry["name"], b.MAX_FRAME_BYTES)
             _require(p.digest(source) == entry["sha256"], "source_frame_changed")
@@ -356,7 +358,8 @@ def inspect_video(path, source_dir, entries, q, check):
     if jumps:
         warnings.append("large_frame_transition")
     return {"frames": q.frames, "black_frames": black, "near_static_transitions": frozen,
-            "large_transitions": jumps, "max_source_mae": round(max_error, 4)}, warnings
+            "large_transitions": jumps, "max_source_mae": round(max_error, 4),
+            "decoded_rgb_sha256": decoded_hash.hexdigest()}, warnings
 
 
 def _commands(context):
@@ -529,6 +532,7 @@ def run_approved_quality(root, job_bytes, approval_bytes, signature, context):
                        "\nAudio samples/channel: " + str(audio["samples_per_channel"]) +
                        "\nWarnings: " + (", ".join(warnings) or "none") +
                        "\nCarbon artistic review required. No publication authorized.\n")
+            _require(len(raw) + len(summary.encode("utf-8")) <= MAX_REPORT, "report_limit")
             m._write_new(stage / "quality.json", raw)
             m._write_new(stage / "quality.txt", summary.encode("utf-8"))
             budget()
