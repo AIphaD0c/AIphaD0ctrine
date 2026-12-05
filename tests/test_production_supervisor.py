@@ -106,6 +106,25 @@ class ProductionSupervisorTests(unittest.TestCase):
                 self.call()
             launch.assert_not_called()
 
+    def test_first_run_slot_cannot_authorize_another_cycle_after_failure(self):
+        self.enable_only_in_test()
+        with mock.patch.object(self.gate.backend, "launch", side_effect=OSError("test failure")):
+            with self.assertRaises(OSError):
+                self.call()
+
+        self.case.plan["cycle_id"] = "9" * 32
+        self.case.plan["stages"][0]["job_id"] = "8" * 32
+        self.plan = self.case.sign(self.case.plan)
+        self.control("RUN")
+        stage = json.loads(self.stage[0])
+        stage.update(cycle_id="9" * 32, job_id="8" * 32, plan_sha256=s.p.digest(self.plan[0]))
+        bundle = self.case.sign(stage, "production-stage-approval", s.verifier.STAGE_DOMAIN,
+                                expires=self.case.now + 15)
+        with mock.patch.object(self.gate.backend, "launch") as launch:
+            with self.assertRaisesRegex(s.SupervisorError, "production_stage_already_claimed"):
+                self.call(bundle)
+            launch.assert_not_called()
+
     def test_journal_binds_next_stage_and_survives_restart(self):
         self.enable_only_in_test()
         prior = self.call()
