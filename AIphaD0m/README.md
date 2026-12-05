@@ -76,6 +76,13 @@ and receipt integrity, technical quality decisions and private reports.
 A technical review-ready result never authorizes release. No production
 execution authority or Final Cut Pro import is granted.
 
+## Bounded synthetic production cycle (E7)
+
+[E7 Production Cycle](E7_PRODUCTION_CYCLE.md) links E4–E6 with signed cycle
+plans, exact separate stage approvals, shared budgets and a private terminal
+review decision. No autonomous signing, production capability or release.
+Local activation and actual media-tool verification remain separate.
+
 ## Quick start
 
 ```bash
