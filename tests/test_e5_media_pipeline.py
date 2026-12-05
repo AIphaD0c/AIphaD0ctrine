@@ -115,7 +115,7 @@ class MediaTests(unittest.TestCase):
     def probe(self):
         return {"streams": [
             {"codec_type": "video", "codec_name": "prores", "profile": "Standard",
-             "pix_fmt": "yuv422p10le", "width": 320, "height": 180,
+             "pix_fmt": "yuv422p10le", "color_space": "bt709", "width": 320, "height": 180,
              "r_frame_rate": "24/1", "avg_frame_rate": "24/1", "nb_read_frames": "3",
              "start_pts": 0, "time_base": "1/12288", "duration_ts": 1536},
             {"codec_type": "audio", "codec_name": "pcm_s16le", "sample_rate": "48000",
@@ -209,7 +209,7 @@ class MediaTests(unittest.TestCase):
         value = self.verify()
         self.assertEqual(m.validate_probe(encode(self.probe()), value)["duration"], "1/8")
         for index, changed in ((0, {"nb_read_frames": "2"}), (0, {"profile": "HQ"}),
-                               (0, {"duration_ts": 1535}), (0, {"start_pts": 1}),
+                               (0, {"duration_ts": 1535}), (0, {"start_pts": 1}), (0, {"color_space": "smpte170m"}),
                                (1, {"duration_ts": 5999}), (1, {"sample_rate": "44100"}),
                                (1, {"channels": True}), (1, {"time_base": "1/0"})):
             doc = self.probe()
@@ -381,6 +381,14 @@ class MediaTests(unittest.TestCase):
         self.assertEqual(result["media_receipt"]["metadata"]["audio_samples_per_channel"], 6000)
         self.assertTrue((self.stage() / "preview.mov").is_file())
         self.assertTrue((self.stage() / "preview.fcpxml").is_file())
+        # Decode the real MOV audio and compare exact samples with the staged WAV.
+        decoded = subprocess.run([str(ffmpeg), "-nostdin", "-v", "error",
+            "-protocol_whitelist", "file", "-f", "mov", "-i", "preview.mov",
+            "-map", "0:a:0", "-c:a", "pcm_s16le", "-f", "s16le", "pipe:1"],
+            cwd=self.stage(), env={"LC_ALL": "C"}, stdin=subprocess.DEVNULL,
+            capture_output=True, check=True, timeout=10).stdout
+        with wave.open(str(self.stage() / "audio.wav"), "rb") as wav:
+            self.assertEqual(decoded, wav.readframes(wav.getnframes()))
 
 
 if __name__ == "__main__":
