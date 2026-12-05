@@ -1,10 +1,10 @@
 import dataclasses
 import json
-from pathlib import Path
 import subprocess
 import sys
 import time
 import unittest
+from contextlib import contextmanager
 from unittest import mock
 
 import test_production_verifier as samples
@@ -12,8 +12,21 @@ from aiphad0m import production_supervisor as s
 
 
 class Backend:
-    def argv_for(self, expected_stage):
-        return [sys.executable, "-I", "-S", "-c", "import time; time.sleep(20)"]
+    toolchain_sha256 = "c" * 64
+
+    @contextmanager
+    def launch(self, name, plan, stage, before_spawn):
+        import tempfile
+        before_spawn()
+        with tempfile.TemporaryFile() as output:
+            value = json.loads(stage[0])
+            data = samples.raw({"schema_version": 1, "stage": name,
+                                "job_id": value["job_id"], "result_sha256": "f" * 64})
+            child = subprocess.Popen(
+                [sys.executable, "-I", "-S", "-c", "import sys; sys.stdout.buffer.write(" + repr(data) + ")"],
+                stdout=output, start_new_session=True,
+            )
+            yield child, output
 
 
 class ProductionSupervisorTests(unittest.TestCase):
@@ -23,12 +36,13 @@ class ProductionSupervisorTests(unittest.TestCase):
         self.addCleanup(self.case.doCleanups)
         self.case.now = int(time.time())
         self.case.update_revocation(checked_at=self.case.now - 1, expires_at=self.case.now + 300)
+        self.case.plan["limits"]["timeout_ms"] = 20_000
         self.plan = self.case.sign(self.case.plan)
         self.stage = self.case.sign({
             "schema_version": 1, "stage": "E4", "cycle_id": self.case.plan["cycle_id"],
             "job_id": self.case.plan["stages"][0]["job_id"],
             "plan_sha256": s.p.digest(self.plan[0]), "predecessor_receipt_sha256": None,
-        }, "production-stage-approval", s.verifier.STAGE_DOMAIN)
+        }, "production-stage-approval", s.verifier.STAGE_DOMAIN, expires=self.case.now + 15)
         self.policy = {"local_production": self.case.context.envelope,
                        "capabilities": {"local_worker": []}}
         self.gate = s.ProductionSupervisor(
@@ -43,8 +57,7 @@ class ProductionSupervisorTests(unittest.TestCase):
         self.case.write("control.json", value)
 
     def call(self, bundle=None):
-        self.gate.run_stage(self.plan, bundle or self.stage, expected_stage="E4",
-                            predecessor_receipt_sha256=None, cycle_deadline=self.case.now + 60)
+        return self.gate.run_stage(self.plan, bundle or self.stage)
 
     def test_stop_and_d2_deny_before_verification_or_launch(self):
         with mock.patch.object(s.verifier, "verify_stage") as verify, mock.patch.object(s.subprocess, "Popen") as launch:
@@ -89,6 +102,59 @@ class ProductionSupervisorTests(unittest.TestCase):
         self.assertIsNotNone(children[0].poll())
         self.control("RUN")
         with mock.patch.object(s.subprocess, "Popen") as launch:
-            with self.assertRaisesRegex(s.SupervisorError, "production_stage_already_claimed"):
+            with self.assertRaisesRegex(s.SupervisorError, "production_cycle_not_ready"):
                 self.call()
             launch.assert_not_called()
+
+    def test_journal_binds_next_stage_and_survives_restart(self):
+        self.enable_only_in_test()
+        prior = self.call()
+        journal = self.case.root / "cycle.json"
+        self.assertEqual(json.loads(journal.read_bytes())["receipts"], [prior])
+        new_gate = s.ProductionSupervisor(stop_directory=self.case.root, state_path=self.case.root,
+                                         policy=self.gate.policy, context=self.gate.context, backend=Backend())
+        stage = {"schema_version": 1, "stage": "E5", "cycle_id": self.case.plan["cycle_id"],
+                 "job_id": self.case.plan["stages"][1]["job_id"],
+                 "plan_sha256": s.p.digest(self.plan[0]), "predecessor_receipt_sha256": "0" * 64}
+        def signed():
+            return self.case.sign(stage, "production-stage-approval", s.verifier.STAGE_DOMAIN,
+                                  expires=self.case.now + 15)
+        with self.assertRaisesRegex(s.p.ProtocolError, "production_stage_binding_mismatch"):
+            new_gate.run_stage(self.plan, signed())
+        stage["predecessor_receipt_sha256"] = prior
+        second = new_gate.run_stage(self.plan, signed())
+        self.assertEqual(json.loads(journal.read_bytes())["receipts"], [prior, second])
+
+    def test_hash_pinned_driver_is_connected_and_cannot_be_substituted(self):
+        self.enable_only_in_test()
+        runner = self.case.root / "runner"
+        receipt = samples.raw({
+            "schema_version": 1, "stage": "E4", "job_id": self.case.plan["stages"][0]["job_id"],
+            "result_sha256": "f" * 64,
+        }).decode()
+        runner.write_text(f"#!/bin/sh\nread -r request_line\ntest -n \"$request_line\" || exit 3\nprintf '%s' '{receipt}'\n")
+        runner.chmod(0o500)
+        config = self.case.write("production-toolchain.json", {
+            "schema_version": 1, "runner": str(runner),
+            "runner_sha256": s.p.digest(runner.read_bytes()),
+        })
+        digest = s.p.digest(config.read_bytes())
+        self.gate.context = dataclasses.replace(self.gate.context, toolchain_sha256=digest)
+        self.case.plan["toolchain_sha256"] = digest
+        self.plan = self.case.sign(self.case.plan)
+        self.control("RUN")
+        stage = json.loads(self.stage[0])
+        stage["plan_sha256"] = s.p.digest(self.plan[0])
+        self.stage = self.case.sign(stage, "production-stage-approval", s.verifier.STAGE_DOMAIN,
+                                    expires=self.case.now + 15)
+        self.gate.backend = None
+        self.gate.driver_directory = self.case.root
+        driver = s.ProductionDriver.from_config(self.case.root)
+        driver.check_runner()
+        runner.chmod(0o700)
+        before = runner.read_bytes()
+        runner.write_bytes(before + b"\n")
+        with self.assertRaisesRegex(s.p.ProtocolError, "production_runner_digest_mismatch"):
+            driver.check_runner()
+        runner.write_bytes(before)
+        self.assertTrue(s.p._hex(self.call()))
