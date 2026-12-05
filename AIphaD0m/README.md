@@ -69,6 +69,13 @@ synthetic PCM, fixed ProRes assembly, FFprobe checks and a private FCPXML
 fixture. No production execution, private-media ingestion or export authority
 is granted. Final Cut Pro import requires a separate local test.
 
+## Independent synthetic quality gate (E6)
+
+[E6 Quality Gate](E6_QUALITY_GATE.md) specifies independent decode, source
+and receipt integrity, technical quality decisions and private reports.
+A technical review-ready result never authorizes release. No production
+execution authority or Final Cut Pro import is granted.
+
 ## Quick start
 
 ```bash
