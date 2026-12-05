@@ -38,3 +38,5 @@ jobs:
         run: python scripts/governance_policy.py
       - name: Test E2 offline worker fixtures
         run: python -m unittest discover -s tests -p test_e2_fixture_worker.py -v
+      - name: Test E3 signed job protocol
+        run: python -m unittest discover -s tests -p test_e3_job_protocol.py -v

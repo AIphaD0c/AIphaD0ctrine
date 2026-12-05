@@ -197,6 +197,16 @@ class FixtureWorker:
             child.wait(timeout=1)
 
     def run_fixture(self, job_id, duration_ms, timeout_ms):
+        """Legacy E2 fixture tests only; not an authenticated job entry point."""
+        return self._run_fixture(job_id, duration_ms, timeout_ms)
+
+    def _run_fixture(self, job_id, duration_ms, timeout_ms, *,
+                     before_launch=None, approval_current=None, approval_evidence=None):
+        """Shared test harness. E3 passes trusted verification callbacks."""
+        if not (before_launch is None and approval_current is None and approval_evidence is None):
+            if not (callable(before_launch) and callable(approval_current)
+                    and type(approval_evidence) is dict):
+                raise FixtureError("incomplete_fixture_approval")
         validate_fixture(job_id, duration_ms, timeout_ms)
         lock = self._lock()
         child = None
@@ -205,10 +215,14 @@ class FixtureWorker:
             self._recover()
             if self._present(name):
                 raise FixtureError("job_replay")
+            if before_launch is not None and not before_launch():
+                raise FixtureError("fixture_approval_not_current")
             digest = sha256(json.dumps([job_id, duration_ms, timeout_ms],
                                        separators=(",", ":")).encode()).hexdigest()
             record = {"job_id": job_id, "fixture_digest": digest, "policy": POLICY,
                       "events": [], "exit_code": None}
+            if approval_evidence is not None:
+                record["signed_fixture_approval"] = dict(approval_evidence)
             self._record(name, record, "QUEUED", "synthetic_fixture_only")
             if not self._running_allowed():
                 self._record(name, record, "BLOCKED", "stop_or_invalid_control")
@@ -220,6 +234,9 @@ class FixtureWorker:
                 if not self._running_allowed():
                     self._record(name, record, "CANCELLED", "stop_before_dispatch")
                     return record
+                if before_launch is not None and not before_launch():
+                    self._record(name, record, "CANCELLED", "approval_before_dispatch")
+                    return record
                 deadline = time.monotonic() + timeout_ms / 1000
                 child = subprocess.Popen(
                     [sys.executable, "-I", "-S", "-c", FIXTURE_CODE, str(duration_ms)],
@@ -230,6 +247,9 @@ class FixtureWorker:
                 while True:
                     if not self._running_allowed():
                         state, reason = "CANCELLED", "stop_during_fixture"
+                        break
+                    if approval_current is not None and not approval_current():
+                        state, reason = "CANCELLED", "approval_expired_during_fixture"
                         break
                     if time.monotonic() >= deadline:
                         state, reason = "FAILED", "timeout"
@@ -243,6 +263,8 @@ class FixtureWorker:
                 record["exit_code"] = child.returncode
                 if state == "FIXTURE_COMPLETE" and not self._running_allowed():
                     state, reason = "CANCELLED", "stop_before_receipt"
+                if state == "FIXTURE_COMPLETE" and approval_current is not None and not approval_current():
+                    state, reason = "CANCELLED", "approval_expired_before_receipt"
                 self._record(name, record, state, reason)
                 return record
             except BaseException:

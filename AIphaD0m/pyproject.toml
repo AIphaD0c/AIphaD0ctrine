@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6.0"]
 
+[project.optional-dependencies]
+e3 = ["cryptography==51.0.1"]
+
 [project.scripts]
 aiphad0m = "aiphad0m.cli:main"
 

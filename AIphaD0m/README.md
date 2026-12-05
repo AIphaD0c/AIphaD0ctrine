@@ -49,6 +49,12 @@ it does not grant worker execution rights or change the current Phase 0 status.
 [E2 Local Worker](E2_LOCAL_WORKER.md) documents the synthetic supervisor and
 its regression tests. No production execution authority is granted.
 
+## Signed fixture job protocol (E3)
+
+[E3 Job & Approval Protocol](E3_JOB_PROTOCOL.md) specifies the closed JSON
+contract, Ed25519 verification, pinned local context and replay-safe fixture
+integration. No production worker or signing authority is activated.
+
 ## Quick start
 
 ```bash
