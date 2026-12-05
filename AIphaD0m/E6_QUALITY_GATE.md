@@ -98,8 +98,10 @@ Success produces private quality.json and quality.txt with report digests in
 the E2-compatible terminal journal (FIXTURE_COMPLETE). The journal must also
 contain the explicit quality decision: REVIEW_READY or REVIEW_REQUIRED.
 A candidate report without a matching successful terminal journal must
-never be promoted. Failure/cancellation writes QUARANTINED with a fixed
+never be promoted. Failure/cancellation after job claim writes QUARANTINED with a fixed
 reason in the private job journal; no successful report is promoted.
+Malformed existing journals are blocked earlier by E2 recovery: STOP is
+latched, no E6 job is claimed, and no decoder is launched.
 Reports bind the source movie, audio, XML, E4/E5 receipt and manifest hashes,
 rules digest and measured results. They always mark publication_authorized
 false; artistic review and release are Carbon's separate decisions.
