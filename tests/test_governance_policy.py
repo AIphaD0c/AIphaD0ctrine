@@ -54,6 +54,43 @@ class GovernanceTests(unittest.TestCase):
         with self.assertRaises(gp.PolicyError):
             gp.validate_policy(modified)
 
+    def test_local_production_dispatch_remains_ineligible(self):
+        operation = self.policy["local_production"]["operation"]
+        for role in (*gp.CAPABILITIES, "owner"):
+            with self.subTest(role=role):
+                self.assertEqual(gp.classify(self.policy, role, operation),
+                                 {"decision": "deny", "execution_authorized": False})
+        with self.assertRaisesRegex(gp.PolicyError, "operation_not_eligible"):
+            gp.require_eligible(ROOT, "local_worker", operation)
+        self.assertEqual(gp.classify(self.policy, "local_worker", "approve_bounded_local_production"),
+                         {"decision": "owner_only", "execution_authorized": False})
+
+    def test_local_production_envelope_rejects_escalation(self):
+        for field, value in [
+            ("dispatch_enabled", True),
+            ("stages", ["E4", "E5", "E6", "publish"]),
+            ("max_concurrent_cycles", 2),
+            ("max_cycle_ms", 1_800_001),
+            ("max_stage_ms", 600_001),
+            ("max_cycle_scratch_bytes", 5 * 1024**3 + 1),
+            ("network", "allow"),
+            ("external_spend", 1),
+            ("carbon_stage_approval_required", False),
+            ("owner_controlled_stop_required", False),
+            ("worker_export_allowed", True),
+            ("worker_publication_allowed", True),
+        ]:
+            with self.subTest(field=field):
+                modified = copy.deepcopy(self.policy)
+                modified["local_production"][field] = value
+                with self.assertRaises(gp.PolicyError):
+                    gp.validate_policy(modified)
+        modified = copy.deepcopy(self.policy)
+        modified["capabilities"]["local_worker"].append(
+            modified["local_production"]["operation"])
+        with self.assertRaises(gp.PolicyError):
+            gp.validate_policy(modified)
+
     def test_duplicate_keys_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "policy.json"

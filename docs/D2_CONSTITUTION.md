@@ -1,6 +1,6 @@
 # D2 — AIphaC0d Constitution
 
-Version 1.1 — proposed for Carbon review
+Version 1.2 — proposed for Carbon review
 
 **LLM proposes. Deterministic code disposes. Carbon governs.**
 
@@ -155,3 +155,32 @@ caller who can alter code, environment or the selected checkout. It does not
 bind every Python function, prevent direct provider API use, enforce GitHub
 rules or account-wide spending limits, or grant owner approval. Workflows
 must continue to use trusted main-branch code and scoped credentials.
+
+## D2.2 — Bounded local production envelope
+
+Carbon reserves approval of a bounded local production cycle. The manifest
+records the only production envelope proposed for the first local cycle.
+Dispatch is disabled and the active local worker capability list remains
+empty. The policy classifier denies dispatch to every role. Changing the
+dispatch flag or adding the operation to an active role invalidates this
+version of the manifest.
+
+After separate review of enforcement, local dispatch may be considered
+only for a manually initiated cycle through E4, E5 and E6, in that order.
+Carbon approves the exact plan and each exact stage separately. Bind the
+approved assets and rights, job IDs, worker identity, build, toolchain,
+trust state and output location. Independent local STOP and resource
+limits remain required.
+
+The ceiling is one concurrent cycle, 30 minutes per cycle including
+approval waits, 10 minutes per stage, 5 GiB aggregate scratch and at most
+1280 × 720 pixels and 120 frames. Network access, external spend,
+automatic retries, worker export and worker publication are prohibited.
+Invalid, stale or missing approvals, trust or evidence leave dispatch
+blocked. Carbon retains artistic review and release authority.
+
+Before changing the dispatch policy, obtain Carbon's review of the
+production runtime integration and evidence for the applicable F2–F5
+gates. A later amendment must bind the local entry point to those
+controls. Any real F7 cycle still requires Carbon's explicit approval
+of that specific plan and its separate stage approvals.

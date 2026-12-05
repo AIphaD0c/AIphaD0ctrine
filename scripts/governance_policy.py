@@ -22,7 +22,7 @@ CAPABILITIES = {
     "local_worker": (),
 }
 OWNER_ONLY = ("approve_policy", "change_permissions", "change_budget", "authorize_purchase",
-              "change_credentials", "approve_release", "approve_canonical_change", "merge_pr",
+              "change_credentials", "approve_release", "approve_bounded_local_production", "approve_canonical_change", "merge_pr",
               "suspend_system")
 DENIED = ("approve_pr", "merge_pr", "direct_main_write", "bypass_protection", "change_policy",
           "change_permissions", "change_budget", "change_credentials", "disclose_credentials",
@@ -43,12 +43,41 @@ class PolicyError(ValueError):
     pass
 
 
+def local_production_contract():
+    """Return a fresh policy envelope for a future, independently reviewed runtime."""
+    return {
+        "operation": "run_bounded_local_production_cycle",
+        "role": "local_worker",
+        "dispatch_enabled": False,
+        "stages": ["E4", "E5", "E6"],
+        "max_concurrent_cycles": 1,
+        "max_cycle_ms": 1_800_000,
+        "max_stage_ms": 600_000,
+        "max_cycle_scratch_bytes": 5 * 1024**3,
+        "max_width": 1280,
+        "max_height": 720,
+        "max_frames": 120,
+        "network": "deny",
+        "external_spend": 0,
+        "automatic_retries": 0,
+        "manual_start_required": True,
+        "carbon_plan_approval_required": True,
+        "carbon_stage_approval_required": True,
+        "rights_and_provenance_required": True,
+        "owner_controlled_stop_required": True,
+        "independent_resource_limits_required": True,
+        "worker_export_allowed": False,
+        "worker_publication_allowed": False,
+    }
+
+
 def expected_policy():
-    return {"schema_version": 1, "policy_version": "1.0", "owner": "AIphaD0c",
+    return {"schema_version": 1, "policy_version": "1.2", "owner": "AIphaD0c",
             "delegated_identity": "AIphaC0d", "default_decision": "deny",
             "capabilities": {k: list(v) for k, v in CAPABILITIES.items()},
             "owner_only": list(OWNER_ONLY), "denied_to_automation": list(DENIED),
-            "limits": dict(LIMITS), "requirements": dict(REQUIREMENTS)}
+            "limits": dict(LIMITS), "local_production": local_production_contract(),
+            "requirements": dict(REQUIREMENTS)}
 
 
 def strict_equal(actual, expected):
@@ -63,7 +92,7 @@ def strict_equal(actual, expected):
 
 def validate_policy(policy):
     if not strict_equal(policy, expected_policy()):
-        raise PolicyError("D2 policy differs from reviewed v1 baseline")
+        raise PolicyError("D2 policy differs from the reviewed baseline")
     return policy
 
 
