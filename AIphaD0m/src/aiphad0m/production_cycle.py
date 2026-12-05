@@ -221,6 +221,26 @@ def _cycle_lock(worker):
         raise
 
 
+def _control_epoch(worker):
+    """Fingerprint the exact local RUN lease; a replacement invalidates the cycle."""
+    try:
+        fd = os.open("control", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=worker.fd)
+        with os.fdopen(fd, "rb") as handle:
+            info = os.fstat(handle.fileno())
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                    or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600
+                    or handle.read(4) != b"RUN"
+                    or not 0 <= time.time() - info.st_mtime <= fixture_worker.RUN_LEASE_SECONDS):
+                return None
+            current = os.stat("control", dir_fd=worker.fd, follow_symlinks=False)
+            fields = lambda x: (x.st_dev, x.st_ino, x.st_mtime_ns, x.st_ctime_ns)
+            if fields(current) != fields(info):
+                return None
+            return p.digest(_encode(fields(info)))
+    except (OSError, ValueError):
+        return None
+
+
 def _read_cycle(worker, name):
     raw, _ = worker._read(name)
     try:
@@ -230,7 +250,8 @@ def _read_cycle(worker, name):
                  and record.get("state") in set(PENDING) | TERMINAL | {"IN_FLIGHT"}
                  and type(record.get("events")) is list and type(record.get("completed")) is list
                  and type(record.get("started_at_ms")) is int and type(record.get("last_at_ms")) is int
-                 and type(record.get("deadline_ms")) is int, "cycle_journal_invalid")
+                 and type(record.get("deadline_ms")) is int
+                 and p._hex(record.get("run_epoch")), "cycle_journal_invalid")
         return record
     except (ValueError, RecursionError, TypeError):
         raise CycleError("cycle_journal_invalid") from None
@@ -269,7 +290,8 @@ def _recover_cycles(worker, current):
                 worker._latch_recovery()
                 _quarantine(worker, name, record, "clock_rollback")
                 raise CycleError("cycle_recovery_required")
-            if now >= record["deadline_ms"] or not worker._running_allowed():
+            if now >= record["deadline_ms"] or _control_epoch(worker) != record["run_epoch"]:
+
                 _quarantine(worker, name, record, "cycle_expired_or_stopped")
             elif name != current:
                 raise CycleError("another_cycle_pending")
@@ -292,6 +314,8 @@ def _open_cycle(worker, cycle, context):
             _require(record["state"] in PENDING, "cycle_terminal")
         else:
             now = int(time.time() * 1000)
+            epoch = _control_epoch(worker)
+            _require(epoch is not None, "cycle_stopped")
             _require(now + cycle.timeout_ms <= cycle.expires_at * 1000, "cycle_budget_not_current")
             for stage, spec in zip(STAGES, cycle.stages):
                 _require(not worker._present("job-" + spec.job_id + ".json")
@@ -302,6 +326,7 @@ def _open_cycle(worker, cycle, context):
                       "owner_key_id": context.trust.key_id, "worker_id": context.trust.worker_id,
                       "build_sha256": context.build_sha256, "policy_sha256": context.trust.policy_sha256,
                       "started_at_ms": now, "last_at_ms": now, "deadline_ms": now + cycle.timeout_ms,
+                      "run_epoch": epoch,
                       "completed": [], "events": [], "publication_authorized": False}
             _save(worker, name, record, PENDING[0], "signed_cycle_claimed")
         return name, record
@@ -315,7 +340,7 @@ def _check(worker, record, cycle, next_ms=0):
     _require(now < min(record["deadline_ms"], cycle.expires_at * 1000)
              and now + next_ms <= min(record["deadline_ms"], cycle.expires_at * 1000),
              "cycle_time_budget")
-    _require(worker._running_allowed(), "cycle_stopped")
+    _require(_control_epoch(worker) == record["run_epoch"], "cycle_stopped_or_lease_changed")
 
 
 def _size(path, cap, check):
