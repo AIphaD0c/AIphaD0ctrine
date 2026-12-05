@@ -46,3 +46,7 @@ jobs:
         env:
           AIPHAD0M_E5_CI_SMOKE: '1'
         run: python -m unittest discover -s tests -p test_e5_media_pipeline.py -v
+      - name: Test E6 independent media quality gate
+        env:
+          AIPHAD0M_E6_CI_SMOKE: '1'
+        run: python -m unittest discover -s tests -p test_e6_quality_gate.py -v
