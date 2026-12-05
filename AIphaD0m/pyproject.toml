@@ -14,6 +14,7 @@ dependencies = ["PyYAML>=6.0"]
 e3 = ["cryptography==51.0.1"]
 e4 = ["cryptography==51.0.1", "Pillow==13.0.0"]
 e5 = ["cryptography==51.0.1", "Pillow==13.0.0"]
+e6 = ["cryptography==51.0.1", "Pillow==13.0.0"]
 
 [project.scripts]
 aiphad0m = "aiphad0m.cli:main"
