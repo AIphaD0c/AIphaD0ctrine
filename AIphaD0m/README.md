@@ -55,6 +55,13 @@ its regression tests. No production execution authority is granted.
 contract, Ed25519 verification, pinned local context and replay-safe fixture
 integration. No production worker or signing authority is activated.
 
+## Synthetic Blender preview adapter (E4)
+
+[E4 Blender Adapter](E4_BLENDER_ADAPTER.md) specifies the isolated preview
+contract, fixed CPU scene and private PNG receipt. CI substitutes the renderer;
+real Blender smoke testing and host activation remain separate owner actions.
+No production execution authority is granted.
+
 ## Quick start
 
 ```bash
