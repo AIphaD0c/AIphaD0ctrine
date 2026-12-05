@@ -416,6 +416,11 @@ def run_approved_quality(root, job_bytes, approval_bytes, signature, context):
                 _require(media["policy"] == "E5-media-v0.1" and mr["quarantined"] is True
                          and p._hex(sa["job_sha256"]) and p._hex(mr["fcpxml_sha256"])
                          and p._hex(mr["audio_sha256"]), "media_receipt_ineligible")
+                expected_metadata = {"frames": q.frames, "fps": 24, "width": q.width, "height": q.height,
+                    "audio_samples_per_channel": q.frames * 2000, "sample_rate": 48000, "channels": 2,
+                    "duration": str(Fraction(q.frames, 24)), "video_codec": "prores_422",
+                    "audio_codec": "pcm_s16le", "matrix": "bt709"}
+                _require(mr["metadata"] == expected_metadata, "media_receipt_metadata_mismatch")
                 source_id, source_hash, manifest_hash = (sa["source_job_id"], sa["source_receipt_sha256"],
                                                         sa["source_manifest_sha256"])
                 e4 = _read_receipt(worker, source_id, source_hash)
@@ -518,11 +523,19 @@ def run_approved_quality(root, job_bytes, approval_bytes, signature, context):
                       "artistic_review_required": True, "actual_fcp_import_verified": False}
             raw = json.dumps(report, sort_keys=True, indent=2).encode()
             _require(len(raw) <= MAX_REPORT, "report_limit")
+            summary = ("E6 synthetic quality report\nDecision: " + report["decision"] +
+                       "\nVideo frames: " + str(video["frames"]) +
+                       "\nMaximum source RGB MAE: " + str(video["max_source_mae"]) +
+                       "\nAudio samples/channel: " + str(audio["samples_per_channel"]) +
+                       "\nWarnings: " + (", ".join(warnings) or "none") +
+                       "\nCarbon artistic review required. No publication authorized.\n")
             m._write_new(stage / "quality.json", raw)
+            m._write_new(stage / "quality.txt", summary.encode("utf-8"))
             budget()
             check()
             record["quality_report"] = report
             record["quality_report_sha256"] = p.digest(raw)
+            record["quality_summary_sha256"] = p.digest(summary.encode("utf-8"))
             record["elapsed_ms"] = int((time.monotonic() - start) * 1000)
             worker._record(name, record, "FIXTURE_COMPLETE", "quality_checked_private")
             return record
@@ -540,6 +553,14 @@ def run_approved_quality(root, job_bytes, approval_bytes, signature, context):
             known = isinstance(exc, (FixtureError, p.ProtocolError, OSError))
             reason = str(exc) if isinstance(exc, (FixtureError, p.ProtocolError)) else "quality_io_or_supervisor_error"
             record.pop("quality_report_sha256", None)
+            record.pop("quality_summary_sha256", None)
+            # A candidate report without a successful journal receipt is never eligible.
+            if stage.is_dir() and not stage.is_symlink():
+                for filename in ("quality.json", "quality.txt"):
+                    try:
+                        (stage / filename).unlink()
+                    except OSError:
+                        pass
             record["quality_report"] = {"schema_version": 1, "decision": "QUARANTINED",
                                         "publication_authorized": False, "reason": reason}
             if not known:
