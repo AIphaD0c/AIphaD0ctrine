@@ -241,6 +241,16 @@ class ProductionCycleTests(unittest.TestCase):
                 self.prepare()
         self.assertEqual(self.calls, ["render"])
 
+    def test_stop_run_between_calls_invalidates_old_cycle(self):
+        with self.disk(), mock.patch.object(subprocess, "Popen", side_effect=self.tool_double):
+            self.assertEqual(self.step(0)["state"], "AWAITING_E5")
+            self.control("STOP")
+            self.control("RUN")
+            with self.assertRaisesRegex(c.CycleError, "cycle_terminal"):
+                self.prepare()
+        self.assertEqual(self.record()["state"], "QUARANTINED")
+        self.assertEqual(self.calls, ["render"])
+
     def test_warning_requires_carbon_review(self):
         self.colors = [(60, 60, 60), (60, 60, 60), (200, 200, 200)]
         with self.disk(), mock.patch.object(subprocess, "Popen", side_effect=self.tool_double):
