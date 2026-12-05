@@ -176,6 +176,10 @@ def _verify_plan(raw, signed, signature, context, public, revocation, now, *, ad
             and integer(params["height"], 1, envelope["max_height"])
             and integer(params["frames"], 1, envelope["max_frames"])
             and integer(params["fps"], 24, 24), "production_geometry_denied")
+    if envelope.get("first_run_only") is True:
+        require((params["width"], params["height"], params["frames"]) == (320, 180, 24)
+                and ids == {"visual", "audio"} and plan["output_id"] == "private-review",
+                "first_production_scope_mismatch")
     limits = p._closed(plan["limits"], {"timeout_ms", "scratch_bytes", "network",
                                        "external_spend", "retries"})
     require(integer(limits["timeout_ms"], 1, envelope["max_cycle_ms"])
@@ -189,7 +193,8 @@ def _verify_plan(raw, signed, signature, context, public, revocation, now, *, ad
     total_time = total_scratch = 0
     for stage, entry in zip(STAGES, plan["stages"]):
         spec = p._closed(entry, {"stage", "job_id", "timeout_ms", "scratch_bytes", "output_bytes"})
-        output_cap = min(spec["scratch_bytes"], 1024**3) if type(spec["scratch_bytes"]) is int else 0
+        output_cap = (min(spec["scratch_bytes"], envelope.get("max_stage_output_bytes", 1024**3))
+                      if type(spec["scratch_bytes"]) is int else 0)
         require(spec["stage"] == stage and identifier(spec["job_id"]) and spec["job_id"] not in jobs
                 and integer(spec["timeout_ms"], 1, envelope["max_stage_ms"])
                 and integer(spec["scratch_bytes"], 1, 2 * 1024**3 if stage == "E6"

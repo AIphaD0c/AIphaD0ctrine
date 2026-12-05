@@ -49,9 +49,12 @@ class ProductionVerifierTests(unittest.TestCase):
             "schema_version": 1, "operation": v.OPERATION, "cycle_id": "0" * 32,
             "worker_id": self.context.worker_id, "policy_sha256": self.context.policy_sha256,
             "build_sha256": self.context.build_sha256, "toolchain_sha256": self.context.toolchain_sha256,
-            "assets": [{"asset_id": "asset-1", "sha256": "1" * 64, "rights_sha256": "2" * 64}],
+            "assets": [
+                {"asset_id": "visual", "sha256": "1" * 64, "rights_sha256": "2" * 64},
+                {"asset_id": "audio", "sha256": "3" * 64, "rights_sha256": "4" * 64},
+            ],
             "output_id": "private-review",
-            "parameters": {"width": 1280, "height": 720, "frames": 120, "fps": 24},
+            "parameters": {"width": 320, "height": 180, "frames": 24, "fps": 24},
             "stages": [{"stage": stage, "job_id": str(i + 1) * 32, "timeout_ms": 1000,
                         "scratch_bytes": 2048, "output_bytes": 1024 if i != 2 else 0}
                        for i, stage in enumerate(v.STAGES)],
@@ -97,6 +100,9 @@ class ProductionVerifierTests(unittest.TestCase):
         for field, value, reason in [
             ("toolchain_sha256", "9" * 64, "production_context_mismatch"),
             ("assets", [], "invalid_asset_set"),
+            ("assets", self.plan["assets"][:1], "first_production_scope_mismatch"),
+            ("parameters", dict(self.plan["parameters"], frames=23), "first_production_scope_mismatch"),
+            ("output_id", "elsewhere", "first_production_scope_mismatch"),
             ("parameters", dict(self.plan["parameters"], frames=121), "production_geometry_denied"),
             ("limits", dict(self.plan["limits"], network="allow"), "production_limits_denied"),
         ]:

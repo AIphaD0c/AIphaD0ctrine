@@ -184,6 +184,9 @@ class ProductionSupervisor:
 
         check()
         if new_cycle:
+            if self.context.envelope.get("first_run_only") is True:
+                # A crash or failure consumes the one-time authorization.
+                claim_stage(fd, "first-f7-production", plan_sha)
             claim_stage(fd, "cycle-" + record["cycle_id"], plan_sha)
         claim_stage(fd, stage["job_id"], stage_sha)
         journal.save(dict(record, state="running"))

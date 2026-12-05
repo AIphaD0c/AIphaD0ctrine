@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 
 
+PRODUCTION_OPERATION = "run_bounded_local_production_cycle"
+
 CAPABILITIES = {
     "silicon": ("read_public_evidence", "prepare_review_proposal", "prepare_development_pr",
                 "prepare_apple_link_draft_after_owner_approval"),
@@ -19,7 +21,7 @@ CAPABILITIES = {
     "gateway": ("validate_evidence", "record_diagnostics"),
     "maintenance": ("prepare_review_proposal", "record_diagnostics", "create_bounded_review_issue",
                     "prepare_apple_link_draft_after_owner_approval"),
-    "local_worker": (),
+    "local_worker": (PRODUCTION_OPERATION,),
 }
 OWNER_ONLY = ("approve_policy", "change_permissions", "change_budget", "authorize_purchase",
               "change_credentials", "approve_release", "approve_bounded_local_production", "approve_canonical_change", "merge_pr",
@@ -46,17 +48,19 @@ class PolicyError(ValueError):
 def local_production_contract():
     """Return a fresh policy envelope for a future, independently reviewed runtime."""
     return {
-        "operation": "run_bounded_local_production_cycle",
+        "operation": PRODUCTION_OPERATION,
         "role": "local_worker",
-        "dispatch_enabled": False,
+        "dispatch_enabled": True,
+        "first_run_only": True,
+        "max_stage_output_bytes": 8 * 1024**2,
         "stages": ["E4", "E5", "E6"],
         "max_concurrent_cycles": 1,
-        "max_cycle_ms": 1_800_000,
-        "max_stage_ms": 600_000,
-        "max_cycle_scratch_bytes": 5 * 1024**3,
-        "max_width": 1280,
-        "max_height": 720,
-        "max_frames": 120,
+        "max_cycle_ms": 720_000,
+        "max_stage_ms": 90_000,
+        "max_cycle_scratch_bytes": 192 * 1024**2,
+        "max_width": 320,
+        "max_height": 180,
+        "max_frames": 24,
         "network": "deny",
         "external_spend": 0,
         "automatic_retries": 0,
@@ -72,7 +76,7 @@ def local_production_contract():
 
 
 def expected_policy():
-    return {"schema_version": 1, "policy_version": "1.2", "owner": "AIphaD0c",
+    return {"schema_version": 1, "policy_version": "1.3", "owner": "AIphaD0c",
             "delegated_identity": "AIphaC0d", "default_decision": "deny",
             "capabilities": {k: list(v) for k, v in CAPABILITIES.items()},
             "owner_only": list(OWNER_ONLY), "denied_to_automation": list(DENIED),
@@ -127,7 +131,7 @@ def classify(policy, role, operation):
         return {"decision": "owner_only", "execution_authorized": False}
     if operation not in CAPABILITIES.get(role, ()):
         return denied
-    decision = ("owner_approval_required" if operation == "prepare_apple_link_draft_after_owner_approval"
+    decision = ("owner_approval_required" if operation in {"prepare_apple_link_draft_after_owner_approval", PRODUCTION_OPERATION}
                 else "eligible_subject_to_runtime_controls")
     return {"decision": decision, "execution_authorized": False}
 

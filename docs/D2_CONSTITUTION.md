@@ -1,6 +1,6 @@
 # D2 — AIphaC0d Constitution
 
-Version 1.2 — proposed for Carbon review
+Version 1.3 — proposed for Carbon review
 
 **LLM proposes. Deterministic code disposes. Carbon governs.**
 
@@ -184,3 +184,30 @@ production runtime integration and evidence for the applicable F2–F5
 gates. A later amendment must bind the local entry point to those
 controls. Any real F7 cycle still requires Carbon's explicit approval
 of that specific plan and its separate stage approvals.
+
+
+## D2.3 — First F7 cycle eligibility
+
+D2.3 makes the local worker eligible to request one separately approved F7
+production cycle for the installed still and PCM runner. All other roles
+must deny the production operation. The classification is owner approval
+required. It carries no execution authorization and cannot change STOP.
+
+The cycle uses the approved visual PNG and stereo PCM WAV, exactly 24 frames
+at 320 × 180 and 24 fps, and the private-review destination. Allow at most
+12 minutes for the cycle, 90 seconds per stage, 192 MiB total scratch and
+8 MiB per E4 or E5 result. Keep the existing sequential E4–E6 workflow,
+independent limits, zero network and spend, and no retry, export or
+publication.
+
+The host binds activation to one signed plan using the fixed owner-controlled
+supervisor state directory. The one-time claim is durable and consumed
+before launching E4, including on failure. A new plan may not reuse that
+slot. Resetting the slot, moving to a new state directory or allowing another
+production cycle requires a separately reviewed policy change.
+
+Carbon must select the assets and approve their rights, pin the deployed
+policy, build, worker and toolchain, confirm current revocation state, and
+sign the exact plan and individual stages. A RUN lease for those plan bytes
+requires a separate explicit decision by Carbon. Merging this amendment
+does not install the policy or create a lease.

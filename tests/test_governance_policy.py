@@ -54,25 +54,28 @@ class GovernanceTests(unittest.TestCase):
         with self.assertRaises(gp.PolicyError):
             gp.validate_policy(modified)
 
-    def test_local_production_dispatch_remains_ineligible(self):
+    def test_first_local_production_requires_owner_approval(self):
         operation = self.policy["local_production"]["operation"]
         for role in (*gp.CAPABILITIES, "owner"):
             with self.subTest(role=role):
+                decision = "owner_approval_required" if role == "local_worker" else "deny"
                 self.assertEqual(gp.classify(self.policy, role, operation),
-                                 {"decision": "deny", "execution_authorized": False})
-        with self.assertRaisesRegex(gp.PolicyError, "operation_not_eligible"):
-            gp.require_eligible(ROOT, "local_worker", operation)
+                                 {"decision": decision, "execution_authorized": False})
+        self.assertEqual(gp.require_eligible(ROOT, "local_worker", operation),
+                         "owner_approval_required")
         self.assertEqual(gp.classify(self.policy, "local_worker", "approve_bounded_local_production"),
                          {"decision": "owner_only", "execution_authorized": False})
 
     def test_local_production_envelope_rejects_escalation(self):
         for field, value in [
-            ("dispatch_enabled", True),
+            ("dispatch_enabled", False),
+            ("first_run_only", False),
+            ("max_stage_output_bytes", 8 * 1024**2 + 1),
             ("stages", ["E4", "E5", "E6", "publish"]),
             ("max_concurrent_cycles", 2),
-            ("max_cycle_ms", 1_800_001),
-            ("max_stage_ms", 600_001),
-            ("max_cycle_scratch_bytes", 5 * 1024**3 + 1),
+            ("max_cycle_ms", 720_001),
+            ("max_stage_ms", 90_001),
+            ("max_cycle_scratch_bytes", 192 * 1024**2 + 1),
             ("network", "allow"),
             ("external_spend", 1),
             ("carbon_stage_approval_required", False),
