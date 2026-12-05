@@ -10,10 +10,12 @@ import json
 import re
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
+from . import fixture_worker
 from .fixture_worker import FIXTURE_CODE, FixtureError, FixtureWorker, validate_fixture
 
 DOMAIN = b"AIphaD0m/E3/fixture-approval/v1\x00"
@@ -42,6 +44,20 @@ class ProtocolError(ValueError):
 
 def digest(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def fixture_build_sha256() -> str:
+    """Hash the two reviewed source files in fixed order; not host attestation.
+
+    The checkout and loaded code must already be trusted and immutable.
+    Does not attest Python, native libraries, dependencies or host integrity.
+    """
+    try:
+        parts = [Path(__file__).read_bytes(), Path(fixture_worker.__file__).read_bytes()]
+    except OSError:
+        raise ProtocolError("build_unavailable") from None
+    return digest(b"AIphaD0m/E3/source-build/v1\x00" +
+                  b"".join(hashlib.sha256(part).digest() for part in parts))
 
 
 def _unique(pairs):
@@ -166,6 +182,8 @@ def verify_fixture(job_bytes: bytes, approval_bytes: bytes, signature: bytes,
     """
     if type(context) is not TrustedFixtureContext:
         raise ProtocolError("invalid_trusted_context")
+    if context.build_sha256 != fixture_build_sha256():
+        raise ProtocolError("local_build_mismatch")
     job = parse_job(job_bytes, context)
     approval = _object(approval_bytes, MAX_APPROVAL_BYTES, APPROVAL_FIELDS)
     _version(approval["schema_version"])
