@@ -243,6 +243,7 @@ def _save(worker, name, record, state, reason):
 
 
 def _quarantine(worker, name, record, reason):
+    record.pop("result", None)
     _save(worker, name, record, "QUARANTINED", reason)
     return record
 
@@ -433,7 +434,10 @@ def prepare_next(root, plan_bytes, approval_bytes, signature, context):
             name, record = _open_cycle(worker, cycle, context)
             try:
                 index, job = _pending(worker, root, cycle, context, record)
-                _save(worker, name, record, PENDING[index], "stage_proposal_prepared")
+                # Preparing the same proposal is idempotent and cannot grow
+                # the event journal or extend the original cycle deadline.
+                record["last_at_ms"] = max(record["last_at_ms"], int(time.time() * 1000))
+                worker._write(name, _encode(record))
                 return job
             except (OSError, FixtureError, KeyError, TypeError, ValueError):
                 _quarantine(worker, name, record, "stage_preparation_denied")
@@ -496,6 +500,7 @@ def advance(root, plan_bytes, approval_bytes, signature, context,
             child_context = (context.preview, context.media, context.quality)[index]
             verified = verifiers[index](job_bytes, stage_approval_bytes, stage_signature, child_context)
             if (verified.issued_at < cycle.issued_at or verified.expires_at > cycle.expires_at
+                    or verified.expires_at * 1000 > record["deadline_ms"]
                     or verified.owner_key_id != context.trust.key_id):
                 raise p.ProtocolError("stage_approval_outside_cycle")
             try:
