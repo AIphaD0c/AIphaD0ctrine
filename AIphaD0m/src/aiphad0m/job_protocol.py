@@ -126,6 +126,7 @@ class VerifiedFixture:
     job_sha256: str
     approval_sha256: str
     owner_key_id: str
+    issued_at: int
     expires_at: int
 
 
@@ -163,6 +164,8 @@ def verify_fixture(job_bytes: bytes, approval_bytes: bytes, signature: bytes,
     now is a trusted test clock override, never taken from either document.
     The verifier cannot approve jobs or make production work eligible.
     """
+    if type(context) is not TrustedFixtureContext:
+        raise ProtocolError("invalid_trusted_context")
     job = parse_job(job_bytes, context)
     approval = _object(approval_bytes, MAX_APPROVAL_BYTES, APPROVAL_FIELDS)
     _version(approval["schema_version"])
@@ -192,14 +195,15 @@ def verify_fixture(job_bytes: bytes, approval_bytes: bytes, signature: bytes,
     except (InvalidSignature, ValueError):
         raise ProtocolError("invalid_signature") from None
     return VerifiedFixture(job["job_id"], job["parameters"]["duration_ms"], timeout,
-                           job_sha, digest(approval_bytes), context.key_id, expires)
+                           job_sha, digest(approval_bytes), context.key_id, issued, expires)
 
 
 def run_approved_fixture(worker: FixtureWorker, job_bytes: bytes, approval_bytes: bytes,
                          signature: bytes, context: TrustedFixtureContext):
     """Test-only bridge to E2. Never dispatch a general operation.
 
-    Reverify after acquiring the worker lock, before launch and before receipt.
+    Reverify after acquiring the worker lock and before launch; recheck the
+    time window during execution and before the receipt.
     The shared E2 journal claims each job ID once, including blocked jobs.
     """
     verified = verify_fixture(job_bytes, approval_bytes, signature, context)
@@ -208,7 +212,7 @@ def run_approved_fixture(worker: FixtureWorker, job_bytes: bytes, approval_bytes
         try:
             # At entry the full budget must fit; during execution check expiry
             # only (the monotonic E2 watchdog already enforces that budget).
-            return time.time() < verified.expires_at
+            return verified.issued_at <= time.time() < verified.expires_at
         except (ValueError, OverflowError):
             return False
 
@@ -221,6 +225,7 @@ def run_approved_fixture(worker: FixtureWorker, job_bytes: bytes, approval_bytes
     evidence = {"job_sha256": verified.job_sha256,
                 "approval_sha256": verified.approval_sha256,
                 "owner_key_id": verified.owner_key_id,
+                "issued_at": verified.issued_at,
                 "expires_at": verified.expires_at,
                 "worker_id": context.worker_id,
                 "build_sha256": context.build_sha256,
