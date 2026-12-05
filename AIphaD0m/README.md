@@ -62,6 +62,13 @@ contract, fixed CPU scene and private PNG receipt. CI substitutes the renderer;
 real Blender smoke testing and host activation remain separate owner actions.
 No production execution authority is granted.
 
+## Synthetic media pipeline and editorial interchange (E5)
+
+[E5 Media Pipeline](E5_MEDIA_PIPELINE.md) specifies signed E4 frame ingestion,
+synthetic PCM, fixed ProRes assembly, FFprobe checks and a private FCPXML
+fixture. No production execution, private-media ingestion or export authority
+is granted. Final Cut Pro import requires a separate local test.
+
 ## Quick start
 
 ```bash

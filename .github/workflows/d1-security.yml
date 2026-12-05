@@ -42,3 +42,7 @@ jobs:
         run: python -m unittest discover -s tests -p test_e3_job_protocol.py -v
       - name: Test E4 signed Blender preview adapter
         run: python -m unittest discover -s tests -p test_e4_blender_preview.py -v
+      - name: Test E5 signed media pipeline
+        env:
+          AIPHAD0M_E5_CI_SMOKE: '1'
+        run: python -m unittest discover -s tests -p test_e5_media_pipeline.py -v
