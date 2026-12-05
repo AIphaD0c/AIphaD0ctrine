@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "policy_version": "1.0",
+  "policy_version": "1.2",
   "owner": "AIphaD0c",
   "delegated_identity": "AIphaC0d",
   "default_decision": "deny",
@@ -12,7 +12,7 @@
     "maintenance": ["prepare_review_proposal", "record_diagnostics", "create_bounded_review_issue", "prepare_apple_link_draft_after_owner_approval"],
     "local_worker": []
   },
-  "owner_only": ["approve_policy", "change_permissions", "change_budget", "authorize_purchase", "change_credentials", "approve_release", "approve_canonical_change", "merge_pr", "suspend_system"],
+  "owner_only": ["approve_policy", "change_permissions", "change_budget", "authorize_purchase", "change_credentials", "approve_release", "approve_bounded_local_production", "approve_canonical_change", "merge_pr", "suspend_system"],
   "denied_to_automation": ["approve_pr", "merge_pr", "direct_main_write", "bypass_protection", "change_policy", "change_permissions", "change_budget", "change_credentials", "disclose_credentials", "purchase_resources", "transfer_money", "borrow_money", "execute_untrusted_input", "arbitrary_mac_command", "publish_unapproved_content"],
   "limits": {
     "brave_requests_per_full_run": 25,
@@ -25,6 +25,30 @@
     "draft_prs_per_approved_run": 1,
     "evidence_max_age_hours": 48,
     "new_purchase_authority": false
+  },
+  "local_production": {
+    "operation": "run_bounded_local_production_cycle",
+    "role": "local_worker",
+    "dispatch_enabled": false,
+    "stages": ["E4", "E5", "E6"],
+    "max_concurrent_cycles": 1,
+    "max_cycle_ms": 1800000,
+    "max_stage_ms": 600000,
+    "max_cycle_scratch_bytes": 5368709120,
+    "max_width": 1280,
+    "max_height": 720,
+    "max_frames": 120,
+    "network": "deny",
+    "external_spend": 0,
+    "automatic_retries": 0,
+    "manual_start_required": true,
+    "carbon_plan_approval_required": true,
+    "carbon_stage_approval_required": true,
+    "rights_and_provenance_required": true,
+    "owner_controlled_stop_required": true,
+    "independent_resource_limits_required": true,
+    "worker_export_allowed": false,
+    "worker_publication_allowed": false
   },
   "requirements": {
     "owner_approval_for_canonical_change": true,
