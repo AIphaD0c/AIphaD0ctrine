@@ -226,6 +226,14 @@ class MediaTests(unittest.TestCase):
         root = ET.fromstring(raw)
         self.assertEqual(root.attrib["version"], "1.10")
         self.assertEqual(root.find("./resources/format").attrib["frameDuration"], "1/24s")
+        formats = {node.attrib["id"]: node.attrib for node in root.findall("./resources/format")}
+        asset = root.find("./resources/asset")
+        sequence = root.find("./event/project/sequence")
+        self.assertNotEqual(asset.attrib["format"], sequence.attrib["format"])
+        project_format = formats[sequence.attrib["format"]]
+        self.assertEqual(project_format["colorSpace"], "1-1-1 (Rec. 709)")
+        self.assertEqual((project_format["width"], project_format["height"]), ("320", "180"))
+        self.assertEqual((sequence.attrib["audioLayout"], sequence.attrib["audioRate"]), ("stereo", "48k"))
         self.assertEqual(root.find("./resources/asset/media-rep").attrib["src"], movie.as_uri())
         self.assertEqual(root.find("./event/project/sequence/spine/asset-clip").attrib["duration"], "1/8s")
         self.assertNotIn(b"http:", raw)

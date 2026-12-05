@@ -328,16 +328,19 @@ def fcpxml_bytes(movie, media):
     length = f"{duration.numerator}/{duration.denominator}s" if duration.denominator != 1 else f"{duration.numerator}s"
     tree = ET.Element("fcpxml", {"version": "1.10"})
     resources = ET.SubElement(tree, "resources")
-    ET.SubElement(resources, "format", {"id": "r1", "frameDuration": "1/24s",
-                                      "width": str(media.width), "height": str(media.height)})
+    geometry = {"frameDuration": "1/24s", "width": str(media.width), "height": str(media.height)}
+    ET.SubElement(resources, "format", {"id": "r1", **geometry})
+    # Final Cut treats the custom project format separately from the source format.
+    ET.SubElement(resources, "format", {"id": "r3", **geometry, "colorSpace": "1-1-1 (Rec. 709)"})
     asset = ET.SubElement(resources, "asset", {"id": "r2", "name": "E5 Synthetic Preview",
         "start": "0s", "duration": length, "hasVideo": "1", "hasAudio": "1",
         "format": "r1", "audioSources": "1", "audioChannels": "2", "audioRate": "48000"})
     ET.SubElement(asset, "media-rep", {"kind": "original-media", "src": movie.as_uri()})
     event = ET.SubElement(tree, "event", {"name": "AIphaD0m E5 Fixture"})
     project = ET.SubElement(event, "project", {"name": "Synthetic Preview"})
-    sequence = ET.SubElement(project, "sequence", {"format": "r1", "duration": length,
-                                                   "tcStart": "0s", "tcFormat": "NDF"})
+    sequence = ET.SubElement(project, "sequence", {"format": "r3", "duration": length,
+                                                   "tcStart": "0s", "tcFormat": "NDF",
+                                                   "audioLayout": "stereo", "audioRate": "48k"})
     spine = ET.SubElement(sequence, "spine")
     ET.SubElement(spine, "asset-clip", {"ref": "r2", "name": "E5 Synthetic Preview",
                                       "offset": "0s", "start": "0s", "duration": length})

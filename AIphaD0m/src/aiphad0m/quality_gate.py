@@ -245,17 +245,24 @@ def inspect_xml(raw, movie, q):
                  "xml_structure")
         return element
     node(root, "fcpxml", {"version": "1.10"}, 2)
-    resources = node(root[0], "resources", {}, 2)
-    node(resources[0], "format", {"id": "r1", "frameDuration": "1/24s",
-                                  "width": str(q.width), "height": str(q.height)}, 0)
-    asset = node(resources[1], "asset", {"id": "r2", "name": "E5 Synthetic Preview",
+    # Older E5 receipts reference one format for both the source and sequence.
+    legacy = len(root[0]) == 2
+    resources = node(root[0], "resources", {}, 2 if legacy else 3)
+    geometry = {"frameDuration": "1/24s", "width": str(q.width), "height": str(q.height)}
+    node(resources[0], "format", {"id": "r1", **geometry}, 0)
+    if not legacy:
+        node(resources[1], "format", {"id": "r3", **geometry, "colorSpace": "1-1-1 (Rec. 709)"}, 0)
+    asset = node(resources[-1], "asset", {"id": "r2", "name": "E5 Synthetic Preview",
         "start": "0s", "duration": length, "hasVideo": "1", "hasAudio": "1",
         "format": "r1", "audioSources": "1", "audioChannels": "2", "audioRate": "48000"}, 1)
     node(asset[0], "media-rep", {"kind": "original-media", "src": movie.as_uri()}, 0)
     event = node(root[1], "event", {"name": "AIphaD0m E5 Fixture"}, 1)
     project = node(event[0], "project", {"name": "Synthetic Preview"}, 1)
-    sequence = node(project[0], "sequence", {"format": "r1", "duration": length,
-                                               "tcStart": "0s", "tcFormat": "NDF"}, 1)
+    sequence_attributes = {"format": "r1" if legacy else "r3", "duration": length,
+                           "tcStart": "0s", "tcFormat": "NDF"}
+    if not legacy:
+        sequence_attributes.update(audioLayout="stereo", audioRate="48k")
+    sequence = node(project[0], "sequence", sequence_attributes, 1)
     spine = node(sequence[0], "spine", {}, 1)
     node(spine[0], "asset-clip", {"ref": "r2", "name": "E5 Synthetic Preview",
                                    "offset": "0s", "start": "0s", "duration": length}, 0)
