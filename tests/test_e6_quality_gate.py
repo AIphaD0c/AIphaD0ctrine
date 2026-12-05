@@ -12,6 +12,7 @@ import time
 import unittest
 import uuid
 import wave
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -276,6 +277,26 @@ class QualityTests(unittest.TestCase):
                         raw.replace(b"<!DOCTYPE fcpxml>", b"<!DOCTYPE fcpxml SYSTEM 'external'>")):
             with self.assertRaises(q.QualityError):
                 q.inspect_xml(changed, self.movie, self.geometry)
+
+    def test_xml_project_format_is_bound_and_legacy_receipts_remain_readable(self):
+        raw = (self.media / "preview.fcpxml").read_bytes()
+        header, _, body = raw.partition(b"<fcpxml")
+        for changed in (
+            raw.replace(b'<sequence format="r3"', b'<sequence format="r1"'),
+            raw.replace(b'1-1-1 (Rec. 709)', b'6-1-6 (Rec. 601 (NTSC))'),
+            raw.replace(b'audioRate="48k"', b'audioRate="44.1k"'),
+        ):
+            with self.assertRaisesRegex(q.QualityError, "xml_structure"):
+                q.inspect_xml(changed, self.movie, self.geometry)
+
+        root = ET.fromstring(b"<fcpxml" + body)
+        resources = root.find("resources")
+        resources.remove(resources.find("./format[@id='r3']"))
+        sequence = root.find("./event/project/sequence")
+        sequence.attrib["format"] = "r1"
+        sequence.attrib.pop("audioLayout")
+        sequence.attrib.pop("audioRate")
+        q.inspect_xml(header + ET.tostring(root, encoding="utf-8"), self.movie, self.geometry)
 
     def test_probe_wrong_stream_timing_and_color(self):
         for index, changed in ((0, {"duration_ts": 1535}), (0, {"nb_read_frames": "2"}),
