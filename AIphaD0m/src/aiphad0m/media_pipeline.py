@@ -274,6 +274,7 @@ def _encode_command(context):
             "-c:v", "prores_ks", "-profile:v", "2", "-pix_fmt", "yuv422p10le", "-threads", "2",
             "-vf", "scale=out_color_matrix=bt709:out_range=tv",
             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+            "-movflags", "+write_colr",
             "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", "-f", "mov", "preview.mov"]
 
 
@@ -281,7 +282,7 @@ def _probe_command(context):
     return [str(context.ffprobe_path), "-v", "error", "-protocol_whitelist", "file", "-f", "mov",
             "-count_frames", "-show_entries",
             "stream=codec_type,codec_name,profile,pix_fmt,width,height,r_frame_rate,avg_frame_rate,"
-            "nb_read_frames,sample_rate,channels,time_base,duration_ts,start_pts", "-of", "json", "preview.mov"]
+            "nb_read_frames,sample_rate,channels,time_base,duration_ts,start_pts,color_space", "-of", "json", "preview.mov"]
 
 
 def _stream_duration(stream):
@@ -304,7 +305,7 @@ def validate_probe(raw, media):
         audio = next(s for s in streams if s["codec_type"] == "audio")
         duration = Fraction(media.frames, 24)
         if (video["codec_name"] != "prores" or video["profile"] != "Standard"
-                or video["pix_fmt"] != "yuv422p10le"
+                or video["pix_fmt"] != "yuv422p10le" or video["color_space"] != "bt709"
                 or (video["width"], video["height"]) != (media.width, media.height)
                 or video["r_frame_rate"] != "24/1" or video["avg_frame_rate"] != "24/1"
                 or video["nb_read_frames"] != str(media.frames)
@@ -319,7 +320,7 @@ def validate_probe(raw, media):
     return {"frames": media.frames, "fps": 24, "width": media.width, "height": media.height,
             "audio_samples_per_channel": media.frames * SAMPLES_PER_FRAME,
             "sample_rate": 48000, "channels": 2, "duration": str(duration),
-            "video_codec": "prores_422", "audio_codec": "pcm_s16le"}
+            "video_codec": "prores_422", "audio_codec": "pcm_s16le", "matrix": "bt709"}
 
 
 def fcpxml_bytes(movie, media):
