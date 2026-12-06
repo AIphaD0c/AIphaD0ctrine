@@ -11,6 +11,22 @@ Use scripts/check_production_supervisor.py with the existing verifier config
 directory to exercise the actual refusal path. This diagnostic supplies no
 backend or runnable request. The current D2 manifest denies dispatch.
 
+## E4-only RUN lease
+
+The owner-only control record supports RUN solely for E4. It has exactly
+mode, plan_sha256, stage (E4), job_id, stage_sha256,
+stage_approval_sha256 and expires_at (UTC epoch seconds). The hashes are
+of the exact signed plan payload, stage payload and detached approval
+document respectively. The stage signature is verified independently.
+The requested stage, job and approval must match before the runner is
+accessed. The lease must leave time for the signed E4 budget and expires
+no later than the stage approval.
+
+A plan-wide RUN record and records naming E5 or E6 are rejected as STOP.
+Even after E4 produces a receipt, this lease cannot move the journal to
+E5. The E4 lease does not authorize any future stage. Keep STOP while
+preparing or reviewing a lease.
+
 ## Driver and journal
 
 The supervisor obtains stage order, cycle deadline and predecessor receipt

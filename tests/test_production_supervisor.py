@@ -53,7 +53,11 @@ class ProductionSupervisorTests(unittest.TestCase):
     def control(self, mode):
         value = {"mode": mode}
         if mode == "RUN":
-            value.update(plan_sha256=s.p.digest(self.plan[0]), expires_at=self.case.now + 60)
+            stage = json.loads(self.stage[0])
+            approval = json.loads(self.stage[1])
+            value.update(plan_sha256=s.p.digest(self.plan[0]), stage="E4", job_id=stage["job_id"],
+                         stage_sha256=s.p.digest(self.stage[0]), stage_approval_sha256=s.p.digest(self.stage[1]),
+                         expires_at=approval["expires_at"])
         self.case.write("control.json", value)
 
     def call(self, bundle=None):
@@ -115,34 +119,66 @@ class ProductionSupervisorTests(unittest.TestCase):
         self.case.plan["cycle_id"] = "9" * 32
         self.case.plan["stages"][0]["job_id"] = "8" * 32
         self.plan = self.case.sign(self.case.plan)
-        self.control("RUN")
         stage = json.loads(self.stage[0])
         stage.update(cycle_id="9" * 32, job_id="8" * 32, plan_sha256=s.p.digest(self.plan[0]))
-        bundle = self.case.sign(stage, "production-stage-approval", s.verifier.STAGE_DOMAIN,
-                                expires=self.case.now + 15)
+        self.stage = self.case.sign(stage, "production-stage-approval", s.verifier.STAGE_DOMAIN,
+                                    expires=self.case.now + 15)
+        self.control("RUN")
         with mock.patch.object(self.gate.backend, "launch") as launch:
             with self.assertRaisesRegex(s.SupervisorError, "production_stage_already_claimed"):
-                self.call(bundle)
+                self.call()
             launch.assert_not_called()
 
-    def test_journal_binds_next_stage_and_survives_restart(self):
+    def test_e4_lease_blocks_e5_and_e6_after_e4_even_after_restart(self):
         self.enable_only_in_test()
         prior = self.call()
         journal = self.case.root / "cycle.json"
-        self.assertEqual(json.loads(journal.read_bytes())["receipts"], [prior])
+        saved = journal.read_bytes()
+        self.assertEqual(json.loads(saved)["receipts"], [prior])
         new_gate = s.ProductionSupervisor(stop_directory=self.case.root, state_path=self.case.root,
                                          policy=self.gate.policy, context=self.gate.context, backend=Backend())
-        stage = {"schema_version": 1, "stage": "E5", "cycle_id": self.case.plan["cycle_id"],
-                 "job_id": self.case.plan["stages"][1]["job_id"],
-                 "plan_sha256": s.p.digest(self.plan[0]), "predecessor_receipt_sha256": "0" * 64}
-        def signed():
-            return self.case.sign(stage, "production-stage-approval", s.verifier.STAGE_DOMAIN,
-                                  expires=self.case.now + 15)
-        with self.assertRaisesRegex(s.p.ProtocolError, "production_stage_binding_mismatch"):
-            new_gate.run_stage(self.plan, signed())
-        stage["predecessor_receipt_sha256"] = prior
-        second = new_gate.run_stage(self.plan, signed())
-        self.assertEqual(json.loads(journal.read_bytes())["receipts"], [prior, second])
+        with mock.patch.object(new_gate.backend, "launch") as launch:
+            for index in (1, 2):
+                stage = {"schema_version": 1, "stage": s.verifier.STAGES[index],
+                         "cycle_id": self.case.plan["cycle_id"],
+                         "job_id": self.case.plan["stages"][index]["job_id"],
+                         "plan_sha256": s.p.digest(self.plan[0]),
+                         "predecessor_receipt_sha256": prior}
+                later = self.case.sign(stage, "production-stage-approval", s.verifier.STAGE_DOMAIN,
+                                       expires=self.case.now + 15)
+                with self.subTest(stage=stage["stage"]):
+                    self.control("RUN")
+                    with self.assertRaisesRegex(s.SupervisorError, "production_lease_stage_mismatch"):
+                        new_gate.run_stage(self.plan, later)
+                    lease = json.loads((self.case.root / "control.json").read_bytes())
+                    lease.update(stage=stage["stage"], job_id=stage["job_id"],
+                                 stage_sha256=s.p.digest(later[0]), stage_approval_sha256=s.p.digest(later[1]))
+                    self.case.write("control.json", lease)
+                    with self.assertRaisesRegex(s.SupervisorError, "local_stop"):
+                        new_gate.run_stage(self.plan, later)
+            launch.assert_not_called()
+        self.assertEqual(journal.read_bytes(), saved)
+
+    def test_legacy_and_changed_approval_leases_fail_before_launch(self):
+        self.enable_only_in_test()
+        with mock.patch.object(self.gate.backend, "launch") as launch:
+            legacy = {"mode": "RUN", "plan_sha256": s.p.digest(self.plan[0]),
+                      "expires_at": self.case.now + 15}
+            self.case.write("control.json", legacy)
+            with self.assertRaisesRegex(s.SupervisorError, "local_stop"):
+                self.call()
+            self.control("RUN")
+            newer = self.case.sign(json.loads(self.stage[0]), "production-stage-approval",
+                                   s.verifier.STAGE_DOMAIN, expires=self.case.now + 14)
+            with self.assertRaisesRegex(s.SupervisorError, "production_lease_stage_mismatch"):
+                self.call(newer)
+            lease = json.loads((self.case.root / "control.json").read_bytes())
+            lease["expires_at"] += 1
+            self.case.write("control.json", lease)
+            with self.assertRaisesRegex(s.SupervisorError, "production_lease_window_mismatch"):
+                self.call()
+            launch.assert_not_called()
+            self.assertEqual(list(self.case.root.glob("claimed-*")), [])
 
     def test_hash_pinned_driver_is_connected_and_cannot_be_substituted(self):
         self.enable_only_in_test()
@@ -161,11 +197,11 @@ class ProductionSupervisorTests(unittest.TestCase):
         self.gate.context = dataclasses.replace(self.gate.context, toolchain_sha256=digest)
         self.case.plan["toolchain_sha256"] = digest
         self.plan = self.case.sign(self.case.plan)
-        self.control("RUN")
         stage = json.loads(self.stage[0])
         stage["plan_sha256"] = s.p.digest(self.plan[0])
         self.stage = self.case.sign(stage, "production-stage-approval", s.verifier.STAGE_DOMAIN,
                                     expires=self.case.now + 15)
+        self.control("RUN")
         self.gate.backend = None
         self.gate.driver_directory = self.case.root
         driver = s.ProductionDriver.from_config(self.case.root)
