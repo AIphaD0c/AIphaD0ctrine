@@ -4,6 +4,8 @@ vial: 6
 order: 6
 layout: signal
 lyrics_status: archived
+youtube_video_id: "w-GHz9Yqz60"
+youtube_publish_at: "2026-12-18T10:00:00Z"
 ---
 
 The first take hit. He felt it land  
