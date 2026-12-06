@@ -9,6 +9,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
@@ -17,6 +18,7 @@ import yaml
 
 BASE_URL = "https://aiphad0c.github.io/AIphaD0ctrine/"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+YOUTUBE_VIDEO_ID_RE = re.compile(r"[A-Za-z0-9_-]{11}")
 FM_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
 SCRIPT_RE = re.compile(
     r'<script\s+type="application/ld\+json"\s*>(.*?)</script>', re.DOTALL
@@ -99,6 +101,22 @@ def source_catalog(root: Path) -> tuple[list[dict], list[dict], list[str]]:
             errors.append(f"{path.name}: unknown lyrics_status")
         elif (status == "archived") != bool(body):
             errors.append(f"{path.name}: lyrics_status does not match lyric body")
+        youtube_video_id = meta.get("youtube_video_id")
+        if "youtube_video_id" in meta and (
+            not isinstance(youtube_video_id, str)
+            or not YOUTUBE_VIDEO_ID_RE.fullmatch(youtube_video_id)
+        ):
+            errors.append(f"{path.name}/youtube_video_id: expected an 11-character YouTube video ID")
+        if "youtube_publish_at" in meta:
+            publish_at = meta["youtube_publish_at"]
+            if not youtube_video_id:
+                errors.append(f"{path.name}/youtube_publish_at: a YouTube video ID is required")
+            try:
+                date = datetime.strptime(publish_at, "%Y-%m-%dT%H:%M:%SZ")
+                if date.strftime("%Y-%m-%dT%H:%M:%SZ") != publish_at:
+                    raise ValueError("Non-canonical timestamp")
+            except (TypeError, ValueError):
+                errors.append(f"{path.name}/youtube_publish_at: expected UTC YYYY-MM-DDTHH:MM:SSZ")
         for key, domain in OPTIONAL_LINKS.items():
             value = meta.get(key)
             if value is not None and value != "":
