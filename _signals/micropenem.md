@@ -4,6 +4,8 @@ vial: 6
 order: 1
 layout: signal
 lyrics_status: archived
+youtube_video_id: "D1d1XJqDcxQ"
+youtube_publish_at: "2026-12-18T10:00:00Z"
 ---
 
 Water slipped between the stones  
