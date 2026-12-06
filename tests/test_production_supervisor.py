@@ -154,7 +154,7 @@ class ProductionSupervisorTests(unittest.TestCase):
                     lease.update(stage=stage["stage"], job_id=stage["job_id"],
                                  stage_sha256=s.p.digest(later[0]), stage_approval_sha256=s.p.digest(later[1]))
                     self.case.write("control.json", lease)
-                    with self.assertRaisesRegex(s.SupervisorError, "local_stop"):
+                    with self.assertRaisesRegex(s.SupervisorError, "production_continuation_not_ready"):
                         new_gate.run_stage(self.plan, later)
             launch.assert_not_called()
         self.assertEqual(journal.read_bytes(), saved)
@@ -231,3 +231,71 @@ class ProductionSupervisorTests(unittest.TestCase):
         lease = json.loads((self.case.root/"control.json").read_bytes())
         self.case.write("control.json",dict(lease,expires_at=now+15))
         self.assertTrue(s.p._hex(self.call()))
+
+    def test_completed_e4_continues_e5_and_e6_with_one_signed_grant(self):
+        self.enable_only_in_test()
+        prior_plan = self.plan[0]
+        e4_receipt = self.call()
+        journal = self.case.root / "cycle.json"
+        saved = journal.read_bytes()
+        first_claim = self.case.root / "claimed-first-f7-production"
+        original_claim = first_claim.read_bytes()
+        now = self.case.now
+        day = {"mode": "signed_plan_manifest", "not_before": now - 60,
+               "expires_at": now + 600, "max_plans": 32}
+        envelope = {**self.gate.context.envelope, "f_phase_day_grant": day}
+        ctx = dataclasses.replace(self.gate.context, envelope=envelope,
+                                  build_sha256="7" * 64, policy_sha256="8" * 64)
+        self.case.context = self.gate.context = ctx
+        self.gate.policy["local_production"] = envelope
+        new_plan = samples.raw(dict(self.case.plan, build_sha256=ctx.build_sha256,
+                                     policy_sha256=ctx.policy_sha256))
+        continuation = {"prior_plan_sha256": s.p.digest(prior_plan), "e4_receipt_sha256": e4_receipt}
+        grant, signature = self.case.day_grant((new_plan,), continuation=continuation)
+        self.plan = (new_plan, grant, signature)
+
+        def prepare(stage_index, receipt, document=grant, sig=signature, selected_plan=new_plan):
+            job = self.case.plan["stages"][stage_index]
+            stage = samples.raw({"schema_version": 1, "stage": job["stage"],
+                "cycle_id": self.case.plan["cycle_id"], "job_id": job["job_id"],
+                "plan_sha256": s.p.digest(selected_plan), "predecessor_receipt_sha256": receipt})
+            self.case.write("control.json", {"mode": "RUN", "stage":job["stage"],
+                "job_id":job["job_id"], "plan_sha256":s.p.digest(selected_plan),
+                "stage_sha256":s.p.digest(stage), "stage_approval_sha256":s.p.digest(document),
+                "expires_at":now+15})
+            return stage, document, sig
+
+        incorrect = prepare(1, "0" * 64)
+        with self.assertRaisesRegex(s.p.ProtocolError, "production_stage_binding_mismatch"):
+            self.gate.run_stage(self.plan, incorrect, prior_plan=prior_plan)
+        self.assertEqual(journal.read_bytes(), saved)
+        stage = prepare(1, e4_receipt)
+        with self.assertRaisesRegex(s.SupervisorError, "production_continuation_not_ready"):
+            self.gate.run_stage(self.plan, stage, prior_plan=prior_plan+b" ")
+        changed = samples.raw(dict(json.loads(new_plan), output_id="different"))
+        changed_grant, changed_sig = self.case.day_grant((changed,), continuation=continuation)
+        wrong = prepare(1, e4_receipt, changed_grant, changed_sig, changed)
+        with self.assertRaisesRegex(s.SupervisorError, "production_continuation_plan_changed"):
+            self.gate.run_stage((changed, changed_grant, changed_sig), wrong, prior_plan=prior_plan)
+        self.assertEqual(journal.read_bytes(), saved)
+
+        e5 = self.gate.run_stage(self.plan, prepare(1, e4_receipt), prior_plan=prior_plan)
+        updated = json.loads(journal.read_bytes())
+        self.assertEqual(updated["receipts"], [e4_receipt,e5])
+        self.assertEqual(updated["continuation"], {**continuation,"grant_sha256":s.p.digest(grant)})
+        other_grant, other_sig = self.case.day_grant((new_plan,), continuation=continuation,
+                                                   expires_at=now+590)
+        with self.assertRaisesRegex(s.SupervisorError, "production_continuation_not_ready"):
+            self.gate.run_stage((new_plan,other_grant,other_sig),prepare(2,e5,other_grant,other_sig))
+
+        restarted = s.ProductionSupervisor(stop_directory=self.case.root,state_path=self.case.root,
+                                            policy=self.gate.policy,context=ctx,backend=Backend())
+        self.control("STOP")
+        with self.assertRaisesRegex(s.SupervisorError, "local_stop"):
+            restarted.run_stage(self.plan,(b"",grant,signature))
+        e6 = restarted.run_stage(self.plan,prepare(2,e5))
+        final = json.loads(journal.read_bytes())
+        self.assertEqual(final["state"],"complete")
+        self.assertEqual(final["receipts"],[e4_receipt,e5,e6])
+        self.assertEqual(final["deadline"],updated["deadline"])
+        self.assertEqual(first_claim.read_bytes(),original_claim)

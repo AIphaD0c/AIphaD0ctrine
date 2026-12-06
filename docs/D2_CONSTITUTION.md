@@ -1,6 +1,6 @@
 # D2 — AIphaC0d Constitution
 
-Version 1.4 — proposed for Carbon review
+Version 1.5 — proposed for Carbon review
 
 **LLM proposes. Deterministic code disposes. Carbon governs.**
 
@@ -227,3 +227,21 @@ exclusive. Current revocation state is required throughout. The daily grant
 does not bypass operation eligibility, the existing one-cycle production
 allocation, asset rights and isolation checks, the stage-specific RUN gate,
 or STOP. It cannot grant key-management, repository or publication authority.
+
+
+## D2.5 — Continue the existing F7 cycle after E4
+
+For the completed E4 in the existing F7 cycle, Carbon may authorize
+E5 then E6 under one D2.4 day grant. The grant lists the exact continuation
+plan and signs a continuation object with prior_plan_sha256 and
+e4_receipt_sha256. The supervisor uses the existing first-run claim and
+journal to authenticate that history. It preserves the cycle ID, job IDs,
+asset and rights hashes, toolchain, output and limits. Only policy and
+build pins may change. The isolated media driver still checks the prior
+receipt and artifact when consuming them.
+
+The continuation uses the original time budget less the full E4 allocation,
+bounded by the grant expiry. This remaining window is set once at E5
+admission and never extended for E6. The same grant is mandatory for both
+stages. Keep separate stage-bound RUN leases, current revocation, and STOP.
+No new cycle, E4 replay, retry or publication is authorized by continuation.

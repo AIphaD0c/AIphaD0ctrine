@@ -21,6 +21,7 @@ DAY_DOMAIN = b"AIphaD0m/F/production-day-grant/v1\0"
 DAY_KIND = "f-phase-day-grant"
 DAY_FIELDS = {"schema_version", "kind", "issuer", "key_id", "worker_id", "policy_sha256",
               "build_sha256", "toolchain_sha256", "issued_at", "expires_at", "plan_sha256s"}
+CONTINUATION_FIELDS = {"prior_plan_sha256", "e4_receipt_sha256"}
 
 MAX_REVOCATION_AGE = 3600
 MAX_TRUST_BYTES = 16_384
@@ -155,7 +156,12 @@ def approval_document(signed):
     except p.ProtocolError as exc:
         if str(exc) != "unknown_or_missing_field":
             raise
-        return p._object(signed, MAX_TRUST_BYTES, DAY_FIELDS)
+        try:
+            return p._object(signed, MAX_TRUST_BYTES, DAY_FIELDS)
+        except p.ProtocolError as grant_error:
+            if str(grant_error) != "unknown_or_missing_field":
+                raise
+            return p._object(signed, MAX_TRUST_BYTES, DAY_FIELDS | {"continuation"})
     require(len(signed) <= p.MAX_APPROVAL_BYTES, "invalid_document_size")
     return doc
 
@@ -164,7 +170,14 @@ def _verify_day_grant(doc, raw, signed, signature, context, public, revocation, 
     policy = context.envelope.get("f_phase_day_grant")
     require(policy is not None and policy["mode"] == "signed_plan_manifest",
             "day_grant_disabled")
+    require(doc.keys() in (DAY_FIELDS, DAY_FIELDS | {"continuation"}), "invalid_day_grant")
     p._version(doc["schema_version"])
+    if "continuation" in doc:
+        binding = p._closed(doc["continuation"], CONTINUATION_FIELDS)
+        require(context.envelope.get("completed_e4_continuation") is True
+                and all(p._hex(value) for value in binding.values()), "invalid_day_continuation")
+        require(not any(value in revocation["revoked_payload_sha256"] for value in binding.values()),
+                "approval_revoked")
     require(doc["issuer"] == "AIphaD0c" and doc["key_id"] == context.trust.key_id,
             "approval_binding_mismatch")
     for field in ("worker_id", "policy_sha256", "build_sha256", "toolchain_sha256"):
@@ -255,7 +268,6 @@ def _verify_plan(raw, signed, signature, context, public, revocation, now, *, ad
     timeout_ms = limits["timeout_ms"] if admitting else 0
     doc = approval_document(signed)
     if doc["kind"] == DAY_KIND:
-        p._closed(doc, DAY_FIELDS)
         issued, expires = _verify_day_grant(doc, raw, signed, signature, context, public,
                                             revocation, now, timeout_ms)
     else:
