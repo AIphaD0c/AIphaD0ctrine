@@ -11,10 +11,11 @@ Use scripts/check_production_supervisor.py with the existing verifier config
 directory to exercise the actual refusal path. This diagnostic supplies no
 backend or runnable request. The current D2 manifest denies dispatch.
 
-## E4-only RUN lease
+## Stage-bound RUN leases
 
-The owner-only control record supports RUN solely for E4. It has exactly
-mode, plan_sha256, stage (E4), job_id, stage_sha256,
+The owner-only control record supports RUN for E4 and an authorized
+continuation through E5 and E6. It has exactly mode, plan_sha256, stage,
+job_id, stage_sha256,
 stage_approval_sha256 and expires_at (UTC epoch seconds). The hashes are
 of the exact signed plan payload, stage payload and detached approval
 document respectively. The stage signature is verified independently.
@@ -22,10 +23,13 @@ The requested stage, job and approval must match before the runner is
 accessed. The lease must leave time for the signed E4 budget and expires
 no later than the stage approval.
 
-A plan-wide RUN record and records naming E5 or E6 are rejected as STOP.
-Even after E4 produces a receipt, this lease cannot move the journal to
-E5. The E4 lease does not authorize any future stage. Keep STOP while
-preparing or reviewing a lease.
+A plan-wide RUN record is rejected as STOP. An E4 lease cannot dispatch
+E5. For E5, supply the original plan bytes through the owner-host prior_plan
+argument and the same Carbon day grant as both approval inputs. Continue
+under strictly reviewed D2.5, with a matching E4 receipt and first-run
+claim. E6 requires its own RUN lease, the same grant and the journaled E5
+receipt. It supplies no prior_plan. Do not write RUN or change STOP from
+the diagnostic.
 
 ## Driver and journal
 

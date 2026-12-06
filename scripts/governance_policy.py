@@ -52,6 +52,7 @@ def local_production_contract():
         "role": "local_worker",
         "dispatch_enabled": True,
         "first_run_only": True,
+        "completed_e4_continuation": True,
         "f_phase_day_grant": {
             "mode": "signed_plan_manifest",
             "not_before": 1_796_508_000,
@@ -82,7 +83,7 @@ def local_production_contract():
 
 
 def expected_policy():
-    return {"schema_version": 1, "policy_version": "1.4", "owner": "AIphaD0c",
+    return {"schema_version": 1, "policy_version": "1.5", "owner": "AIphaD0c",
             "delegated_identity": "AIphaC0d", "default_decision": "deny",
             "capabilities": {k: list(v) for k, v in CAPABILITIES.items()},
             "owner_only": list(OWNER_ONLY), "denied_to_automation": list(DENIED),

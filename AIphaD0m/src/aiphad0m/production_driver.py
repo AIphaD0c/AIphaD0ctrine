@@ -40,7 +40,18 @@ class Journal:
             if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
                     or stat.S_IMODE(info.st_mode) != 0o600 or info.st_nlink != 1):
                 raise p.ProtocolError("unsafe_production_journal")
-            value = p._object(stream.read(MAX_JOURNAL_BYTES + 1), MAX_JOURNAL_BYTES, self.fields)
+            raw = stream.read(MAX_JOURNAL_BYTES + 1)
+            try:
+                value = p._object(raw, MAX_JOURNAL_BYTES, self.fields)
+            except p.ProtocolError as exc:
+                if str(exc) != "unknown_or_missing_field":
+                    raise
+                value = p._object(raw, MAX_JOURNAL_BYTES, self.fields | {"continuation"})
+        if "continuation" in value:
+            binding = p._closed(value["continuation"],
+                                {"prior_plan_sha256", "e4_receipt_sha256", "grant_sha256"})
+            if not all(p._hex(item) for item in binding.values()):
+                raise p.ProtocolError("invalid_production_journal")
         if (value["state"] not in ("ready", "running", "quarantined", "complete")
                 or type(value["receipts"]) is not list or len(value["receipts"]) > 3
                 or not all(p._hex(receipt) for receipt in value["receipts"])
