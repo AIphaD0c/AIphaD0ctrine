@@ -155,3 +155,82 @@ class ProductionVerifierTests(unittest.TestCase):
         self.update_revocation(revoked_approval_sha256=[v.p.digest(plan[1])])
         with self.assertRaisesRegex(v.p.ProtocolError, "approval_revoked"):
             verify_stage()
+
+    def day_grant(self, plans, **changes):
+        day = self.context.envelope["f_phase_day_grant"]
+        value = {
+            "schema_version": 1, "kind": v.DAY_KIND, "issuer": "AIphaD0c",
+            "key_id": self.key_id, "worker_id": self.context.worker_id,
+            "policy_sha256": self.context.policy_sha256, "build_sha256": self.context.build_sha256,
+            "toolchain_sha256": self.context.toolchain_sha256, "issued_at": self.now - 1,
+            "expires_at": day["expires_at"], "plan_sha256s": [v.p.digest(plan) for plan in plans],
+        }
+        value.update(changes)
+        document = raw(value)
+        return document, self.key.sign(v.DAY_DOMAIN + document)
+
+    def test_one_day_signature_covers_multiple_plans_and_ordered_stages(self):
+        day = self.context.envelope["f_phase_day_grant"]
+        self.now = day["not_before"] + 7200
+        self.update_revocation(checked_at=self.now - 1, expires_at=self.now + 600)
+        plan = raw(self.plan)
+        other = raw(dict(self.plan, cycle_id="6" * 32))
+        document, signature = self.day_grant((plan, other))
+        for candidate in (plan, other):
+            self.assertEqual(self.verify((candidate, document, signature)).sha256, v.p.digest(candidate))
+        for stage_name, spec in zip(v.STAGES, self.plan["stages"]):
+            predecessor = None if stage_name == "E4" else "e" * 64
+            stage = raw({"schema_version": 1, "stage": stage_name, "cycle_id": self.plan["cycle_id"],
+                         "job_id": spec["job_id"], "plan_sha256": v.p.digest(plan),
+                         "predecessor_receipt_sha256": predecessor})
+            def verify_stage(pinned_receipt=predecessor, deadline=self.now + 3, signed=document):
+                return v.verify_stage(stage, signed, signature, self.context,
+                    plan_bundle=(plan, document, signature), expected_stage=stage_name,
+                    predecessor_receipt_sha256=pinned_receipt, cycle_deadline=deadline, now=self.now)
+            self.assertEqual(verify_stage(), v.p.digest(stage))
+            with self.assertRaisesRegex(v.p.ProtocolError, "production_stage_binding_mismatch"):
+                verify_stage("f" * 64)
+            with self.assertRaisesRegex(v.p.ProtocolError, "stage_day_grant_mismatch"):
+                verify_stage(signed=document+b" ")
+            with self.assertRaisesRegex(v.p.ProtocolError, "stage_outside_cycle_window"):
+                verify_stage(deadline=self.now)
+            self.update_revocation(checked_at=self.now - 1, expires_at=self.now + 600,
+                                   revoked_payload_sha256=[v.p.digest(stage)])
+            with self.assertRaisesRegex(v.p.ProtocolError, "approval_revoked"):
+                verify_stage()
+            self.update_revocation(checked_at=self.now - 1, expires_at=self.now + 600)
+
+    def test_day_grant_rejects_unlisted_plan_and_invalid_cutoff(self):
+        day = self.context.envelope["f_phase_day_grant"]
+        self.now = day["expires_at"] - 10
+        self.update_revocation(checked_at=self.now - 1, expires_at=self.now + 600)
+        plan = raw(self.plan)
+        other = raw(dict(self.plan, cycle_id="6" * 32))
+        document, signature = self.day_grant((plan,))
+        with self.assertRaisesRegex(v.p.ProtocolError, "day_grant_plan_not_listed"):
+            self.verify((other, document, signature))
+        with self.assertRaisesRegex(v.p.ProtocolError, "day_grant_not_current"):
+            self.verify((plan, *self.day_grant((plan,), expires_at=day["expires_at"]+1)))
+        with self.assertRaisesRegex(v.p.ProtocolError, "day_grant_not_current"):
+            self.verify((plan, *self.day_grant((plan,), issued_at=day["not_before"]-1)))
+        with self.assertRaisesRegex(v.p.ProtocolError, "invalid_signature"):
+            self.verify((plan,document,self.key.sign(v.PLAN_DOMAIN+document)))
+        with self.assertRaisesRegex(v.p.ProtocolError, "day_grant_not_current"):
+            v.verify_plan(plan, document, signature, self.context, now=day["expires_at"])
+        self.update_revocation(checked_at=self.now - 1, expires_at=self.now + 600,
+                               revoked_approval_sha256=[v.p.digest(document)])
+        with self.assertRaisesRegex(v.p.ProtocolError, "approval_revoked"):
+            self.verify((plan,document,signature))
+
+    def test_day_grant_supports_full_manifest_and_rejects_overflow(self):
+        day = self.context.envelope["f_phase_day_grant"]
+        self.now = day["not_before"] + 7200
+        self.update_revocation(checked_at=self.now - 1, expires_at=self.now + 600)
+        plan = raw(self.plan)
+        entries = [plan] + [raw(dict(self.plan, cycle_id=f"{i:032x}")) for i in range(1, day["max_plans"])]
+        signature = self.day_grant(entries)
+        self.assertGreater(len(signature[0]), v.p.MAX_APPROVAL_BYTES)
+        self.assertEqual(self.verify((plan, *signature)).sha256, v.p.digest(plan))
+        entries.append(raw(dict(self.plan, cycle_id="7" * 32)))
+        with self.assertRaisesRegex(v.p.ProtocolError, "day_grant_plan_not_listed"):
+            self.verify((plan, *self.day_grant(entries)))

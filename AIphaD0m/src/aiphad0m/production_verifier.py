@@ -17,6 +17,11 @@ OPERATION = "run_bounded_local_production_cycle"
 PLAN_DOMAIN = b"AIphaD0m/F7/production-plan-approval/v1\0"
 STAGE_DOMAIN = b"AIphaD0m/F7/production-stage-approval/v1\0"
 STAGES = ("E4", "E5", "E6")
+DAY_DOMAIN = b"AIphaD0m/F/production-day-grant/v1\0"
+DAY_KIND = "f-phase-day-grant"
+DAY_FIELDS = {"schema_version", "kind", "issuer", "key_id", "worker_id", "policy_sha256",
+              "build_sha256", "toolchain_sha256", "issued_at", "expires_at", "plan_sha256s"}
+
 MAX_REVOCATION_AGE = 3600
 MAX_TRUST_BYTES = 16_384
 KEY_FIELDS = {"schema_version", "issuer", "algorithm", "public_key_raw_hex", "key_id_sha256",
@@ -143,6 +148,46 @@ def _approval(key_id, public, revocation, raw, signed, signature, kind, domain, 
     return issued, expires
 
 
+def approval_document(signed):
+    """Parse either a single approval or the closed daily grant format."""
+    try:
+        doc = p._object(signed, MAX_TRUST_BYTES, p.APPROVAL_FIELDS)
+    except p.ProtocolError as exc:
+        if str(exc) != "unknown_or_missing_field":
+            raise
+        return p._object(signed, MAX_TRUST_BYTES, DAY_FIELDS)
+    require(len(signed) <= p.MAX_APPROVAL_BYTES, "invalid_document_size")
+    return doc
+
+
+def _verify_day_grant(doc, raw, signed, signature, context, public, revocation, now, timeout_ms):
+    policy = context.envelope.get("f_phase_day_grant")
+    require(policy is not None and policy["mode"] == "signed_plan_manifest",
+            "day_grant_disabled")
+    p._version(doc["schema_version"])
+    require(doc["issuer"] == "AIphaD0c" and doc["key_id"] == context.trust.key_id,
+            "approval_binding_mismatch")
+    for field in ("worker_id", "policy_sha256", "build_sha256", "toolchain_sha256"):
+        require(doc[field] == getattr(context, field), "day_grant_context_mismatch")
+    plans = doc["plan_sha256s"]
+    require(type(plans) is list and 1 <= len(plans) <= policy["max_plans"]
+            and all(p._hex(plan) for plan in plans) and len(set(plans)) == len(plans)
+            and p.digest(raw) in plans, "day_grant_plan_not_listed")
+    require(p.digest(raw) not in revocation["revoked_payload_sha256"]
+            and p.digest(signed) not in revocation["revoked_approval_sha256"], "approval_revoked")
+    issued, expires = doc["issued_at"], doc["expires_at"]
+    require(integer(issued, policy["not_before"], policy["expires_at"] - 1)
+            and integer(expires, issued + 1, policy["expires_at"])
+            and issued <= now < expires and now + timeout_ms / 1000 <= expires,
+            "day_grant_not_current")
+    require(type(signature) is bytes and len(signature) == 64, "invalid_signature")
+    try:
+        public.verify(signature, DAY_DOMAIN + signed)
+    except InvalidSignature:
+        raise p.ProtocolError("invalid_signature") from None
+    return issued, expires
+
+
 def verify_plan(raw, signed, signature, context, *, now=None):
     """Verify a new production plan against current trust and the pinned context."""
     now = time.time() if now is None else now
@@ -207,10 +252,16 @@ def _verify_plan(raw, signed, signature, context, public, revocation, now, *, ad
         total_scratch += spec["scratch_bytes"]
     require(total_time <= limits["timeout_ms"] and total_scratch <= limits["scratch_bytes"],
             "production_aggregate_budget")
-    issued, expires = _approval(
-        context.trust.key_id, public, revocation, raw, signed, signature, "production-plan-approval",
-        PLAN_DOMAIN, now, limits["timeout_ms"] if admitting else 0,
-    )
+    timeout_ms = limits["timeout_ms"] if admitting else 0
+    doc = approval_document(signed)
+    if doc["kind"] == DAY_KIND:
+        p._closed(doc, DAY_FIELDS)
+        issued, expires = _verify_day_grant(doc, raw, signed, signature, context, public,
+                                            revocation, now, timeout_ms)
+    else:
+        issued, expires = _approval(
+            context.trust.key_id, public, revocation, raw, signed, signature,
+            "production-plan-approval", PLAN_DOMAIN, now, timeout_ms)
     return VerifiedPlan(plan["cycle_id"], tuple(stage_ids), p.digest(raw), issued, expires)
 
 
@@ -231,10 +282,18 @@ def verify_stage(raw, signed, signature, context, *, plan_bundle, expected_stage
             and (predecessor_receipt_sha256 is None if index == 0 else
                  p._hex(predecessor_receipt_sha256)), "production_stage_binding_mismatch")
     plan_doc = p._object(plan_bundle[0], p.MAX_JOB_BYTES, PLAN_FIELDS)
-    issued, expires = _approval(
-        context.trust.key_id, public, revocation, raw, signed, signature, "production-stage-approval",
-        STAGE_DOMAIN, now, plan_doc["stages"][index]["timeout_ms"],
-    )
-    require(integer(cycle_deadline, 0, p.MAX_EPOCH) and plan.issued_at <= issued
-            and expires <= min(cycle_deadline, plan.expires_at), "stage_outside_cycle_window")
+    timeout_ms = plan_doc["stages"][index]["timeout_ms"]
+    require(integer(cycle_deadline, 0, p.MAX_EPOCH), "stage_outside_cycle_window")
+    if approval_document(plan_bundle[1])["kind"] == DAY_KIND:
+        require(signed == plan_bundle[1] and signature == plan_bundle[2],
+                "stage_day_grant_mismatch")
+        require(p.digest(raw) not in revocation["revoked_payload_sha256"], "approval_revoked")
+        require(now + timeout_ms / 1000 <= min(cycle_deadline, plan.expires_at),
+                "stage_outside_cycle_window")
+    else:
+        issued, expires = _approval(
+            context.trust.key_id, public, revocation, raw, signed, signature,
+            "production-stage-approval", STAGE_DOMAIN, now, timeout_ms)
+        require(plan.issued_at <= issued and expires <= min(cycle_deadline, plan.expires_at),
+                "stage_outside_cycle_window")
     return p.digest(raw)

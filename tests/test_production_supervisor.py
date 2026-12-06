@@ -213,3 +213,21 @@ class ProductionSupervisorTests(unittest.TestCase):
             driver.check_runner()
         runner.write_bytes(before)
         self.assertTrue(s.p._hex(self.call()))
+
+    def test_one_day_grant_can_verify_e4_inside_a_narrow_run_lease(self):
+        self.enable_only_in_test()
+        now = self.case.now
+        day = {"mode": "signed_plan_manifest", "not_before": now - 60,
+               "expires_at": now + 600, "max_plans": 32}
+        envelope = {**self.gate.context.envelope, "f_phase_day_grant": day}
+        context = dataclasses.replace(self.gate.context, envelope=envelope)
+        self.gate.context = self.case.context = context
+        self.gate.policy["local_production"] = envelope
+        plan_bytes = self.plan[0]
+        document, signature = self.case.day_grant((plan_bytes,))
+        self.plan = (plan_bytes, document, signature)
+        self.stage = (self.stage[0], document, signature)
+        self.control("RUN")
+        lease = json.loads((self.case.root/"control.json").read_bytes())
+        self.case.write("control.json",dict(lease,expires_at=now+15))
+        self.assertTrue(s.p._hex(self.call()))
