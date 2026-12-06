@@ -1,6 +1,6 @@
 # D2 — AIphaC0d Constitution
 
-Version 1.3 — proposed for Carbon review
+Version 1.4 — proposed for Carbon review
 
 **LLM proposes. Deterministic code disposes. Carbon governs.**
 
@@ -211,3 +211,19 @@ policy, build, worker and toolchain, confirm current revocation state, and
 sign the exact plan and individual stages. A RUN lease for those plan bytes
 requires a separate explicit decision by Carbon. Merging this amendment
 does not install the policy or create a lease.
+
+## D2.4 — F-phase approval for 6 December 2026
+
+Carbon may sign one manifest covering every otherwise eligible F-phase
+production run listed by exact plan SHA-256. The same signature covers the
+E4–E6 stages of those plans. The host still derives stage order and tightly
+binds the predecessor receipt before each subsequent operation. Changes
+to a plan or its assets require a new grant. The existing per-plan approval
+path remains available.
+
+The grant binds the Carbon key, reviewed policy, build, worker and toolchain.
+Its latest expiry is 6 December 2026 at 23:59 Europe/Helsinki. Expiry is
+exclusive. Current revocation state is required throughout. The daily grant
+does not bypass operation eligibility, the existing one-cycle production
+allocation, asset rights and isolation checks, the stage-specific RUN gate,
+or STOP. It cannot grant key-management, repository or publication authority.

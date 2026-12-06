@@ -174,7 +174,7 @@ class ProductionSupervisor:
             predecessor_receipt_sha256=predecessor, cycle_deadline=cycle_deadline,
         )
         stage = plan["stages"][index]
-        approval = p._object(stage_bundle[1], p.MAX_APPROVAL_BYTES, p.APPROVAL_FIELDS)
+        approval = verifier.approval_document(stage_bundle[1])
         require(time.time() + stage["timeout_ms"] / 1000 <= lease["expires_at"]
                 <= approval["expires_at"], "production_lease_window_mismatch")
         deadline = min(cycle_deadline, lease["expires_at"])
