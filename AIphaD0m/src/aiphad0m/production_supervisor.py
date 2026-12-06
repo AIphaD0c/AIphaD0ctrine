@@ -14,7 +14,8 @@ from . import job_protocol as p
 from . import production_verifier as verifier
 from .production_driver import Journal, MAX_RECEIPT_BYTES, ProductionDriver, verified_receipt
 
-LEASE_FIELDS = {"mode", "plan_sha256", "expires_at"}
+LEASE_FIELDS = {"mode", "plan_sha256", "stage", "job_id", "stage_sha256",
+                "stage_approval_sha256", "expires_at"}
 POLL_SECONDS = 0.1
 
 
@@ -33,7 +34,10 @@ def read_run_lease(stop_directory):
         lease = p._object(raw, verifier.MAX_TRUST_BYTES, LEASE_FIELDS)
     except p.ProtocolError:
         raise SupervisorError("local_stop") from None
-    require(lease["mode"] == "RUN" and p._hex(lease["plan_sha256"])
+    require(lease["mode"] == "RUN" and lease["stage"] == "E4"
+            and verifier.identifier(lease["job_id"])
+            and all(p._hex(lease[field]) for field in ("plan_sha256", "stage_sha256",
+                                                       "stage_approval_sha256"))
             and verifier.integer(lease["expires_at"], 1, p.MAX_EPOCH)
             and time.time() < lease["expires_at"], "local_stop")
     return raw, lease
@@ -113,12 +117,17 @@ class ProductionSupervisor:
     def run_stage(self, plan_bundle, stage_bundle):
         # The STOP gate precedes request parsing, locks, claims and tool access.
         lease_bytes, lease = require_dispatch(self.stop_directory, self.policy)
+        require(hmac.compare_digest(lease["plan_sha256"], p.digest(plan_bundle[0])),
+                "production_lease_plan_mismatch")
+        stage_doc = p._object(stage_bundle[0], p.MAX_JOB_BYTES, verifier.STAGE_FIELDS)
+        require(stage_doc["stage"] == lease["stage"] and stage_doc["job_id"] == lease["job_id"]
+                and hmac.compare_digest(lease["stage_sha256"], p.digest(stage_bundle[0]))
+                and hmac.compare_digest(lease["stage_approval_sha256"], p.digest(stage_bundle[1])),
+                "production_lease_stage_mismatch")
         backend = self.backend
         if backend is None and self.driver_directory is not None:
             backend = ProductionDriver.from_config(self.driver_directory)
         require(backend is not None, "production_backend_unavailable")
-        require(hmac.compare_digest(lease["plan_sha256"], p.digest(plan_bundle[0])),
-                "production_lease_plan_mismatch")
         require(self.context.envelope == self.policy["local_production"], "production_policy_mismatch")
         require(backend.toolchain_sha256 == self.context.toolchain_sha256,
                 "production_toolchain_pin_mismatch")
@@ -149,7 +158,7 @@ class ProductionSupervisor:
             record = {
                 "cycle_id": verified.cycle_id, "plan_sha256": plan_sha, "lease_sha256": lease_sha,
                 "deadline": min(int(time.time() + plan["limits"]["timeout_ms"] / 1000),
-                                verified.expires_at, lease["expires_at"]),
+                                verified.expires_at),
                 "state": "ready", "receipts": [],
             }
         require(record["state"] == "ready" and record["plan_sha256"] == plan_sha
@@ -157,6 +166,7 @@ class ProductionSupervisor:
         index = len(record["receipts"])
         require(index < len(verifier.STAGES), "production_cycle_complete")
         expected_stage = verifier.STAGES[index]
+        require(expected_stage == lease["stage"], "production_lease_stage_mismatch")
         predecessor = record["receipts"][-1] if index else None
         cycle_deadline = record["deadline"]
         stage_sha = verifier.verify_stage(
@@ -165,7 +175,9 @@ class ProductionSupervisor:
         )
         stage = plan["stages"][index]
         approval = p._object(stage_bundle[1], p.MAX_APPROVAL_BYTES, p.APPROVAL_FIELDS)
-        deadline = min(cycle_deadline, approval["expires_at"], lease["expires_at"])
+        require(time.time() + stage["timeout_ms"] / 1000 <= lease["expires_at"]
+                <= approval["expires_at"], "production_lease_window_mismatch")
+        deadline = min(cycle_deadline, lease["expires_at"])
         monotonic_deadline = time.monotonic() + stage["timeout_ms"] / 1000
         covered_digests = (
             (p.digest(plan_bundle[0]), p.digest(stage_bundle[0])),
