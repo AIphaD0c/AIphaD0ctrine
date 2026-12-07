@@ -15,18 +15,21 @@ A ship picks it up between stars. A satellite carries it beyond its assigned orb
 
 PETA_FAB follows these encounters as one concert across many stages. The live versions carry the words of the original signals through new crowds and spaces.
 
-[Watch the opening transmission, t&lt;0](https://youtu.be/AftiRNltZ4c) · [PETA_FAB on YouTube](https://www.youtube.com/playlist?list=PLGK7iazsRD58)
+[Watch t&lt;0](https://youtu.be/AftiRNltZ4c) · [YouTube playlist](https://www.youtube.com/playlist?list=PLGK7iazsRD58) · [Listen to PETA_FAB](https://music.apple.com/fi/album/peta-fab/6818471812)
 
-## Original signals in the archive
+## The transmission
 
-- [CxC]({{ '/signals/cxc/' | relative_url }})
-- [End Trophy]({{ '/signals/end-trophy-optimized-obligated/' | relative_url }})
-- [Heat Without Heirs]({{ '/signals/heat-without-heirs/' | relative_url }})
-- [Sugar Cane]({{ '/signals/sugar-cane/' | relative_url }})
-- [T → 0]({{ '/signals/t-to-0/' | relative_url }})
-- [t = 0]({{ '/signals/t-0/' | relative_url }})
-- [Vestigial Mind]({{ '/signals/vestigial-mind/' | relative_url }})
-- [Wasted Time]({{ '/signals/wasted-time/' | relative_url }})
+Links lead to the original signal pages.
+
+1. t&lt;0 · instrumental
+2. [t=0]({{ '/signals/t-0/' | relative_url }})
+3. [Sugar Cane]({{ '/signals/sugar-cane/' | relative_url }})
+4. [Heat Without Heirs]({{ '/signals/heat-without-heirs/' | relative_url }})
+5. [T → 0]({{ '/signals/t-to-0/' | relative_url }})
+6. [Vestigial Mind]({{ '/signals/vestigial-mind/' | relative_url }})
+7. [CxC]({{ '/signals/cxc/' | relative_url }})
+8. [Waisted Time]({{ '/signals/wasted-time/' | relative_url }})
+9. [End Trophy]({{ '/signals/end-trophy-optimized-obligated/' | relative_url }})
 
 **AIphaD0c**
 
