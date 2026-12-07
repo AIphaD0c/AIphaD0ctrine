@@ -4,6 +4,8 @@ vial: 6
 order: 2
 layout: signal
 lyrics_status: archived
+youtube_video_id: "Jh5goBg6YKA"
+youtube_publish_at: "2026-12-18T10:00:00Z"
 ---
 
 Dry pods rattled in the drum  
