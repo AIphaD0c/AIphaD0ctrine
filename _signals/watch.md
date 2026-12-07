@@ -4,6 +4,8 @@ vial: 6
 order: 5
 layout: signal
 lyrics_status: archived
+youtube_video_id: "E1eiWTQLCH8"
+youtube_publish_at: "2026-12-18T10:00:00Z"
 ---
 
 Two quiet hands move under glass  
