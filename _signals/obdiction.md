@@ -4,6 +4,8 @@ vial: 6
 order: 7
 layout: signal
 lyrics_status: archived
+youtube_video_id: "3HdAUYNltI0"
+youtube_publish_at: "2026-12-18T10:00:00Z"
 ---
 
 One more.  
