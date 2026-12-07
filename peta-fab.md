@@ -28,5 +28,6 @@ PETA_FAB follows these encounters as one concert across many stages. The live ve
 - [Vestigial Mind]({{ '/signals/vestigial-mind/' | relative_url }})
 - [Wasted Time]({{ '/signals/wasted-time/' | relative_url }})
 
-**AIphaD0c**  
+**AIphaD0c**
+
 *Lyrics in carbon. Signal in silicon.*
