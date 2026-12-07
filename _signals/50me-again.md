@@ -4,6 +4,8 @@ vial: 6
 order: 3
 layout: signal
 lyrics_status: archived
+youtube_video_id: "JeK1ufaXeSc"
+youtube_publish_at: "2026-12-18T10:00:00Z"
 ---
 
 Red ones stacked beside the door  
