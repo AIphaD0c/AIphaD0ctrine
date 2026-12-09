@@ -1,0 +1,413 @@
+{
+  "schema_version": 1,
+  "phase": "H2",
+  "state": "prepared_not_applied",
+  "base_revision": "9aca27b97338ae17ab89e5a50cd1404b83733188",
+  "observed_on": "2026-12-09",
+  "h1": {
+    "state": "carbon_attested",
+    "attestation": "H1 tehty. Tarkista.",
+    "independent_public_verification": "unavailable",
+    "pr": 69
+  },
+  "channel": {
+    "url": "https://youtube.com/@AIphaD0c",
+    "display_name": "AIphaD0c",
+    "handle": "@AIphaD0c",
+    "description": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.\n\nVIALs break. Signals appear. Transmissions are detected.\n\nLyrics in carbon. Signal in silicon.\n\nExplore original lyrics and the signal archive: https://aiphad0c.github.io/AIphaD0ctrine/\nPETA_FAB — the concert film and album transmission: https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+    "links": [
+      {
+        "label": "AIphaD0ctrine — Signal archive",
+        "url": "https://aiphad0c.github.io/AIphaD0ctrine/"
+      },
+      {
+        "label": "PETA_FAB",
+        "url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/"
+      },
+      {
+        "label": "SoundCloud",
+        "url": "https://soundcloud.com/aipha-d0c"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/aiphad0c/"
+      },
+      {
+        "label": "Spotify",
+        "url": "https://open.spotify.com/artist/31WwejLoi7N4CS5YKf4Kl3"
+      },
+      {
+        "label": "Apple Music",
+        "url": "https://music.apple.com/fi/artist/aiphad0c/6777230412"
+      }
+    ],
+    "links_policy": "canonical archive first; preserve legitimate existing links; add missing approved URLs only",
+    "home_sections": "feature existing public PETA_FAB playlist/film if confirmed; add VIAL.6 section only after public release"
+  },
+  "video_drafts": [
+    {
+      "key": "vestigial-mind",
+      "source": "_signals/vestigial-mind.md",
+      "canonical_title": "Vestigial mind",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 4,
+        "order": 2
+      },
+      "proposed_title": "AIphaD0c — Vestigial mind | VIAL.4",
+      "description": "AIphaD0c — Vestigial mind | VIAL.4\n\nA mind gives its work to the machine. Cell by cell, chip by chip, the signal continues. A signal about consciousness, delegation and the carbon mind.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/\nVIAL.4: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL4",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "Vestigial mind",
+        "VIAL.4",
+        "consciousness"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/",
+      "source_publication_state": "registered_without_schedule",
+      "scheduled_utc": null,
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.4",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "qbit",
+      "source": "_signals/qbit.md",
+      "canonical_title": "Qbit",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 4,
+        "order": 3
+      },
+      "proposed_title": "AIphaD0c — Qbit | VIAL.4",
+      "description": "AIphaD0c — Qbit | VIAL.4\n\nThe stacks keep rising. Computing power climbs beyond the last command. A signal about scale, quantum computing and the loss of control.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/qbit/\nVIAL.4: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL4",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "Qbit",
+        "VIAL.4",
+        "quantum computing"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/qbit/",
+      "source_publication_state": "registered_without_schedule",
+      "scheduled_utc": null,
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.4",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "micropenem",
+      "source": "_signals/micropenem.md",
+      "canonical_title": "Micropenem",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 6,
+        "order": 1
+      },
+      "proposed_title": "AIphaD0c — Micropenem | VIAL.6",
+      "description": "AIphaD0c — Micropenem | VIAL.6\n\nOne cell divides. A mutation has a cost. A molecule changes the conditions; another branch survives. A signal about bacterial evolution, selection and resistance without a plan.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/micropenem/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "Micropenem",
+        "VIAL.6",
+        "bacterial evolution"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/micropenem/",
+      "source_publication_state": "scheduled_in_source",
+      "scheduled_utc": "2026-12-18T10:00:00Z",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.6",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "bustard",
+      "source": "_signals/bustard.md",
+      "canonical_title": "Bustard",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 6,
+        "order": 2
+      },
+      "proposed_title": "AIphaD0c — Bustard | VIAL.6",
+      "description": "AIphaD0c — Bustard | VIAL.6\n\nA mustard seed travels from soil to plant to jar, then becomes a shroud upon the meat. A signal about recurrence, cultivation and consumption.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/bustard/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "Bustard",
+        "VIAL.6",
+        "mustard seed"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/bustard/",
+      "source_publication_state": "scheduled_in_source",
+      "scheduled_utc": "2026-12-18T10:00:00Z",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.6",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "50me-again",
+      "source": "_signals/50me-again.md",
+      "canonical_title": "50me again",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 6,
+        "order": 3
+      },
+      "proposed_title": "AIphaD0c — 50me again | VIAL.6",
+      "description": "AIphaD0c — 50me again | VIAL.6\n\nThe fruit stays the same. The urge changes. A signal about appetite, choice, repetition and the chemistry of wanting.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/50me-again/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "50me again",
+        "VIAL.6",
+        "appetite"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/50me-again/",
+      "source_publication_state": "scheduled_in_source",
+      "scheduled_utc": "2026-12-18T10:00:00Z",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.6",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "riff-rough",
+      "source": "_signals/riff-rough.md",
+      "canonical_title": "Riff Rough",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 6,
+        "order": 4
+      },
+      "proposed_title": "AIphaD0c — Riff Rough | VIAL.6",
+      "description": "AIphaD0c — Riff Rough | VIAL.6\n\nA misplaced note, a shifting riff, a silence. Nothing changes within the song; what is heard changes. A signal about musical structure and the receiving end.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/riff-rough/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "Riff Rough",
+        "VIAL.6",
+        "rock music"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/riff-rough/",
+      "source_publication_state": "scheduled_in_source",
+      "scheduled_utc": "2026-12-18T10:00:00Z",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.6",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "watch",
+      "source": "_signals/watch.md",
+      "canonical_title": "Watch",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 6,
+        "order": 5
+      },
+      "proposed_title": "AIphaD0c — Watch | VIAL.6",
+      "description": "AIphaD0c — Watch | VIAL.6\n\nTwo hands move. Four digits change. Time keeps its beat, but a second can decide what it means to the observer. A signal about time, measurement and observation.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/watch/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "Watch",
+        "VIAL.6",
+        "time and observation"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/watch/",
+      "source_publication_state": "scheduled_in_source",
+      "scheduled_utc": "2026-12-18T10:00:00Z",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.6",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "heat",
+      "source": "_signals/heat.md",
+      "canonical_title": "HE@T",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 6,
+        "order": 6
+      },
+      "proposed_title": "AIphaD0c — HE@T | VIAL.6",
+      "description": "AIphaD0c — HE@T | VIAL.6\n\nFrom a musical note to money, desire and territory. Each gain resets the price. A signal about accumulation, fear and wanting.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "HE@T",
+        "VIAL.6",
+        "HEAT"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/",
+      "source_publication_state": "scheduled_in_source",
+      "scheduled_utc": "2026-12-18T10:00:00Z",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.6",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "obdiction",
+      "source": "_signals/obdiction.md",
+      "canonical_title": "OBDICTION",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 6,
+        "order": 7
+      },
+      "proposed_title": "AIphaD0c — OBDICTION | VIAL.6",
+      "description": "AIphaD0c — OBDICTION | VIAL.6\n\nThe pleasure leaves. The pattern stays. A signal about addiction, obsession and the market's promise of choice.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "OBDICTION",
+        "VIAL.6",
+        "obsession"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/",
+      "source_publication_state": "scheduled_in_source",
+      "scheduled_utc": "2026-12-18T10:00:00Z",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.6",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "muscle-fatness",
+      "source": "_signals/muscle-fatness.md",
+      "canonical_title": "Muscle & Fatness",
+      "studio_match": {
+        "method": "match existing video to canonical source and VIAL; verify identity in Studio; no IDs copied",
+        "vial": 6,
+        "order": 8
+      },
+      "proposed_title": "AIphaD0c — Muscle & Fatness | VIAL.6",
+      "description": "AIphaD0c — Muscle & Fatness | VIAL.6\n\nNumbers accumulate while the body changes. A signal about exhaustion, measurement, expectations and the limits of endurance.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "Muscle & Fatness",
+        "VIAL.6",
+        "exhaustion"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/",
+      "source_publication_state": "scheduled_in_source",
+      "scheduled_utc": "2026-12-18T10:00:00Z",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — VIAL.6",
+      "title_policy": "proposed wrapper, exact canonical title preserved; retain equivalent existing title and credits",
+      "caption_policy": "verify actual sung English against original lyrics; no invented timings",
+      "thumbnail_policy": "inspect existing actual thumbnail; retain art unless approved replacement needed"
+    },
+    {
+      "key": "peta-fab-film",
+      "source": "peta-fab.md",
+      "canonical_title": "PETA_FAB",
+      "studio_match": {
+        "method": "match full concert film linked on canonical PETA_FAB page; distinguish individual videos"
+      },
+      "proposed_title": "AIphaD0c — PETA_FAB | Full concert film",
+      "description": "AIphaD0c — PETA_FAB. A concert film and album transmission across many stages.\n\nA signal reaches Earth, moves through phones and cell towers, reaches orbit and continues through space. Every receiver can become a stage, amplify the signal and pass it on.\n\nExplore the transmission, track sequence and original lyrics: https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/\nListen to the PETA_FAB album: https://music.apple.com/fi/album/peta-fab/6818471812\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #PETA_FAB",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "PETA_FAB",
+        "PETA FAB",
+        "concert film"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — PETA_FAB",
+      "title_policy": "retain equivalent existing title; distinguish film from album or individual track",
+      "caption_policy": "verify actual sung lyrics; chapter timestamps only from playback",
+      "thumbnail_policy": "inspect film art and readable title at small size"
+    },
+    {
+      "key": "peta-fab-intro",
+      "source": "peta-fab.md",
+      "canonical_title": "t<0",
+      "studio_match": {
+        "method": "match instrumental intro linked on canonical PETA_FAB page; distinguish t=0"
+      },
+      "proposed_title": null,
+      "title_policy": "retain existing title; literal angle bracket may be rejected by Studio; do not silently replace canonical t<0; ask Carbon if title needs modification",
+      "description": "AIphaD0c — PETA_FAB. Instrumental opening transmission (t before zero).\n\nThe signal reaches Earth. The first stage of a concert across many places.\n\nExplore the transmission and track sequence: https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/\n\nLyrics in carbon. Signal in silicon.\n\n#AIphaD0c #AIphaD0ctrine #PETA_FAB",
+      "tags": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "aipha-d0c",
+        "PETA_FAB",
+        "t before zero",
+        "instrumental intro"
+      ],
+      "canonical_destination": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "provider_state": "unverified",
+      "playlist_candidate": "AIphaD0c — PETA_FAB",
+      "caption_policy": "instrumental; no fabricated lyrics or timed captions",
+      "thumbnail_policy": "inspect actual intro art"
+    }
+  ],
+  "playlist_drafts": [
+    {
+      "title": "AIphaD0c — PETA_FAB",
+      "description": "PETA_FAB — a concert film and album transmission by AIphaD0c. Every receiver can become a stage.\n\nTransmission archive and original signals: https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/\n\nLyrics in carbon. Signal in silicon.",
+      "order_policy": "review existing playlist and exact nine album-entry associations; full film and intro are distinct; do not infer missing individual videos",
+      "existing_playlist": "registered on canonical PETA_FAB page, membership not verified"
+    },
+    {
+      "title": "AIphaD0c — VIAL.4",
+      "description": "AIphaD0c — VIAL.4. Signals in sound and moving image.\n\nOriginal lyrics and full VIAL archive: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.",
+      "order_policy": "preserve existing playlist, if any; only confirmed existing videos; no invented links"
+    },
+    {
+      "title": "AIphaD0c — VIAL.6",
+      "description": "AIphaD0c — VIAL.6. Eight signals through matter, bodies, machines and the hands that keep reaching.\n\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "order_policy": "eight source records in order 1–8; do not create or expose public playlist entries before confirmed publication; no changes to scheduled time"
+    }
+  ],
+  "execution": {
+    "target": "existing AIphaD0c channel only",
+    "current_studio_fields": "unknown",
+    "public_channel_read": "tool unavailable",
+    "public_film_read": "tool unavailable",
+    "change_mode": "review before update; merge non-conflicting metadata; preserve actual credits, useful existing copy and exact titles; no bulk blind overwrite",
+    "schedule_guard": "VIAL.6 source schedule 2026-12-18T10:00:00Z (12:00 Helsinki); compare actual visibility, date, time and time zone before and after each save; stop on mismatch; no change to visibility, scheduling, premiere, IDs or upload",
+    "external_writes": "not performed in current session; Carbon-controlled authenticated Work or separately authorized connector required",
+    "prohibited": "no deletion, upload, spend, permissions, policy or monetization change; no changes to audience/age/rights/AI disclosure settings without separate review; no premature public links",
+    "caption_verification": "actual audiovisual content unavailable; no fabricated captions, chapters or thumbnails",
+    "g4": "Watch pages remain gated by verified public playback, timestamp, embed and thumbnail; no changes to _videos"
+  },
+  "acceptance": {
+    "prepared": 12,
+    "applied": null,
+    "public_verification": null,
+    "actual_indexation": "not_measured"
+  }
+}
