@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "phase": "H1",
+  "state": "prepared_not_applied",
+  "observed_on": "2026-12-09",
+  "base_revision": "d272f43a1075766a291b3a40eeab3ea3d2e48ee5",
+  "profile": {
+    "url": "https://www.instagram.com/aiphad0c/",
+    "handle": "aiphad0c",
+    "display_name_proposal": "AIphaD0c",
+    "bio": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.",
+    "link_title": "AIphaD0ctrine — Signal archive",
+    "link_url": "https://aiphad0c.github.io/AIphaD0ctrine/",
+    "public_profile_read": "unavailable",
+    "current_fields": "unknown",
+    "account_type": "unknown",
+    "search_engine_visibility": "unknown",
+    "change_account_type_or_privacy_authorized": false
+  },
+  "caption_drafts": [
+    {
+      "key": "identity",
+      "title": "AIphaD0ctrine",
+      "placement": "pinned_intro_candidate",
+      "source_path": "index.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/",
+      "caption": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.\n\nVIALs break. Signals appear. Transmissions are detected.\n\nLyrics in carbon. Signal in silicon.\n\nAIphaD0c — original lyrics, sound and moving images. Signal archive via profile link.\n\n#AIphaD0c #AIphaD0ctrine #OriginalLyrics"
+    },
+    {
+      "key": "peta-fab",
+      "title": "PETA_FAB",
+      "placement": "pinned_transmission_candidate",
+      "source_path": "peta-fab.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "caption": "AIphaD0c — PETA_FAB\n\nA concert film and album transmission across many stages. A signal is received, amplified and passed on — from Earth into space.\n\nExplore PETA_FAB via the AIphaD0ctrine profile link.\n\n#AIphaD0c #AIphaD0ctrine #PETA_FAB #ConcertFilm"
+    },
+    {
+      "key": "vial6",
+      "title": "VIAL.6",
+      "placement": "pinned_current_vial_candidate",
+      "source_path": "_data/vials.yml",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/vial6.html",
+      "caption": "AIphaD0c — VIAL.6 broke.\n\nOne cell divides. A molecule escapes. An old mutation finds its moment. Seeds become mustard. A pig becomes ham. Someone asks for more.\n\nEight signals. Original lyrics in the AIphaD0ctrine archive via the profile link.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6 #OriginalLyrics"
+    },
+    {
+      "key": "micropenem",
+      "title": "Micropenem",
+      "placement": "signal_post_or_reel_candidate",
+      "source_path": "_signals/micropenem.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/micropenem/",
+      "caption": "AIphaD0c — VIAL.6 — Micropenem\n\nOne cell divides. A mutation has a cost. A molecule changes the conditions; another branch survives. A signal about bacterial evolution, selection and resistance without a plan.\n\nOriginal lyrics in the AIphaD0ctrine archive via the profile link.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6 #Evolution",
+      "video_publication_claim": false
+    },
+    {
+      "key": "bustard",
+      "title": "Bustard",
+      "placement": "signal_post_or_reel_candidate",
+      "source_path": "_signals/bustard.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/bustard/",
+      "caption": "AIphaD0c — VIAL.6 — Bustard\n\nA mustard seed travels from soil to plant to jar, then becomes a shroud upon the meat. A signal about recurrence, cultivation and consumption.\n\nOriginal lyrics in the AIphaD0ctrine archive via the profile link.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6 #MustardSeed",
+      "video_publication_claim": false
+    },
+    {
+      "key": "50me-again",
+      "title": "50me again",
+      "placement": "signal_post_or_reel_candidate",
+      "source_path": "_signals/50me-again.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/50me-again/",
+      "caption": "AIphaD0c — VIAL.6 — 50me again\n\nThe fruit stays the same. The urge changes. A signal about appetite, choice, repetition and the chemistry of wanting.\n\nOriginal lyrics in the AIphaD0ctrine archive via the profile link.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6 #HumanBehaviour",
+      "video_publication_claim": false
+    },
+    {
+      "key": "riff-rough",
+      "title": "Riff Rough",
+      "placement": "signal_post_or_reel_candidate",
+      "source_path": "_signals/riff-rough.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/riff-rough/",
+      "caption": "AIphaD0c — VIAL.6 — Riff Rough\n\nA misplaced note, a shifting riff, a silence. Nothing changes within the song; what is heard changes. A signal about musical structure and the receiving end.\n\nOriginal lyrics in the AIphaD0ctrine archive via the profile link.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6 #RockMusic",
+      "video_publication_claim": false
+    },
+    {
+      "key": "watch",
+      "title": "Watch",
+      "placement": "signal_post_or_reel_candidate",
+      "source_path": "_signals/watch.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/watch/",
+      "caption": "AIphaD0c — VIAL.6 — Watch\n\nTwo hands move. Four digits change. Time keeps its beat, but a second can decide what it means to the observer. A signal about time, measurement and observation.\n\nOriginal lyrics in the AIphaD0ctrine archive via the profile link.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6 #Time",
+      "video_publication_claim": false
+    },
+    {
+      "key": "heat",
+      "title": "HE@T",
+      "placement": "signal_post_or_reel_candidate",
+      "source_path": "_signals/heat.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/",
+      "caption": "AIphaD0c — VIAL.6 — HE@T\n\nFrom a musical note to money, desire and territory. Each gain resets the price. A signal about accumulation, fear and wanting.\n\nOriginal lyrics in the AIphaD0ctrine archive via the profile link.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6 #HumanBehaviour",
+      "video_publication_claim": false
+    },
+    {
+      "key": "obdiction",
+      "title": "OBDICTION",
+      "placement": "signal_post_or_reel_candidate",
+      "source_path": "_signals/obdiction.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/",
+      "caption": "AIphaD0c — VIAL.6 — OBDICTION\n\nThe pleasure leaves. The pattern stays. A signal about addiction, obsession and the market's promise of choice.\n\nOriginal lyrics in the AIphaD0ctrine archive via the profile link.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6 #OriginalLyrics",
+      "video_publication_claim": false
+    },
+    {
+      "key": "muscle-fatness",
+      "title": "Muscle & Fatness",
+      "placement": "signal_post_or_reel_candidate",
+      "source_path": "_signals/muscle-fatness.md",
+      "destination": "https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/",
+      "caption": "AIphaD0c — VIAL.6 — Muscle & Fatness\n\nNumbers accumulate while the body changes. A signal about exhaustion, measurement, expectations and the limits of endurance.\n\nOriginal lyrics in the AIphaD0ctrine archive via the profile link.\n\n#AIphaD0c #AIphaD0ctrine #VIAL6 #OriginalLyrics",
+      "video_publication_claim": false
+    }
+  ],
+  "alt_text": {
+    "state": "actual_media_required",
+    "rule": "Describe only what is visible in the selected image or frame, transcribe essential visible title text, avoid stuffing or personal identity. For reels review spoken/sung captions if supported, not image alt text substitutes."
+  },
+  "measurement": {
+    "public_profile_confirmation": "pending",
+    "post_url_confirmation": "pending",
+    "external_indexation": "not_measured",
+    "instagram_search": "not_measured",
+    "paid_promotion": false
+  },
+  "publication_gate": {
+    "external_edits": "Carbon only",
+    "scheduled_vial6_videos": "No announcement of public video availability before verified release; no scheduled video IDs copied.",
+    "drafts_are_not_existing_posts": true
+  }
+}

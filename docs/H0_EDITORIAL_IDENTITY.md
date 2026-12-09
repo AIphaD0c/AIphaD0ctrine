@@ -95,23 +95,12 @@ Use Spotify for Artists > View Profile > About > Bio. More Info supports
 Instagram. Native album/track tags may be added after H4 validates the
 destination. Artist Pick is separate. No invented artist/album IDs.
 
-## Apple Music — editorial biography submission candidate
+## Apple Music — preserve current biography
 
-```text
-AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.
-
-VIALs break. Signals appear. Transmissions are detected.
-
-Lyrics in carbon. Signal in silicon.
-```
-
-Apple directs biography requests to Xperi, subject to eligibility and editorial
-acceptance. This is a candidate for Carbon to review and submit through that
-route, not a guaranteed editable bio or a first-person Artist Page Q&A answer.
-The Q&A is a separate format with first-person response requirements; do not
-rewrite the core to fit it. No website URLs or personal information in the
-candidate. H5 verifies actual available fields and editorial route before
-any submission. No message has been sent.
+Carbon decided on 2026-12-09 to retain the current semi-structured biography.
+The earlier editorial replacement proposal is withdrawn from active drafts.
+Do not submit a replacement or rewrite existing Q&A. H5 will review identity,
+artwork and release metadata without requiring biography changes.
 
 ## Guidance
 
