@@ -111,6 +111,10 @@ def load_targets(root: Path) -> tuple[list[Target], dict]:
         url = profiles[platform]
         if url:
             register(Target("artist:" + platform, "artist", "AIphaD0c", platform, url))
+    coverage["registered_artist_profiles"] = sum(bool(url) for url in profiles.values())
+    coverage["monitored_artist_profiles"] = sum(t.scope == "artist" for t in targets)
+    coverage["unmonitored_artist_profiles"] = (
+        coverage["registered_artist_profiles"] - coverage["monitored_artist_profiles"])
     for row in vials:
         if not isinstance(row, dict) or type(row.get("number")) is not int:
             raise ValueError("Invalid VIAL number in registry")
@@ -291,6 +295,10 @@ def render_markdown(report: dict) -> str:
         f"First observations of 404/410: **{summary['new_not_found']}**",
         "",
         f"Catalog coverage: {cov['signals']} signals / {cov['vials']} VIALs.",
+        "Artist profile registry / monitored / outside current probe scope: "
+        + " / ".join(str(cov.get(k, "unknown")) for k in (
+            "registered_artist_profiles", "monitored_artist_profiles",
+            "unmonitored_artist_profiles")) + ". Unmonitored is not missing.",
         "",
         "**Unregistered per-track destinations (not broken-link findings):** "
         + ", ".join(f"{p}: {cov['track_unregistered_' + p]}"

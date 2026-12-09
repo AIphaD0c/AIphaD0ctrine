@@ -85,6 +85,9 @@ class ReportingTests(unittest.TestCase):
         self.assertEqual(r["approval_queue_state"], "blocked_or_superseded")
         self.assertEqual(r["approval_queue"], [])
         self.assertEqual(r["writes"], 0)
+        self.assertEqual(r["discoverability"]["sources"]["c2"]["state"], "missing")
+        self.assertNotIn("metrics", r["discoverability"]["sources"]["c2"])
+        self.assertEqual(r["priority_evidence_revision_state"], "unknown")
 
     @patch.object(report.loop, "current_main")
     @patch.object(report.loop, "plan")

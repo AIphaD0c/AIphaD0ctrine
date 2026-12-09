@@ -58,6 +58,236 @@ def load_json(path):
     return mapping(json.loads(path.read_text(encoding="utf-8")))
 
 
+
+G6_PROFILE_KEYS = ("registered_artist_profiles", "monitored_artist_profiles",
+                   "unmonitored_artist_profiles")
+G6_GRAPH_KEYS = ("entity_ids_expected", "entity_ids_defined_once",
+                 "indexable_pages_reachable", "approved_watch_pages",
+                 "internal_anchors_checked", "technical_verification_sitemap_entries")
+G6_CLASS_KEYS = ("owned_discovery", "platform_discovery",
+                 "independent_candidate", "playlist_candidate")
+SOURCE_STATES = {"missing", "missing_report", "invalid", "stale", "available"}
+CONCLUSIONS = {"success", "failure", "cancelled", "timed_out", "action_required",
+               "neutral", "skipped", "stale", "startup_failure"}
+
+
+def profile_metrics(raw, actual_monitored):
+    data = mapping(raw)
+    values = {k: count(data[k]) for k in G6_PROFILE_KEYS}
+    if (values["monitored_artist_profiles"] != actual_monitored
+            or values["registered_artist_profiles"] !=
+            values["monitored_artist_profiles"] + values["unmonitored_artist_profiles"]):
+        raise ValueError("inconsistent profile coverage")
+    return values
+
+
+def graph_metrics(raw, page_count, audit_status, errors):
+    data = mapping(raw)
+    status = data["status"]
+    if status not in {"pass", "fail", "unavailable"}:
+        raise ValueError("invalid graph audit state")
+    if status == "unavailable":
+        if audit_status == "pass" or not errors:
+            raise ValueError("unavailable graph cannot be healthy")
+        return {"status": status}
+    values = {k: count(data[k]) for k in G6_GRAPH_KEYS}
+    if (values["entity_ids_defined_once"] > values["entity_ids_expected"]
+            or values["indexable_pages_reachable"] > page_count
+            or values["approved_watch_pages"] > page_count
+            or values["entity_ids_expected"] == 0):
+        raise ValueError("inconsistent graph counters")
+    if status == "pass" and (
+            values["entity_ids_defined_once"] != values["entity_ids_expected"]
+            or values["indexable_pages_reachable"] != page_count):
+        raise ValueError("incomplete passing graph audit")
+    if status == "fail" and not errors:
+        raise ValueError("graph failure absent from C2 errors")
+    return {"status": status, **values}
+
+
+def class_metrics(raw, total, candidates):
+    values = {k: count(mapping(raw)[k]) for k in G6_CLASS_KEYS}
+    if (any(v > total for v in values.values())
+            or not max(values["independent_candidate"], values["playlist_candidate"])
+            <= candidates <= values["independent_candidate"] + values["playlist_candidate"]):
+        raise ValueError("inconsistent classified discovery counts")
+    return values
+
+
+def reporting_revision():
+    """The trusted checkout revision, not a fresh remote-main API query."""
+    sha = os.environ.get("GITHUB_SHA", "")
+    return sha if os.environ.get("GITHUB_REF") == "refs/heads/main" and SHA.fullmatch(sha) else None
+
+
+def revision_state(head, target):
+    if not isinstance(head, str) or not SHA.fullmatch(head) or not target:
+        return "unknown"
+    return "same_revision" if head == target else "different_revision"
+
+
+def discoverability_snapshot(sources, now, target=None):
+    """Bounded, typed human-only projection of existing normalized C1-C3 evidence.
+
+    Never turns unavailable or legacy metrics into zeros. Different revisions
+    are historical, not proof of corruption. C2 is event driven; age alone
+    does not expire its evidence. No source text, URL or model instruction.
+    """
+    target = target if isinstance(target, str) and SHA.fullmatch(target) else None
+    result = {"reference_revision": target, "reference_kind": "reporting_checkout",
+              "sources": {}, "external_indexation": "not_measured",
+              "verified_organic_mentions": "not_automatically_determined"}
+    if not isinstance(sources, dict):
+        sources = {}
+    for key in SOURCES:
+        row = sources.get(key)
+        out = {"state": "missing", "revision_state": "unknown", "metrics_state": "unavailable"}
+        if not isinstance(row, dict):
+            result["sources"][key] = out
+            continue
+        try:
+            state = row["state"]
+            if state not in SOURCE_STATES:
+                raise ValueError("unknown source state")
+            out["state"] = state
+            if "run_id" in row:
+                if type(row["run_id"]) is not int or row["run_id"] <= 0:
+                    raise ValueError("invalid run")
+                out["run_id"] = row["run_id"]
+            if "head_sha" in row:
+                if not isinstance(row["head_sha"], str) or not SHA.fullmatch(row["head_sha"]):
+                    raise ValueError("invalid SHA")
+                out["head_sha"] = row["head_sha"]
+            out["revision_state"] = revision_state(out.get("head_sha"), target)
+            if "conclusion" in row:
+                if row["conclusion"] not in CONCLUSIONS:
+                    raise ValueError("invalid workflow conclusion")
+                out["conclusion"] = row["conclusion"]
+            if "checked_at_utc" in row:
+                checked = timestamp(row["checked_at_utc"])
+                if checked > now + timedelta(minutes=10):
+                    raise ValueError("future source report")
+                out["checked_at_utc"] = checked.isoformat()
+                out["age_seconds"] = max(0, int((now-checked).total_seconds()))
+                if key != "c2" and now-checked > timedelta(hours=48):
+                    out["state"] = "stale"
+            if out["state"] != "available":
+                result["sources"][key] = out
+                continue
+            if not all(k in out for k in ("run_id", "head_sha", "conclusion", "checked_at_utc")):
+                raise ValueError("missing source provenance")
+            if key == "c1":
+                statuses = mapping(row["statuses"])
+                reachable = count(statuses.get("reachable", 0))
+                registered = count(row["registered_links"])
+                if reachable > registered:
+                    raise ValueError("inconsistent link totals")
+                metrics = {"registered_links": registered, "reachable_links": reachable,
+                           "confirmed_missing": len(sequence(row["confirmed_missing"])),
+                           "unregistered_track_destinations": {
+                               p: count(mapping(row["unregistered"])[p])
+                               for p in ("soundcloud", "apple_music", "spotify")}}
+                extra = row.get("g6_profiles")
+                if extra is not None:
+                    # Normalization already bound actual monitored count to raw C1 rows.
+                    metrics.update(profile_metrics(extra, count(mapping(extra)["monitored_artist_profiles"])))
+                    if metrics["monitored_artist_profiles"] > registered:
+                        raise ValueError("monitored profile count exceeds link coverage")
+            elif key == "c2":
+                metrics = {k: count(row[k]) for k in
+                           ("audited_pages", "indexable_expected", "metadata_passes", "errors", "warnings")}
+                if row.get("audit_status") not in {"pass", "fail"}:
+                    raise ValueError("invalid C2 audit state")
+                metrics["audit_status"] = row["audit_status"]
+                extra = row.get("g5_graph")
+                if extra is not None:
+                    metrics["graph"] = graph_metrics(extra, metrics["indexable_expected"],
+                                                     metrics["audit_status"], metrics["errors"])
+            else:
+                metrics = {k: count(row[k]) for k in ("catalog_urls", "new_catalog_urls",
+                                                      "brave_matches", "brave_candidates")}
+                if (metrics["new_catalog_urls"] > metrics["catalog_urls"]
+                        or metrics["brave_candidates"] > metrics["brave_matches"]):
+                    raise ValueError("inconsistent external totals")
+                providers = mapping(row["providers"])
+                metrics["queries_ok"] = sum(count(mapping(providers[p])["ok"]) for p in PROVIDERS)
+                metrics["queries_total"] = sum(count(mapping(providers[p])["total"]) for p in PROVIDERS)
+                metrics["brave_queries_ok"] = count(mapping(providers["brave"])["ok"])
+                metrics["brave_queries_total"] = count(mapping(providers["brave"])["total"])
+                if (metrics["queries_ok"] > metrics["queries_total"]
+                        or metrics["brave_queries_ok"] > metrics["brave_queries_total"]
+                        or (metrics["brave_queries_ok"] == 0 and metrics["brave_matches"])):
+                    raise ValueError("inconsistent query coverage")
+                extra = row.get("g6_classes")
+                if extra is not None:
+                    metrics["brave_class_counts"] = class_metrics(
+                        extra, metrics["brave_matches"], metrics["brave_candidates"])
+            out["metrics"] = metrics
+            out["metrics_state"] = ("legacy_partial" if extra is None else
+                                    "unavailable" if key == "c2" and metrics["graph"]["status"] == "unavailable"
+                                    else "available")
+            # Failed workflow evidence may be useful for diagnosis but cannot be healthy.
+            if out["conclusion"] != "success":
+                out["evidence_use"] = "failed_workflow_evidence"
+            elif out["revision_state"] != "same_revision":
+                out["evidence_use"] = "historical_or_revision_unverified"
+            else:
+                out["evidence_use"] = "same_revision_evidence"
+        except (ValueError, KeyError, TypeError, OverflowError):
+            out = {"state": "invalid", "revision_state": "unknown", "metrics_state": "unavailable"}
+        result["sources"][key] = out
+    return result
+
+
+def render_discoverability(snapshot):
+    lines = ["", "## G6 — Discoverability evidence", "",
+             "Reference checkout: " + (snapshot.get("reference_revision") or "unknown"),
+             "Same-revision evidence is not a live check; other revisions are historical.",
+             "", "| Source | Run / revision | Evidence | Age (h) |",
+             "|---|---|---|---:|"]
+    for key, row in snapshot["sources"].items():
+        age = f"{row['age_seconds']/3600:.1f}" if "age_seconds" in row else "unknown"
+        rid = str(row.get("run_id", "unknown"))
+        sha = row.get("head_sha", "unknown")
+        lines.append(f"| {key.upper()} | {rid} / {sha[:12]} | {row['state']}; "
+                     f"{row['revision_state']}; {row['metrics_state']}; "
+                     f"{row.get('conclusion', 'unknown')} | {age} |")
+    # Render only the typed projection; no external source text.
+    for key, row in snapshot["sources"].items():
+        m = row.get("metrics")
+        if not m:
+            continue
+        label = f"{key.upper()} ({row.get('evidence_use', 'unknown')})"
+        if key == "c1":
+            lines.append(f"- {label}: {m['reachable_links']}/{m['registered_links']} reachable links; "
+                         f"{m['confirmed_missing']} repeated missing. Artist profiles "
+                         f"registered/monitored/outside scope: "
+                         f"{m.get('registered_artist_profiles', 'unknown')}/"
+                         f"{m.get('monitored_artist_profiles', 'unknown')}/"
+                         f"{m.get('unmonitored_artist_profiles', 'unknown')}.")
+        elif key == "c2":
+            g = m.get("graph", {})
+            lines.append(f"- {label}: audit {m['audit_status']}; "
+                         f"{m['audited_pages']}/{m['indexable_expected']} pages; "
+                         f"{m['errors']} errors; graph {g.get('status', 'unknown')}; "
+                         f"IDs {g.get('entity_ids_defined_once', 'unknown')}/"
+                         f"{g.get('entity_ids_expected', 'unknown')}; "
+                         f"static reachable {g.get('indexable_pages_reachable', 'unknown')}; "
+                         f"approved watch pages {g.get('approved_watch_pages', 'unknown')}.")
+        else:
+            classes = m.get("brave_class_counts", {})
+            lines.append(f"- {label}: {m['queries_ok']}/{m['queries_total']} queries; "
+                         f"{m['catalog_urls']} catalogue URLs ({m['new_catalog_urls']} new); "
+                         f"{m['brave_matches']} Brave matches, {m['brave_candidates']} unverified candidates; "
+                         f"owned/platform/independent/playlist class counts "
+                         + "/".join(str(classes.get(k, "unknown")) for k in G6_CLASS_KEYS)
+                         + " (may overlap).")
+    lines += ["", "Technical readiness, public link reachability and external discovery are different.",
+              "Actual indexation, playback, audience and verified organic mentions are not established here.",
+              "Outside probe scope and unavailable evidence are not missing releases.", ""]
+    return lines
+
+
 def normalize(source, report):
     """Reject unknown schemas; never propagate source URLs, snippets or free text."""
     report = mapping(report)
@@ -101,6 +331,9 @@ def normalize(source, report):
                     first_not_found=sorted(first),
                     unregistered={p: count(cov["track_unregistered_" + p])
                                   for p in ("soundcloud", "apple_music", "spotify")})
+        if any(k in cov for k in G6_PROFILE_KEYS):
+            data["g6_profiles"] = profile_metrics(
+                cov, sum(identifier.startswith("artist:") for identifier in seen))
     elif source == "c2":
         metrics = mapping(report["metrics"])
         errors, warnings = sequence(report["errors"]), sequence(report["warnings"])
@@ -109,6 +342,11 @@ def normalize(source, report):
         for key in ("signals", "vials", "audited_pages", "indexable_expected", "metadata_passes", "sitemap_urls"):
             data[key] = count(metrics[key])
         data.update(errors=len(errors), warnings=len(warnings), audit_status=report["status"])
+        if "g5" in report:
+            graph = mapping(report["g5"])
+            data["g5_graph"] = graph_metrics(
+                {**metrics, "status": graph["status"]}, data["indexable_expected"],
+                data["audit_status"], data["errors"])
     elif source == "c3":
         rows = sequence(report["coverage"])
         provider_rows = {p: [] for p in sorted(PROVIDERS)}
@@ -148,13 +386,16 @@ def normalize(source, report):
             raise ValueError("inconsistent Brave counts")
         if data["providers"]["brave"]["ok"] == 0 and data["brave_matches"]:
             raise ValueError("matches without a successful query")
+        if "class_counts" in brave:
+            data["g6_classes"] = class_metrics(brave["class_counts"],
+                                               data["brave_matches"], data["brave_candidates"])
         observations = sequence(report["observations"])
         data["catalog_urls"] = len(observations)
         data["new_catalog_urls"] = sum(mapping(x).get("new") is True for x in observations)
     return data
 
 
-def diagnose(manifest, directory, now):
+def diagnose(manifest, directory, now, target_revision=None):
     findings, snapshots, usable = [], {}, {}
 
     def add(priority, key, source, message, action):
@@ -294,6 +535,7 @@ def diagnose(manifest, directory, now):
     return {"schema_version": 1, "checked_at_utc": now.isoformat(timespec="seconds"),
             "status": {"P1": "critical", "P2": "action_required", "P3": "watch", "INFO": "no_action_required"}[highest],
             "sources": snapshots, "findings": findings,
+            "discoverability": discoverability_snapshot(snapshots, now, target_revision),
             "limitations": ["Latest completed main-branch runs, not live verification.",
                             "No external indexing, playback or organic resonance claims.",
                             "No individual Brave search results or source free text retained.",
@@ -323,6 +565,8 @@ def render(report):
                      f"{c3['new_catalog_urls']} new relative to the retained baseline; "
                      f"{c3['brave_matches']} Brave matched URLs; "
                      f"{c3['brave_candidates']} unverified candidates (this run only).")
+    if "discoverability" in report:
+        lines += render_discoverability(report["discoverability"])
     lines += ["", "## Prioritized findings", ""]
     if not report["findings"]:
         lines.append("No findings under the implemented rules; not proof of universal health.")
@@ -338,7 +582,7 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("c4-report"))
     args = parser.parse_args()
     manifest = load_json(args.input / "manifest.json")
-    report = diagnose(manifest, args.input, datetime.now(timezone.utc))
+    report = diagnose(manifest, args.input, datetime.now(timezone.utc), reporting_revision())
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "diagnostics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     summary = render(report)

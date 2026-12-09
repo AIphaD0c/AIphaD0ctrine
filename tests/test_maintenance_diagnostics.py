@@ -57,7 +57,7 @@ def c3_report(hours=1, brave_ok=25, mb_ok=True, configured=True, http=503,
 
 
 class DiagnosticTests(unittest.TestCase):
-    def run_reports(self, reports=None, conclusions=None, shas=None, previous=None):
+    def run_reports(self, reports=None, conclusions=None, shas=None, previous=None, target=None):
         reports = reports if reports is not None else {
             "c1": c1_report(), "c2": c2_report(), "c3": c3_report()}
         conclusions, shas = conclusions or {}, shas or {}
@@ -73,7 +73,45 @@ class DiagnosticTests(unittest.TestCase):
                 manifest["c3"].append({"run_id": 999, "head_sha": SHA,
                                        "updated_at": stamp(2), "conclusion": "success"})
                 (directory / "c3-1.json").write_text(json.dumps(previous))
-            return c4.diagnose(manifest, directory, NOW)
+            return c4.diagnose(manifest, directory, NOW, target)
+
+    def test_g6_typed_metrics_and_revision_relation(self):
+        c1, c2, c3 = c1_report(), c2_report(), c3_report()
+        c1["coverage"].update(registered_artist_profiles=5, monitored_artist_profiles=0,
+                              unmonitored_artist_profiles=5)
+        c2["g5"] = {"status": "pass"}
+        c2["metrics"].update(entity_ids_expected=86, entity_ids_defined_once=86,
+                             indexable_pages_reachable=43, approved_watch_pages=0,
+                             internal_anchors_checked=300, technical_verification_sitemap_entries=2)
+        c3["brave_summary"]["class_counts"] = {k: 0 for k in c4.G6_CLASS_KEYS}
+        result = self.run_reports({"c1": c1, "c2": c2, "c3": c3},
+                                  shas={"c3": "b"*40}, target=SHA)
+        rows = result["discoverability"]["sources"]
+        self.assertEqual(rows["c1"]["metrics"]["registered_artist_profiles"], 5)
+        self.assertEqual(rows["c2"]["metrics"]["graph"]["entity_ids_defined_once"], 86)
+        self.assertEqual(rows["c2"]["evidence_use"], "same_revision_evidence")
+        self.assertEqual(rows["c3"]["evidence_use"], "historical_or_revision_unverified")
+        self.assertEqual(rows["c3"]["metrics"]["brave_class_counts"]["owned_discovery"], 0)
+        self.assertNotIn("UNTRUSTED", json.dumps(result["discoverability"]))
+
+    def test_g6_legacy_and_invalid_graph_never_pass_as_complete(self):
+        result = self.run_reports(target=SHA)
+        self.assertEqual(result["discoverability"]["sources"]["c2"]["metrics_state"], "legacy_partial")
+        self.assertNotIn("graph", result["discoverability"]["sources"]["c2"]["metrics"])
+        c2 = c2_report()
+        c2["g5"] = {"status": "pass"}
+        c2["metrics"].update(entity_ids_expected=86, entity_ids_defined_once=85,
+                             indexable_pages_reachable=43, approved_watch_pages=0,
+                             internal_anchors_checked=300, technical_verification_sitemap_entries=2)
+        result = self.run_reports({"c1": c1_report(), "c2": c2, "c3": c3_report()}, target=SHA)
+        self.assertEqual(result["sources"]["c2"]["state"], "invalid")
+        self.assertTrue(any(f["id"] == "c2.invalid" for f in result["findings"]))
+
+    def test_g6_failed_workflow_is_not_healthy_evidence(self):
+        result = self.run_reports(conclusions={"c2": "failure"}, target=SHA)
+        self.assertEqual(result["discoverability"]["sources"]["c2"]["evidence_use"],
+                         "failed_workflow_evidence")
+        self.assertEqual(result["status"], "critical")
 
     def test_healthy_with_optional_metadata(self):
         r = self.run_reports()
