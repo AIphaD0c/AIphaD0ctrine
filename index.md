@@ -51,8 +51,17 @@ Bugs shall prevail.
 - [Search the signals]({{ '/search/' | relative_url }})
 - [Lyrics in Carbon]({{ '/lyrics/' | relative_url }})
 - [About AIphaD0ctrine]({{ '/about/' | relative_url }})
-- [Signal in Silicon]({{ site.data.artist_platforms.profiles.soundcloud }})
-- [AIphaD0c on YouTube]({{ site.data.artist_platforms.profiles.youtube }})
+## Signal in silicon
+
+{% assign carriers = site.data.artist_platforms.profiles %}
+<ul id="artist-platform-links" aria-label="AIphaD0c official platforms">
+  {% if carriers.soundcloud %}<li><a data-platform="soundcloud" href="{{ carriers.soundcloud | escape }}">AIphaD0c on SoundCloud</a></li>{% endif %}
+  {% if carriers.youtube %}<li><a data-platform="youtube" href="{{ carriers.youtube | escape }}">AIphaD0c on YouTube</a></li>{% endif %}
+  {% if carriers.instagram %}<li><a data-platform="instagram" href="{{ carriers.instagram | escape }}">AIphaD0c on Instagram</a></li>{% endif %}
+  {% if carriers.spotify %}<li><a data-platform="spotify" href="{{ carriers.spotify | escape }}">AIphaD0c on Spotify</a></li>{% endif %}
+  {% if carriers.apple_music %}<li><a data-platform="apple_music" href="{{ carriers.apple_music | escape }}">AIphaD0c on Apple Music</a></li>{% endif %}
+  <li><a data-platform="github" href="{{ site.data.artist_platforms.repository | escape }}">AIphaD0ctrine repository on GitHub</a></li>
+</ul>
 
 ## Notice
 

@@ -17,6 +17,7 @@ from urllib.parse import urlparse
 import yaml
 
 from validate_artist_identity import validate_identity
+from validate_platform_connectivity import validate_connectivity
 
 BASE_URL = "https://aiphad0c.github.io/AIphaD0ctrine/"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -263,6 +264,7 @@ def main() -> None:
     errors.extend(validate_identity(args.source, args.built, signals))
     if args.built and not errors:
         errors.extend(built_catalog(args.built, vials, signals))
+        errors.extend(validate_connectivity(args.source, args.built))
     for error in errors:
         print(f"ERROR: {error}", file=sys.stderr)
     if errors:
