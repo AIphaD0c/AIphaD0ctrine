@@ -20,6 +20,14 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from validate_catalog import BASE_URL, source_catalog
+from validate_artist_identity import validate_identity
+from validate_platform_connectivity import validate_connectivity
+from validate_semantic_catalog import read_transmission, transmission_errors, validate_semantics
+from validate_video_catalog import collect_records, validate_videos
+from audit_machine_readability import (
+    expected_entities, audit_graph, audit_navigation, audit_crawl_policy,
+)
+import yaml
 
 PREFIX = "/AIphaD0ctrine/"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -200,6 +208,7 @@ def audit(root: Path, source: Path) -> dict:
         "/": (root / "index.html", False),
         "/about/": (root / "about/index.html", False),
         "/lyrics/": (root / "lyrics/index.html", False),
+        "/peta-fab/": (root / "peta-fab/index.html", False),
     }
     for vial in vials:
         expect["/vial" + str(vial["number"]) + ".html"] = (
@@ -209,6 +218,21 @@ def audit(root: Path, source: Path) -> dict:
         expect["/signals/" + signal["slug"] + "/"] = (
             root / "signals" / signal["slug"] / "index.html", True
         )
+
+    tracks, records = [], {}
+    semantic_source_ok = not catalog_errors
+    if semantic_source_ok:
+        try:
+            tracks = read_transmission(source)
+            semantic_issues = transmission_errors(tracks, signals)
+            records, _, video_issues = collect_records(source, datetime.now(timezone.utc))
+            errors.extend(semantic_issues + video_issues)
+            semantic_source_ok = not (semantic_issues or video_issues)
+        except (OSError, ValueError, TypeError, KeyError, yaml.YAMLError) as exc:
+            errors.append("G5: source graph unavailable: " + str(exc))
+            semantic_source_ok = False
+    for slug in records:
+        expect["/videos/" + slug + "/"] = (root / "videos" / slug / "index.html", False)
 
     for relative, (page, require_art) in expect.items():
         if not page.is_file():
@@ -279,6 +303,31 @@ def audit(root: Path, source: Path) -> dict:
         if "Sitemap: " + BASE_URL + "sitemap.xml" not in text:
             errors.append("robots.txt does not advertise expected sitemap")
 
+    # Reuse the domain-specific G1-G4 validators inside the existing C2 report.
+    # Do not silently substitute source counts for rendered graph evidence.
+    g5_status = "unavailable"
+    if semantic_source_ok:
+        before = len(errors)
+        errors.extend(validate_identity(source, root, signals))
+        errors.extend(validate_connectivity(source, root))
+        errors.extend(validate_semantics(source, root, vials, signals))
+        errors.extend(validate_videos(source, root))
+        indexable = {BASE_URL.rstrip("/") + relative for relative in expect}
+        pages = {BASE_URL.rstrip("/") + relative: path
+                 for relative, (path, _) in expect.items()}
+        pages[BASE_URL + "search/"] = search_page
+        entities = expected_entities(vials, signals, tracks, records)
+        graph_pages = {key.split("#", 1)[0] for key in entities}
+        nav_errors, documents, nav_metrics = audit_navigation(
+            root, pages, indexable, graph_pages)
+        graph_errors, graph_metrics = audit_graph(documents, entities)
+        errors.extend(nav_errors + graph_errors)
+        errors.extend(audit_crawl_policy(root, indexable, bool(records)))
+        count.update(nav_metrics)
+        count.update(graph_metrics)
+        count["approved_watch_pages"] = len(records)
+        g5_status = "pass" if len(errors) == before else "fail"
+
     count["indexable_expected"] = len(expect)
     count["signals"] = len(signals)
     count["vials"] = len(vials)
@@ -290,6 +339,13 @@ def audit(root: Path, source: Path) -> dict:
         "status": "pass" if not errors else "fail",
         "metrics": dict(count),
         "search_index_bytes": index_bytes,
+        "g5": {
+            "status": g5_status,
+            "project_robots_policy": "reviewed allow-all; checked against generated file",
+            "effective_origin_robots_policy": "not measured",
+            "http_headers_and_live_crawler_access": "not measured",
+            "external_indexation": "not measured",
+        },
         "errors": errors,
         "warnings": warnings,
         "external_indexing": {
@@ -316,13 +372,21 @@ def render_report(result: dict) -> str:
         "| Metadata checks passed | " + str(n.get("metadata_passes", 0)) + " |",
         "| Sitemap URLs | " + str(n.get("sitemap_urls", 0)) + " |",
         "| Search index (bytes) | " + str(result["search_index_bytes"]) + " |",
+        "| G5 graph audit | " + result.get("g5", {}).get("status", "unavailable") + " |",
+        "| Canonical entity IDs defined once | " + str(n.get("entity_ids_defined_once", "unknown"))
+            + " / " + str(n.get("entity_ids_expected", "unknown")) + " |",
+        "| Static-reachable indexable pages | " + str(n.get("indexable_pages_reachable", "unknown")) + " |",
+        "| Internal anchors checked | " + str(n.get("internal_anchors_checked", "unknown")) + " |",
+        "| Approved watch pages | " + str(n.get("approved_watch_pages", "unknown")) + " |",
         "| Errors | " + str(len(result["errors"])) + " |",
         "| Warnings | " + str(len(result["warnings"])) + " |",
         "",
         "This is a **technical crawl-readiness check**, not evidence that "
         "Google or Bing has indexed the pages, ranked the site or referred visitors.",
         "Actual indexing and search performance require authorized Search Console "
-        "or Bing Webmaster Tools data.",
+        "or Bing Webmaster Tools data. Project robots.txt is not necessarily",
+        "the effective origin-level robots policy; live HTTP access and headers",
+        "are not measured by this offline build.",
         "",
     ]
     if result["errors"]:
