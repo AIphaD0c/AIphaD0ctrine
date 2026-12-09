@@ -13,8 +13,13 @@ Preserve the distinction between an original work, audio recording, video,
 VIAL concept grouping and commercial release. Use English descriptions while
 keeping original lyrical language and title typography unchanged. Descriptive
 search vocabulary is not a license to rewrite lyrics or rename releases.
-Keep artistic language and factual description together: signal terminology
-is preserved; understandable genre/content words provide context.
+Carbon defines the exact common editorial core. Preserve it verbatim
+before any platform-specific suffix. Use descriptive discovery vocabulary in
+accurate content metadata or a separate suffix, never as a replacement for
+the artist identity. Instagram bio uses a verbatim excerpt due to its
+150-character limit; the full core is proposed for a pinned caption.
+Apple Music's Xperi biography submission is editorially reviewed, not a
+guaranteed editable profile field. Do not recast the core as first-person Q&A.
 
 D2 v1.5 permits reviewable development PRs, not external profile writes,
 publication or direct main writes. Carbon applies external edits after
@@ -31,7 +36,7 @@ Existing G7 unresolved items remain open unless separately evidenced.
 | H2 | YouTube channel description, title/description and thumbnail audit, playlists, captions and canonical links; priority VIAL.6 and PETA_FAB | Unique accurate per-video fields, no future identifiers; Carbon verifies Studio settings and public output after actual release |
 | H3 | SoundCloud profile and VIAL/track-level descriptions, truthful genre and tags, per-signal lyric links | Review existing copy and exact track URLs; no title renaming or bulk overwrites; Carbon verifies applied content |
 | H4 | Spotify bio, supported socials, Artist Pick and catalogue mapping | Confirm actual artist/release IDs, use native Spotify links/tags only where supported; Carbon applies, verifies profile |
-| H5 | Apple Music profile details/Q&A, artwork/spotlight, release metadata audit | Actual prompts reviewed; first-person accurate answers without URLs or personal identity; distributor corrections only when independently evidenced |
+| H5 | Apple Music profile details/Q&A, artwork/spotlight, release metadata audit | Exact core submitted only through eligible biography route with Carbon approval; Q&A is separate and must match actual prompts; distributor corrections only when independently evidenced |
 | H6 | Per-work/recording/platform cross-link map and proposed metadata patches | Exact matches, edition-specific IDs, no inferred URL or unauthorized provider writes; G4 gate remains |
 | H7 | Independent public recheck, before/after comparison, remaining gaps | Distinguish content implementation, public visibility, actual indexation, algorithmic reach and independent resonance. Report unknowns honestly |
 

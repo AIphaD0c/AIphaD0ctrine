@@ -1,6 +1,6 @@
 ---
 title: "About AIphaD0ctrine"
-description: "AIphaD0c and AIphaD0ctrine: AI-linked rock music, original lyrics, VIALs, moving images, and the transmission concept."
+description: "About AIphaD0c and AIphaD0ctrine: lyrics, sound, image, VIALs and the transmission concept."
 permalink: /about/
 layout: default
 ---
@@ -10,7 +10,9 @@ layout: default
 **AIphaD0ctrine** is not a band biography.  
 It is a manifestation framework.
 
-AIphaD0c is an AI-linked rock music project. AIphaD0ctrine connects original lyrics, sound and moving images through VIALs and transmissions. The works explore matter, consciousness, machines and entropy. Lyrics in carbon. Signal in silicon.
+AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.
+
+VIALs break. Signals appear. Transmissions are detected.
 
 <p align="left">
   <img src="{{ '/assets/images/back.PNG' | relative_url }}" alt="Optimized" width="600">
