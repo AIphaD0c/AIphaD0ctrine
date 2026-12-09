@@ -1,0 +1,38 @@
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MusicAlbum",
+  "@id": {{ canonical_url | append: '#album' | jsonify }},
+  "name": "PETA_FAB",
+  "url": {{ canonical_url | jsonify }},
+  "byArtist": {"@id": {{ site.data.artist_platforms.artist_id | jsonify }}, "@type": "MusicGroup", "name": {{ site.data.artist_platforms.artist | jsonify }}},
+  "numTracks": {{ page.transmission_tracks.size | jsonify }},
+  "track": {
+    "@type": "ItemList",
+    "itemListElement": [
+      {% for version in page.transmission_tracks %}
+      {
+        "@type": "ListItem",
+        "position": {{ forloop.index }},
+        "item": {
+          "@type": "MusicRecording",
+          "@id": {{ canonical_url | append: '#recording-' | append: version.key | jsonify }},
+          "name": {{ version.title | jsonify }},
+          "byArtist": {"@id": {{ site.data.artist_platforms.artist_id | jsonify }}, "@type": "MusicGroup", "name": {{ site.data.artist_platforms.artist | jsonify }}},
+          "inAlbum": {"@id": {{ canonical_url | append: '#album' | jsonify }}},
+          "recordingOf": {
+            "@type": "MusicComposition",
+            {% if version.original_slug %}
+            "@id": {{ '/signals/' | append: version.original_slug | append: '/' | absolute_url | append: '#work' | jsonify }}
+            {% else %}
+            "@id": {{ canonical_url | append: '#work-' | append: version.key | jsonify }},
+            "name": {{ version.title | jsonify }}
+            {% endif %}
+          }
+        }
+      }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  }
+}
+</script>

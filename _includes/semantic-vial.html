@@ -1,0 +1,29 @@
+{% assign members = site.signals | where: 'vial', page.vial | sort: 'order' %}
+{% capture vial_name %}VIAL.{{ page.vial }}{% endcapture %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MusicPlaylist",
+  "@id": {{ canonical_url | append: '#collection' | jsonify }},
+  "name": {{ vial_name | jsonify }},
+  "url": {{ canonical_url | jsonify }},
+  "image": {{ share_image | jsonify }},
+  "numTracks": {{ members.size | jsonify }},
+  "track": {
+    "@type": "ItemList",
+    "itemListElement": [
+      {% for member in members %}
+      {
+        "@type": "ListItem",
+        "position": {{ member.order | jsonify }},
+        "item": {
+          "@type": "MusicRecording",
+          "@id": {{ member.url | absolute_url | append: '#recording' | jsonify }},
+          "name": {{ member.title | jsonify }}
+        }
+      }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  }
+}
+</script>

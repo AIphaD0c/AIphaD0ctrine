@@ -1,0 +1,23 @@
+{% capture vial_name %}VIAL.{{ page.vial }}{% endcapture %}
+{% assign vial_url = '/vial' | append: page.vial | append: '.html' | absolute_url %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MusicRecording",
+  "@id": {{ canonical_url | append: '#recording' | jsonify }},
+  "name": {{ page.title | jsonify }},
+  "byArtist": {"@id": {{ site.data.artist_platforms.artist_id | jsonify }}, "@type": "MusicGroup", "name": {{ site.data.artist_platforms.artist | jsonify }}},
+  "recordingOf": {
+    "@type": "MusicComposition",
+    "@id": {{ canonical_url | append: '#work' | jsonify }},
+    "name": {{ page.title | jsonify }}
+  },
+  "inPlaylist": {
+    "@type": "MusicPlaylist",
+    "@id": {{ vial_url | append: '#collection' | jsonify }},
+    "name": {{ vial_name | jsonify }}
+  },
+  "image": {{ share_image | jsonify }},
+  "url": {{ canonical_url | jsonify }}
+}
+</script>
