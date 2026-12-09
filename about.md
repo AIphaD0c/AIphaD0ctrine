@@ -1,6 +1,6 @@
 ---
 title: "About AIphaD0ctrine"
-description: "Concept, manifestations, VIAL structure, and transmission logic of AIphaD0ctrine."
+description: "About AIphaD0c and AIphaD0ctrine: lyrics, sound, image, VIALs and the transmission concept."
 permalink: /about/
 layout: default
 ---
@@ -9,6 +9,10 @@ layout: default
 
 **AIphaD0ctrine** is not a band biography.  
 It is a manifestation framework.
+
+AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.
+
+VIALs break. Signals appear. Transmissions are detected.
 
 <p align="left">
   <img src="{{ '/assets/images/back.PNG' | relative_url }}" alt="Optimized" width="600">

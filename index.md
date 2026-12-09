@@ -1,6 +1,6 @@
 ---
-title: "AIphaD0ctrine | Lyrics in carbon. Signal in silicon."
-description: "AIphaD0ctrine is an AI-linked rock concept archive of lyrics, VIALs, transmissions, and SoundCloud manifestations."
+title: "AIphaD0c | AIphaD0ctrine – Lyrics in carbon. Signal in silicon."
+description: "AIphaD0c — AIphaD0ctrine: original lyrics, sound, image, VIALs and the PETA_FAB transmission."
 permalink: /
 layout: default
 ---
@@ -18,12 +18,9 @@ Only signal.
 
 ## Current transmission
 
-**AIphaD0ctrine** is a concept structure built from lyrics, sound, image, and recurrence.
-The works do not launch. They appear.
+AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.
 
-VIALs break.
-Signals appear.
-Transmissions are detected.
+VIALs break. Signals appear. Transmissions are detected.
 
 {% assign current_vial_data = site.data.vials | sort: "number" | last %}
 {% assign current_signals = site.signals | where: "vial", current_vial_data.number | sort: "order" %}

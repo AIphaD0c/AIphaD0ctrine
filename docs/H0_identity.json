@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "phase": "H0",
+  "state": "proposed_for_carbon_review",
+  "artist": "AIphaD0c",
+  "project": "AIphaD0ctrine",
+  "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/",
+  "language": "en",
+  "slogan": "Lyrics in carbon. Signal in silicon.",
+  "description_short": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.",
+  "description_core": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.\n\nVIALs break. Signals appear. Transmissions are detected.",
+  "website": {
+    "title": "AIphaD0c | AIphaD0ctrine – Lyrics in carbon. Signal in silicon.",
+    "description": "AIphaD0c — AIphaD0ctrine: original lyrics, sound, image, VIALs and the PETA_FAB transmission."
+  },
+  "profile_drafts": {
+    "instagram": {
+      "state": "draft_not_applied",
+      "bio": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.",
+      "bio_character_limit": 150,
+      "full_text_pinned_caption": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.\n\nVIALs break. Signals appear. Transmissions are detected.\n\nLyrics in carbon. Signal in silicon.",
+      "website_field": "https://aiphad0c.github.io/AIphaD0ctrine/",
+      "placement": "full core exceeds bio limit; exact first paragraph in bio, full text in pinned caption proposal"
+    },
+    "youtube": {
+      "state": "draft_not_applied",
+      "description": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.\n\nVIALs break. Signals appear. Transmissions are detected.\n\nLyrics in carbon. Signal in silicon.\n\nExplore original lyrics and the signal archive: https://aiphad0c.github.io/AIphaD0ctrine/\nPETA_FAB — the concert film and album transmission: https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/"
+    },
+    "soundcloud": {
+      "state": "draft_not_applied",
+      "bio": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.\n\nVIALs break. Signals appear. Transmissions are detected.\n\nLyrics in carbon. Signal in silicon.\n\nExplore the original lyrics and signal archive: https://aiphad0c.github.io/AIphaD0ctrine/",
+      "web_link": "https://aiphad0c.github.io/AIphaD0ctrine/"
+    },
+    "spotify": {
+      "state": "draft_not_applied",
+      "bio": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.\n\nVIALs break. Signals appear. Transmissions are detected.\n\nLyrics in carbon. Signal in silicon.\n\nPETA_FAB extends the signal through a concert-film and album concept.",
+      "social_link": "https://www.instagram.com/aiphad0c/",
+      "artist_pick": "review_available_PETA_FAB_release_in_artist_dashboard"
+    },
+    "apple_music": {
+      "state": "draft_not_applied",
+      "biography_submission_candidate": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.\n\nVIALs break. Signals appear. Transmissions are detected.\n\nLyrics in carbon. Signal in silicon.",
+      "placement": "Xperi editorial biography request, subject to eligibility and editorial acceptance; do not paste into first-person Q&A; no external submission without Carbon"
+    }
+  },
+  "search_vocabulary": {
+    "identity": [
+      "AIphaD0c",
+      "AIphaD0ctrine",
+      "PETA_FAB",
+      "VIAL"
+    ],
+    "general": [
+      "AI-linked rock music",
+      "original lyrics",
+      "music videos",
+      "concept album",
+      "concert film"
+    ],
+    "themes": [
+      "matter",
+      "consciousness",
+      "machines",
+      "entropy",
+      "evolution",
+      "selection",
+      "addiction",
+      "obsession"
+    ],
+    "query_aliases_for_measurement_only": [
+      "AIphaD0c",
+      "aiphad0c",
+      "aipha-d0c",
+      "AIphaD0ctrine",
+      "PETA_FAB"
+    ],
+    "rules": "The Carbon-supplied core is verbatim. Descriptive keywords belong to platform-specific suffixes and accurate work/video/release metadata, not to the common identity. Names and titles preserved exactly per source; themes and genres only where supported by individual content. No keyword stuffing, fabricated credits, broad claims of fully autonomous production, or SEO metadata keyword tag."
+  }
+}
