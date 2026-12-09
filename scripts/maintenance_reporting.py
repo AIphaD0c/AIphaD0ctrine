@@ -205,10 +205,12 @@ def make_report(root, now, configured=None):
 
 def render(report):
     lines = ["# C4.5 — Human review and notifications", "", report["checked_at_utc"], "",
-             "| Stage | Evidence | Status |", "|---|---|---|"]
+             "| Stage | Evidence | Status | Revision relation |", "|---|---|---|---|"]
     for key, row in report["sources"].items():
         link = "[run]("+row["url"]+")" if "url" in row else "—"
-        lines.append(f"| {key.upper()} | {row['state']} {link} | {row.get('status', row.get('conclusion', 'unknown'))} |")
+        lines.append(f"| {key.upper()} | {row['state']} {link} | "
+                     f"{row.get('status', row.get('conclusion', 'unknown'))} | "
+                     f"{row.get('revision_state', 'unknown')} |")
     lines += ["", "## Owner approval queue", "",
               "Queue state: **"+report["approval_queue_state"]+"**",
               "Awaiting owner approval: "+str(sum(x["state"] == "awaiting_owner_approval" for x in report["approval_queue"]))]

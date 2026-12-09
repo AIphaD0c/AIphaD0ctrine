@@ -191,6 +191,8 @@ def discoverability_snapshot(sources, now, target=None):
                 if extra is not None:
                     # Normalization already bound actual monitored count to raw C1 rows.
                     metrics.update(profile_metrics(extra, count(mapping(extra)["monitored_artist_profiles"])))
+                    if metrics["monitored_artist_profiles"] > registered:
+                        raise ValueError("monitored profile count exceeds link coverage")
             elif key == "c2":
                 metrics = {k: count(row[k]) for k in
                            ("audited_pages", "indexable_expected", "metadata_passes", "errors", "warnings")}
@@ -213,7 +215,8 @@ def discoverability_snapshot(sources, now, target=None):
                 metrics["brave_queries_ok"] = count(mapping(providers["brave"])["ok"])
                 metrics["brave_queries_total"] = count(mapping(providers["brave"])["total"])
                 if (metrics["queries_ok"] > metrics["queries_total"]
-                        or metrics["brave_queries_ok"] > metrics["brave_queries_total"]):
+                        or metrics["brave_queries_ok"] > metrics["brave_queries_total"]
+                        or (metrics["brave_queries_ok"] == 0 and metrics["brave_matches"])):
                     raise ValueError("inconsistent query coverage")
                 extra = row.get("g6_classes")
                 if extra is not None:
@@ -249,10 +252,7 @@ def render_discoverability(snapshot):
         lines.append(f"| {key.upper()} | {rid} / {sha[:12]} | {row['state']}; "
                      f"{row['revision_state']}; {row['metrics_state']}; "
                      f"{row.get('conclusion', 'unknown')} | {age} |")
-        m = row.get("metrics")
-        if not m:
-            continue
-        # Render only the typed projection; no external source text.
+    # Render only the typed projection; no external source text.
     for key, row in snapshot["sources"].items():
         m = row.get("metrics")
         if not m:
