@@ -66,6 +66,20 @@ def catalog(root):
     platforms = yaml.safe_load((root / "_data/artist_platforms.yml").read_text())
     for url in platforms["profiles"].values():
         own.add(canonical_url(url))
+    repository = platforms.get("repository")
+    if repository:
+        own.add(canonical_url(repository))
+    # These four named links are maintained by Carbon in the canonical PETA_FAB page.
+    # Do not classify arbitrary links in lyrics or external search text as owned.
+    peta = root / "peta-fab.md"
+    if peta.is_file():
+        for label, url in re.findall(r"\[([^\]\n]+)\]\((https://[^\s)]+)\)",
+                                     peta.read_text(encoding="utf-8")):
+            if label in {"Watch the full PETA_FAB concert film", "Watch t&lt;0",
+                         "YouTube playlist", "Listen to PETA_FAB"}:
+                key = owned_resource_key(canonical_url(url))
+                if key and key[0] in {"youtube_video", "youtube_playlist", "apple_album"}:
+                    own.add(canonical_url(url))
     for vial in vials:
         own.add(canonical_url(vial["soundcloud_url"]))
     rows = {}
@@ -74,6 +88,12 @@ def catalog(root):
         meta = yaml.safe_load(FM_RE.match(raw).group(1))
         links = [canonical_url(meta[k]) for k in OPTIONAL_LINKS if meta.get(k)]
         own.update(links)
+        # Scheduled IDs remain excluded until reviewed public-release evidence
+        # is available (G4); this does not assert playback of registered videos.
+        video_id = meta.get("youtube_video_id")
+        if (not meta.get("youtube_publish_at") and isinstance(video_id, str)
+                and re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id)):
+            own.add("https://www.youtube.com/watch?v=" + video_id)
         rows[song["slug"]] = {"title": song["title"], "vial": song["vial"],
                               "registered_release_links": links}
     return rows, own - {None}
@@ -141,6 +161,43 @@ def musicbrainz(rows):
     return results
 
 
+def owned_resource_key(url):
+    """Match only resource-equivalent URLs; never infer ownership from a name."""
+    if not url:
+        return None
+    p = urlsplit(url)
+    host, path = p.hostname, p.path.rstrip("/")
+    q = dict(parse_qsl(p.query))
+    video = None
+    if host == "youtu.be":
+        video = path.removeprefix("/")
+    elif host in {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}:
+        if path == "/watch":
+            video = q.get("v")
+        elif path.startswith(("/shorts/", "/live/", "/embed/")):
+            video = path.split("/", 2)[2]
+        elif path == "/playlist" and re.fullmatch(r"[A-Za-z0-9_-]+", q.get("list", "")):
+            return ("youtube_playlist", q["list"])
+    if video and re.fullmatch(r"[A-Za-z0-9_-]{11}", video):
+        return ("youtube_video", video)
+    if host == "music.apple.com":
+        m = re.fullmatch(r"/[a-z]{2}/(artist|album)/[^/]+/([0-9]+)", path)
+        if m and not q:  # an album URL with ?i= is a distinct track
+            return ("apple_" + m[1], m[2])
+    if host in {"instagram.com", "www.instagram.com"}:
+        m = re.fullmatch(r"/([A-Za-z0-9_.]+)(?:/(?:reels|tagged))?", path)
+        if m and not q and m[1].casefold() not in {"p", "reel", "explore", "stories", "accounts"}:
+            return ("instagram_profile", m[1].casefold())
+    return ("url", url)
+
+
+def is_owned_url(url, own):
+    if url in own:
+        return True
+    key = owned_resource_key(url)
+    return key is not None and any(key == owned_resource_key(item) for item in own)
+
+
 def classify_web(url, title, description, own):
     url = canonical_url(url)
     if not url:
@@ -150,11 +207,12 @@ def classify_web(url, title, description, own):
     text = title + " " + description
     if not has_artist(text):
         return None
-    if (url in own or host == "aiphad0c.github.io"
+    if (is_owned_url(url, own) or host == "aiphad0c.github.io"
             or (host == "github.com" and path.startswith("/aiphad0c/"))
             or (host in {"soundcloud.com", "www.soundcloud.com"} and
-                path.startswith("/aipha-d0c"))
-            or (host in {"youtube.com", "www.youtube.com"} and path.startswith("/@aiphad0c"))):
+                (path == "/aipha-d0c" or path.startswith("/aipha-d0c/")))
+            or (host in {"youtube.com", "www.youtube.com"} and
+                (path == "/@aiphad0c" or path.startswith("/@aiphad0c/")))):
         return "owned_discovery"
     if re.search(r"\b(?:paid promotion|buy (?:streams|followers|plays)|music promotion services|"
                  r"guaranteed (?:streams|plays)|sponsored placement|submit your music)\b",
@@ -163,7 +221,8 @@ def classify_web(url, title, description, own):
     if host in {"open.spotify.com", "music.apple.com", "soundcloud.com", "www.soundcloud.com",
                 "youtube.com", "www.youtube.com", "youtu.be", "music.youtube.com",
                 "shazam.com", "www.shazam.com", "musicbrainz.org", "deezer.com",
-                "www.deezer.com", "tidal.com", "listen.tidal.com", "bandcamp.com"}:
+                "www.deezer.com", "tidal.com", "listen.tidal.com", "bandcamp.com",
+                "instagram.com", "www.instagram.com"}:
         if "/playlist/" in path or "/sets/" in path or path == "/playlist":
             return "playlist_candidate"
         return "platform_discovery"
