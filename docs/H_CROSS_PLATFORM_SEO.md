@@ -18,8 +18,8 @@ before any platform-specific suffix. Use descriptive discovery vocabulary in
 accurate content metadata or a separate suffix, never as a replacement for
 the artist identity. Instagram bio uses a verbatim excerpt due to its
 150-character limit; the full core is proposed for a pinned caption.
-Apple Music's Xperi biography submission is editorially reviewed, not a
-guaranteed editable profile field. Do not recast the core as first-person Q&A.
+Carbon has decided to retain Apple Music's existing semi-structured
+biography. H5 does not require a biography replacement or Q&A rewrite.
 
 D2 v1.5 permits reviewable development PRs, not external profile writes,
 publication or direct main writes. Carbon applies external edits after
@@ -36,7 +36,7 @@ Existing G7 unresolved items remain open unless separately evidenced.
 | H2 | YouTube channel description, title/description and thumbnail audit, playlists, captions and canonical links; priority VIAL.6 and PETA_FAB | Unique accurate per-video fields, no future identifiers; Carbon verifies Studio settings and public output after actual release |
 | H3 | SoundCloud profile and VIAL/track-level descriptions, truthful genre and tags, per-signal lyric links | Review existing copy and exact track URLs; no title renaming or bulk overwrites; Carbon verifies applied content |
 | H4 | Spotify bio, supported socials, Artist Pick and catalogue mapping | Confirm actual artist/release IDs, use native Spotify links/tags only where supported; Carbon applies, verifies profile |
-| H5 | Apple Music profile details/Q&A, artwork/spotlight, release metadata audit | Exact core submitted only through eligible biography route with Carbon approval; Q&A is separate and must match actual prompts; distributor corrections only when independently evidenced |
+| H5 | Apple Music profile details/Q&A, artwork/spotlight, release metadata audit | Existing biography preserved by Carbon decision; accurate artist/release mapping and supported fields reviewed; distributor corrections only when independently evidenced |
 | H6 | Per-work/recording/platform cross-link map and proposed metadata patches | Exact matches, edition-specific IDs, no inferred URL or unauthorized provider writes; G4 gate remains |
 | H7 | Independent public recheck, before/after comparison, remaining gaps | Distinguish content implementation, public visibility, actual indexation, algorithmic reach and independent resonance. Report unknowns honestly |
 
