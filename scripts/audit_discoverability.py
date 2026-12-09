@@ -26,6 +26,7 @@ from validate_semantic_catalog import read_transmission, transmission_errors, va
 from validate_video_catalog import collect_records, validate_videos
 from audit_machine_readability import (
     expected_entities, audit_graph, audit_navigation, audit_crawl_policy,
+    verification_sitemap_urls,
 )
 import yaml
 
@@ -322,7 +323,9 @@ def audit(root: Path, source: Path) -> dict:
             root, pages, indexable, graph_pages)
         graph_errors, graph_metrics = audit_graph(documents, entities)
         errors.extend(nav_errors + graph_errors)
-        errors.extend(audit_crawl_policy(root, indexable, bool(records)))
+        technical = verification_sitemap_urls(source, root)
+        errors.extend(audit_crawl_policy(root, indexable, bool(records), technical))
+        count["technical_verification_sitemap_entries"] = len(sitemap_urls & technical)
         count.update(nav_metrics)
         count.update(graph_metrics)
         count["approved_watch_pages"] = len(records)
@@ -378,6 +381,8 @@ def render_report(result: dict) -> str:
         "| Static-reachable indexable pages | " + str(n.get("indexable_pages_reachable", "unknown")) + " |",
         "| Internal anchors checked | " + str(n.get("internal_anchors_checked", "unknown")) + " |",
         "| Approved watch pages | " + str(n.get("approved_watch_pages", "unknown")) + " |",
+        "| Technical verification sitemap entries | "
+            + str(n.get("technical_verification_sitemap_entries", "unknown")) + " |",
         "| Errors | " + str(len(result["errors"])) + " |",
         "| Warnings | " + str(len(result["warnings"])) + " |",
         "",

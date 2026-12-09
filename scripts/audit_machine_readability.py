@@ -6,7 +6,7 @@ policy. It makes no network requests and cannot measure external indexing.
 """
 from __future__ import annotations
 
-import json
+import re
 from collections import Counter, defaultdict, deque
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
@@ -203,7 +203,22 @@ def audit_navigation(root, pages, indexable, graph_pages):
                                "indexable_pages_reachable": len(indexable & reachable)}
 
 
-def audit_crawl_policy(root, expected, has_videos):
+def verification_sitemap_urls(source, root):
+    """Recognize only matching static Google verification files already in source."""
+    urls = set()
+    for path in source.glob("google*.html"):
+        if not re.fullmatch(r"google[0-9a-f]{16}\.html", path.name):
+            continue
+        expected = "google-site-verification: " + path.name
+        output = root / path.name
+        if (path.is_file() and output.is_file()
+                and path.read_text(encoding="utf-8").strip() == expected
+                and output.read_text(encoding="utf-8").strip() == expected):
+            urls.add(HOME + path.name)
+    return urls
+
+
+def audit_crawl_policy(root, expected, has_videos, technical=None):
     """Validate the current simple reviewed policy, not arbitrary REP semantics.
 
     A future policy change requires an explicit reviewed contract update.
@@ -230,9 +245,10 @@ def audit_crawl_policy(root, expected, has_videos):
         urls = [(e.text or "").strip() for e in doc.findall(f"./{{{NS}}}url/{{{NS}}}loc")]
         if len(urls) != len(set(urls)):
             errors.append("G5: duplicate sitemap URL")
-        # Only HTML canonical pages are expected; generated assets are not page entities.
+        # Existing static site-verification files are technical entries, not content.
+        # All other extra entries fail closed, including noindex pages and assets.
         missing = expected - set(urls)
-        unexpected = set(urls) - expected
+        unexpected = set(urls) - expected - (technical or set())
         if missing:
             errors.extend("G5: sitemap missing canonical page " + u for u in sorted(missing))
         if unexpected:

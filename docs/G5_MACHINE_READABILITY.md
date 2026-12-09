@@ -23,9 +23,12 @@ reports is not a zero or a pass.
   indexable pages, archive-local link targets and fragment IDs, unique
   HTML IDs, canonical and Open Graph URL consistency. External links
   are not probed or treated as verified by this check.
-- Confirm the sitemap contains the expected indexable canonical page set,
-  excluding the search UI and technical assets, and the reviewed simple
-  robots policy is unchanged. G4 additionally validates the video sitemap,
+- Confirm the sitemap contains the expected indexable canonical page set.
+  Two existing static Google verification files are separately recognized
+  only if the source and generated contents match their verification
+  filenames; they are not counted as content pages. Other extra entries,
+  including the search UI and assets, fail validation. The reviewed simple
+  robots policy remains unchanged. G4 additionally validates the video sitemap,
   release gate and scheduled-ID nonexposure.
 - Preserve the noindex search UI and existing search-index/browser tests.
 

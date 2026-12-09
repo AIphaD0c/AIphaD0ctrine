@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from audit_machine_readability import (
     HOME, ARTIST_ID, audit_graph, audit_navigation, audit_crawl_policy, local_destination,
+    verification_sitemap_urls,
 )
 
 
@@ -80,6 +81,30 @@ class MachineReadabilityTests(unittest.TestCase):
             robot.write_text("User-agent: *\nAllow: /\nSitemap: " + HOME + "sitemap.xml\n")
             self.assertTrue(audit_crawl_policy(root, {HOME, HOME + "missing/"}, False))
             self.assertTrue(audit_crawl_policy(root, {HOME}, True))
+
+
+    def test_static_verification_is_not_content_or_arbitrary_extra_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source"
+            built = Path(tmp) / "built"
+            source.mkdir()
+            built.mkdir()
+            name = "google0123456789abcdef.html"
+            content = "google-site-verification: " + name
+            (source / name).write_text(content)
+            (built / name).write_text(content)
+            (built / "robots.txt").write_text(
+                "User-agent: *\nAllow: /\nSitemap: " + HOME + "sitemap.xml\n")
+            sitemap = built / "sitemap.xml"
+            sitemap.write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                               '<url><loc>' + HOME + '</loc></url><url><loc>'
+                               + HOME + name + '</loc></url></urlset>')
+            technical = verification_sitemap_urls(source, built)
+            self.assertEqual(technical, {HOME + name})
+            self.assertEqual(audit_crawl_policy(built, {HOME}, False, technical), [])
+            self.assertTrue(audit_crawl_policy(built, {HOME}, False))
+            (built / name).write_text("different content")
+            self.assertEqual(verification_sitemap_urls(source, built), set())
 
 
 if __name__ == "__main__":
