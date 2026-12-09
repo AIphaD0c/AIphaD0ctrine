@@ -16,6 +16,8 @@ from urllib.parse import urlparse
 
 import yaml
 
+from validate_artist_identity import validate_identity
+
 BASE_URL = "https://aiphad0c.github.io/AIphaD0ctrine/"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 YOUTUBE_VIDEO_ID_RE = re.compile(r"[A-Za-z0-9_-]{11}")
@@ -258,6 +260,7 @@ def main() -> None:
     parser.add_argument("--built", type=Path, help="Compiled site root for output verification")
     args = parser.parse_args()
     vials, signals, errors = source_catalog(args.source)
+    errors.extend(validate_identity(args.source, args.built, signals))
     if args.built and not errors:
         errors.extend(built_catalog(args.built, vials, signals))
     for error in errors:

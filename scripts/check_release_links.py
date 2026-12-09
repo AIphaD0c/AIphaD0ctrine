@@ -96,9 +96,19 @@ def load_targets(root: Path) -> tuple[list[Target], dict]:
         targets.append(item)
         coverage["registered_" + item.platform] += 1
 
-    for platform, url in profiles.items():
-        if platform not in PROVIDERS:
+    # G1 identity metadata may contain more profiles than C1 is authorized to probe.
+    # Preserve the old behaviour for legacy fixtures/registries without a scope list.
+    for platform in profiles:
+        if platform not in PROVIDERS and platform != "instagram":
             raise ValueError(f"Unknown artist profile platform: {platform}")
+    monitored = artist.get("c1_monitored_profiles", list(profiles))
+    if (not isinstance(monitored, list)
+            or any(not isinstance(p, str) or p not in profiles or p not in PROVIDERS
+                   for p in monitored)
+            or len(monitored) != len(set(monitored))):
+        raise ValueError("Invalid C1 monitored artist profile scope")
+    for platform in monitored:
+        url = profiles[platform]
         if url:
             register(Target("artist:" + platform, "artist", "AIphaD0c", platform, url))
     for row in vials:
