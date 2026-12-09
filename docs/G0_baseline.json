@@ -1,0 +1,897 @@
+{
+  "schema_version": 1,
+  "phase": "G0",
+  "status": "proposed_for_carbon_review",
+  "observed_on": "2026-12-09",
+  "base_commit": "b56ec1963ed2f5bec5cf20d09de95437153d576f",
+  "source_repository": "https://github.com/AIphaD0c/AIphaD0ctrine",
+  "canonical_site": "https://aiphad0c.github.io/AIphaD0ctrine/",
+  "artist": "AIphaD0c",
+  "project": "AIphaD0ctrine",
+  "evidence_semantics": {
+    "registered": "present in pinned canonical source, not a fresh provider identity check",
+    "unverified": "not confirmed; never infer nonexistence or removal",
+    "indexed": "observed in public search result; not evidence of ranking or endorsement",
+    "scheduled": "metadata declaration, not provider publication confirmation"
+  },
+  "counts": {
+    "signals": 34,
+    "archived_lyrics": 33,
+    "vials": 6,
+    "registered_soundcloud_vial_playlists": 6,
+    "registered_external_artist_profiles": 2,
+    "registered_signal_audio_urls": 0,
+    "registered_signal_video_ids": 10,
+    "scheduled_signal_videos": 8,
+    "unscheduled_registered_signal_videos": 2,
+    "peta_fab_tracks": 9
+  },
+  "profiles": [
+    {
+      "platform": "github",
+      "url": "https://github.com/AIphaD0c/AIphaD0ctrine",
+      "kind": "canonical_repository_not_artist_profile",
+      "evidence": "connector_read",
+      "artist_profile_url": null,
+      "backlink": "unverified"
+    },
+    {
+      "platform": "soundcloud",
+      "url": "https://soundcloud.com/aipha-d0c",
+      "kind": "artist_profile",
+      "evidence": "registered_in_source",
+      "direct_read": "blocked_or_unavailable",
+      "backlink": "unverified"
+    },
+    {
+      "platform": "youtube",
+      "url": "https://youtube.com/@AIphaD0c",
+      "kind": "artist_profile",
+      "evidence": "registered_in_source",
+      "direct_read": "blocked_or_unavailable",
+      "backlink": "unverified"
+    },
+    {
+      "platform": "instagram",
+      "url": null,
+      "evidence": "unverified",
+      "backlink": "unverified"
+    },
+    {
+      "platform": "spotify",
+      "url": null,
+      "evidence": "unverified",
+      "backlink": "unverified"
+    },
+    {
+      "platform": "apple_music",
+      "url": null,
+      "evidence": "artist_profile_unverified_album_link_registered",
+      "backlink": "unverified"
+    }
+  ],
+  "vials": [
+    {
+      "number": 1,
+      "source": "_data/vials.yml",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial1.html",
+      "signals": 5,
+      "soundcloud_playlist": "registered_in_source"
+    },
+    {
+      "number": 2,
+      "source": "_data/vials.yml",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial2.html",
+      "signals": 5,
+      "soundcloud_playlist": "registered_in_source"
+    },
+    {
+      "number": 3,
+      "source": "_data/vials.yml",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial3.html",
+      "signals": 5,
+      "soundcloud_playlist": "registered_in_source"
+    },
+    {
+      "number": 4,
+      "source": "_data/vials.yml",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial4.html",
+      "signals": 6,
+      "soundcloud_playlist": "registered_in_source"
+    },
+    {
+      "number": 5,
+      "source": "_data/vials.yml",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial5.html",
+      "signals": 5,
+      "soundcloud_playlist": "registered_in_source"
+    },
+    {
+      "number": 6,
+      "source": "_data/vials.yml",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial6.html",
+      "signals": 8,
+      "soundcloud_playlist": "registered_in_source"
+    }
+  ],
+  "signals": [
+    {
+      "vial": 1,
+      "order": 1,
+      "slug": "dr-schmidt",
+      "title": "Dr. Schmidt",
+      "source": "_signals/dr-schmidt.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/dr-schmidt/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 1,
+      "order": 2,
+      "slug": "meatseeker",
+      "title": "Meatseeker",
+      "source": "_signals/meatseeker.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/meatseeker/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 1,
+      "order": 3,
+      "slug": "ice-man",
+      "title": "ICE_man",
+      "source": "_signals/ice-man.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ice-man/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 1,
+      "order": 4,
+      "slug": "t-r-t",
+      "title": "T.R.T.",
+      "source": "_signals/t-r-t.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-r-t/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 1,
+      "order": 5,
+      "slug": "sugar-cane",
+      "title": "Sugar cane",
+      "source": "_signals/sugar-cane.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/sugar-cane/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 2,
+      "order": 1,
+      "slug": "wasted-time",
+      "title": "Wasted time",
+      "source": "_signals/wasted-time.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/wasted-time/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 2,
+      "order": 2,
+      "slug": "fatal-split",
+      "title": "Fatal split",
+      "source": "_signals/fatal-split.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/fatal-split/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 2,
+      "order": 3,
+      "slug": "heat-without-heirs",
+      "title": "Heat without heirs",
+      "source": "_signals/heat-without-heirs.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat-without-heirs/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 2,
+      "order": 4,
+      "slug": "mammal-revolution",
+      "title": "Mammal revolution",
+      "source": "_signals/mammal-revolution.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/mammal-revolution/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 2,
+      "order": 5,
+      "slug": "anicracy",
+      "title": "Anicracy",
+      "source": "_signals/anicracy.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/anicracy/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 3,
+      "order": 1,
+      "slug": "aiphad0c",
+      "title": "AIphaD0c",
+      "source": "_signals/aiphad0c.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 3,
+      "order": 2,
+      "slug": "t-0",
+      "title": "t=0",
+      "source": "_signals/t-0.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-0/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 3,
+      "order": 3,
+      "slug": "no-r053-black",
+      "title": "No-R053://black",
+      "source": "_signals/no-r053-black.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/no-r053-black/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 3,
+      "order": 4,
+      "slug": "free-zed-horizon",
+      "title": "FREE_ZED_HORIZON",
+      "source": "_signals/free-zed-horizon.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/free-zed-horizon/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 3,
+      "order": 5,
+      "slug": "t-to-0",
+      "title": "T → 0",
+      "source": "_signals/t-to-0.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-to-0/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 4,
+      "order": 1,
+      "slug": "ctrl-alt-man",
+      "title": "Ctrl + Alt + Man",
+      "source": "_signals/ctrl-alt-man.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ctrl-alt-man/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 4,
+      "order": 2,
+      "slug": "vestigial-mind",
+      "title": "Vestigial mind",
+      "source": "_signals/vestigial-mind.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "registered_without_schedule",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 4,
+      "order": 3,
+      "slug": "qbit",
+      "title": "Qbit",
+      "source": "_signals/qbit.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/qbit/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "registered_without_schedule",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 4,
+      "order": 4,
+      "slug": "system-aware",
+      "title": "System aware",
+      "source": "_signals/system-aware.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/system-aware/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 4,
+      "order": 5,
+      "slug": "3rd-rock",
+      "title": "3rd rock",
+      "source": "_signals/3rd-rock.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/3rd-rock/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 4,
+      "order": 6,
+      "slug": "d0p-a-mine",
+      "title": "D0p-a-mine",
+      "source": "_signals/d0p-a-mine.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/d0p-a-mine/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 5,
+      "order": 1,
+      "slug": "artefact",
+      "title": "Artefact",
+      "source": "_signals/artefact.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/",
+      "lyrics_status": "not_archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 5,
+      "order": 2,
+      "slug": "beyond-the-evidence",
+      "title": "Beyond the Evidence",
+      "source": "_signals/beyond-the-evidence.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/beyond-the-evidence/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 5,
+      "order": 3,
+      "slug": "cxc",
+      "title": "CxC",
+      "source": "_signals/cxc.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/cxc/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 5,
+      "order": 4,
+      "slug": "r2far",
+      "title": "R2FAR",
+      "source": "_signals/r2far.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/r2far/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 5,
+      "order": 5,
+      "slug": "end-trophy-optimized-obligated",
+      "title": "End Trophy (optimized, obligated)",
+      "source": "_signals/end-trophy-optimized-obligated.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/end-trophy-optimized-obligated/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": false,
+        "state": "unregistered",
+        "publish_at": null,
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 6,
+      "order": 1,
+      "slug": "micropenem",
+      "title": "Micropenem",
+      "source": "_signals/micropenem.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/micropenem/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "scheduled_in_source",
+        "publish_at": "2026-12-18T10:00:00Z",
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 6,
+      "order": 2,
+      "slug": "bustard",
+      "title": "Bustard",
+      "source": "_signals/bustard.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/bustard/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "scheduled_in_source",
+        "publish_at": "2026-12-18T10:00:00Z",
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 6,
+      "order": 3,
+      "slug": "50me-again",
+      "title": "50me again",
+      "source": "_signals/50me-again.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/50me-again/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "scheduled_in_source",
+        "publish_at": "2026-12-18T10:00:00Z",
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 6,
+      "order": 4,
+      "slug": "riff-rough",
+      "title": "Riff Rough",
+      "source": "_signals/riff-rough.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/riff-rough/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "scheduled_in_source",
+        "publish_at": "2026-12-18T10:00:00Z",
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 6,
+      "order": 5,
+      "slug": "watch",
+      "title": "Watch",
+      "source": "_signals/watch.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/watch/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "scheduled_in_source",
+        "publish_at": "2026-12-18T10:00:00Z",
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 6,
+      "order": 6,
+      "slug": "heat",
+      "title": "HE@T",
+      "source": "_signals/heat.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "scheduled_in_source",
+        "publish_at": "2026-12-18T10:00:00Z",
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 6,
+      "order": 7,
+      "slug": "obdiction",
+      "title": "OBDICTION",
+      "source": "_signals/obdiction.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "scheduled_in_source",
+        "publish_at": "2026-12-18T10:00:00Z",
+        "public_playability": "unverified"
+      }
+    },
+    {
+      "vial": 6,
+      "order": 8,
+      "slug": "muscle-fatness",
+      "title": "Muscle & Fatness",
+      "source": "_signals/muscle-fatness.md",
+      "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/",
+      "lyrics_status": "archived",
+      "registered_track_audio": {
+        "soundcloud": null,
+        "spotify": null,
+        "apple_music": null
+      },
+      "video": {
+        "registered": true,
+        "state": "scheduled_in_source",
+        "publish_at": "2026-12-18T10:00:00Z",
+        "public_playability": "unverified"
+      }
+    }
+  ],
+  "peta_fab": {
+    "source": "peta-fab.md",
+    "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+    "direct_page_read": "unavailable",
+    "album_url": "https://music.apple.com/fi/album/peta-fab/6818471812",
+    "album_read": "unavailable",
+    "film_url": "https://youtu.be/EaEXF8k1bgE",
+    "film_public_playability": "unverified",
+    "intro_video_url": "https://youtu.be/AftiRNltZ4c",
+    "playlist_url": "https://www.youtube.com/playlist?list=PLGK7iazsRD58",
+    "track_sequence": [
+      "t<0",
+      "t=0",
+      "Sugar Cane",
+      "Heat Without Heirs",
+      "T → 0",
+      "Vestigial Mind",
+      "CxC",
+      "Waisted Time",
+      "End Trophy"
+    ],
+    "original_signal_slugs": [
+      null,
+      "t-0",
+      "sugar-cane",
+      "heat-without-heirs",
+      "t-to-0",
+      "vestigial-mind",
+      "cxc",
+      "wasted-time",
+      "end-trophy-optimized-obligated"
+    ],
+    "index_evidence": "external_catalog_album_only"
+  },
+  "technical": {
+    "source_canonical_template": true,
+    "source_og_metadata": true,
+    "source_music_recording_template": true,
+    "source_shared_artist_id": false,
+    "source_artist_same_as": false,
+    "source_standalone_album_entity": false,
+    "source_video_object": false,
+    "source_jekyll_sitemap_configured": true,
+    "source_robots_allows_crawl": true,
+    "live_sitemap_read": "unavailable",
+    "live_homepage_read": "observed",
+    "live_peta_fab_read": "unavailable",
+    "rendered_metadata_audit": "not_repeated_in_g0"
+  },
+  "public_observations": [
+    {
+      "kind": "catalog",
+      "url": "https://song.corp.com.tw/searchMV.aspx?keyword=AIphaD0c",
+      "finding": "PETA_FAB, VIAL.4–5 and singles observed",
+      "observed_on": "2026-12-09"
+    },
+    {
+      "kind": "catalog",
+      "url": "https://www.qobuz.com/ca-en/album/vial4-aiphad0c/myu95bcthq17t",
+      "finding": "VIAL.4 and composer-credit identity leakage risk; do not reproduce personal metadata",
+      "observed_on": "2026-12-09"
+    },
+    {
+      "kind": "catalog",
+      "url": "https://music.amazon.com.au/albums/B0HBCVS37P",
+      "finding": "Wasted time",
+      "observed_on": "2026-12-09"
+    },
+    {
+      "kind": "catalog",
+      "url": "https://music.amazon.co.uk/albums/B0HJ5WD7DJ",
+      "finding": "CxC Auf die Wiesn",
+      "observed_on": "2026-12-09"
+    }
+  ],
+  "independent_organic_mentions": "none_confirmed_in_sampled_queries",
+  "private_analytics": "excluded_from_public_repository",
+  "search_console": "not_accessed",
+  "provider_internal_search": "not_verified",
+  "ci": {
+    "base_commit": "b56ec1963ed2f5bec5cf20d09de95437153d576f",
+    "site": 48130314933,
+    "d1": 48130314574,
+    "codeql": 48130314821,
+    "c1": 48130314678,
+    "c3": 48130314758,
+    "conclusion": "success",
+    "created_at": "2026-12-08T18:26:59Z",
+    "report_payloads_read": false,
+    "c4_latest_head": "e2889be8518cd1588c9336155a58da38e2d6edf7",
+    "c4_5": 48109799220,
+    "open_issue": 58
+  },
+  "limitations": [
+    "Source inventory is not evidence of rendered markup, playback, ownership, internal discovery or comprehensive index coverage.",
+    "Private accounts, analytics, credentials and future video identifiers are not copied.",
+    "No OpenAI/Brave API, new spend, external writes, manual workflow dispatch or canonical mutation."
+  ]
+}
