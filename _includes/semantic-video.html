@@ -1,0 +1,16 @@
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "@id": {{ canonical_url | append: '#video' | jsonify }},
+  "name": {{ page.title | jsonify }},
+  "description": {{ page.description | jsonify }},
+  "url": {{ canonical_url | jsonify }},
+  "thumbnailUrl": {{ page.thumbnail_url | jsonify }},
+  "uploadDate": {{ page.upload_date | jsonify }},
+  "embedUrl": {{ 'https://www.youtube-nocookie.com/embed/' | append: page.video_id | jsonify }},
+  "creator": {"@id": {{ site.data.artist_platforms.artist_id | jsonify }}, "@type": "MusicGroup", "name": {{ site.data.artist_platforms.artist | jsonify }}},
+  "about": {"@id": {{ page.about_id | jsonify }}}
+  {% if page.duration %},"duration": {{ page.duration | jsonify }}{% endif %}
+}
+</script>

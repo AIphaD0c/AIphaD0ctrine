@@ -16,6 +16,8 @@
     {% capture page_description %}{{ page.title }}: original lyrics from AIphaD0c VIAL.{{ page.vial }}. Lyrics in carbon. Signal in silicon.{% endcapture %}
     {% assign vial_data = site.data.vials | where: "number", page.vial | first %}
     {% assign share_image = vial_data.cover | absolute_url %}
+  {% elsif page.layout == "watch" %}
+    {% assign share_image = page.thumbnail_url %}
   {% elsif page.layout == "vial" %}
     {% assign vial_data = site.data.vials | where: "number", page.vial | first %}
     {% assign share_image = vial_data.cover | absolute_url %}
@@ -40,6 +42,8 @@
 
   {% if page.layout == "signal" %}
   {% include semantic-recording.html %}
+  {% elsif page.layout == "watch" %}
+  {% include semantic-video.html %}
   {% elsif page.layout == "vial" %}
   {% include semantic-vial.html %}
   {% elsif page.semantic_album == "peta_fab" and page.url == "/peta-fab/" %}

@@ -10,11 +10,11 @@ layout: default
     <img src="{{ vial_data.cover | relative_url }}" alt="VIAL.{{ page.vial }} cover" width="480">
   </a></p>
 
-  {% if page.youtube_video_id and page.youtube_video_id != empty %}
-  <p{% if page.youtube_publish_at %} hidden data-video-publish-at="{{ page.youtube_publish_at | escape }}"{% endif %}><a href="https://www.youtube.com/watch?v={{ page.youtube_video_id | url_encode }}">Watch the music video on YouTube</a></p>
-  {% if page.youtube_publish_at %}
-  <script defer src="{{ '/assets/js/scheduled-video-link.js' | relative_url }}"></script>
-  {% endif %}
+  {% assign approved_video = site.videos | where: 'parent_url', page.url | first %}
+  {% if approved_video %}
+  <p><a href="{{ approved_video.url | relative_url }}">Watch the music video</a></p>
+  {% elsif page.youtube_video_id and page.youtube_video_id != empty and page.youtube_publish_at == nil %}
+  <p><a href="https://www.youtube.com/watch?v={{ page.youtube_video_id | url_encode }}">Watch the music video on YouTube</a></p>
   {% endif %}
 
   {% if page.lyrics_status == "not_archived" %}

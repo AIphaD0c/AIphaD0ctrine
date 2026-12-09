@@ -60,13 +60,18 @@ class PlatformConnectivityTests(unittest.TestCase):
                          "independent_candidate")
 
     def test_scheduled_video_excluded(self):
+        from datetime import datetime, timezone
+        from validate_video_catalog import collect_records
+        records, _, errors = collect_records(ROOT, datetime.now(timezone.utc))
+        self.assertEqual(errors, [])
+        approved = {r["video_id"] for r in records.values()}
         _, own = catalog(ROOT)
         for source in (ROOT / "_signals").glob("*.md"):
             from validate_catalog import FM_RE
             meta = yaml.safe_load(FM_RE.match(source.read_text(encoding="utf-8")).group(1))
             if meta.get("youtube_publish_at"):
                 url = canonical_url("https://www.youtube.com/watch?v=" + meta["youtube_video_id"])
-                self.assertNotIn(url, own)
+                self.assertEqual(url in own, meta["youtube_video_id"] in approved)
 
 
 if __name__ == "__main__":

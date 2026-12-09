@@ -48,3 +48,6 @@ collections:
   signals:
     output: true
     permalink: /signals/:name/
+  videos:
+    output: true
+    permalink: /videos/:name/

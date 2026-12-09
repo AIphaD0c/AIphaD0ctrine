@@ -19,6 +19,7 @@ import yaml
 from validate_artist_identity import validate_identity
 from validate_platform_connectivity import validate_connectivity
 from validate_semantic_catalog import validate_semantics
+from validate_video_catalog import validate_videos
 
 BASE_URL = "https://aiphad0c.github.io/AIphaD0ctrine/"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -265,6 +266,8 @@ def main() -> None:
     errors.extend(validate_identity(args.source, args.built, signals))
     if not errors:
         errors.extend(validate_semantics(args.source, args.built, vials, signals))
+    if not errors:
+        errors.extend(validate_videos(args.source, args.built))
     if args.built and not errors:
         errors.extend(built_catalog(args.built, vials, signals))
         errors.extend(validate_connectivity(args.source, args.built))
