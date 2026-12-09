@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "phase": "H0",
+  "state": "proposed_for_carbon_review",
+  "artist": "AIphaD0c",
+  "project": "AIphaD0ctrine",
+  "canonical_url": "https://aiphad0c.github.io/AIphaD0ctrine/",
+  "language": "en",
+  "slogan": "Lyrics in carbon. Signal in silicon.",
+  "description_short": "AIphaD0c is an AI-linked rock music project. AIphaD0ctrine connects original lyrics, sound and moving images through VIALs and transmissions.",
+  "description_core": "AIphaD0c is an AI-linked rock music project. AIphaD0ctrine connects original lyrics, sound and moving images through VIALs and transmissions. The works explore matter, consciousness, machines and entropy. Lyrics in carbon. Signal in silicon.",
+  "website": {
+    "title": "AIphaD0c | AIphaD0ctrine – Lyrics in carbon. Signal in silicon.",
+    "description": "AIphaD0c is an AI-linked rock music project. Explore AIphaD0ctrine: original lyrics, VIALs, music and the PETA_FAB transmission."
+  },
+  "profile_drafts": {
+    "instagram": {
+      "state": "draft_not_applied",
+      "bio": "AI-linked rock music. Original lyrics, sound & moving images.\nAIphaD0ctrine · VIALs · PETA_FAB\nLyrics in carbon. Signal in silicon.",
+      "website_field": "https://aiphad0c.github.io/AIphaD0ctrine/"
+    },
+    "youtube": {
+      "state": "draft_not_applied",
+      "description": "AIphaD0c is an AI-linked rock music project. AIphaD0ctrine connects original lyrics, sound and moving images through VIALs and transmissions. The works explore matter, consciousness, machines and entropy. Lyrics in carbon. Signal in silicon.\n\nExplore original lyrics and the signal archive: https://aiphad0c.github.io/AIphaD0ctrine/\nPETA_FAB — the concert film and album transmission: https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/"
+    },
+    "soundcloud": {
+      "state": "draft_not_applied",
+      "bio": "AIphaD0c is an AI-linked rock music project. AIphaD0ctrine connects original lyrics, sound and moving images through VIALs and transmissions. The works explore matter, consciousness, machines and entropy. Lyrics in carbon. Signal in silicon.\n\nVIALs break. Signals appear. Transmissions are detected.\nExplore the original lyrics and signal archive: https://aiphad0c.github.io/AIphaD0ctrine/",
+      "web_link": "https://aiphad0c.github.io/AIphaD0ctrine/"
+    },
+    "spotify": {
+      "state": "draft_not_applied",
+      "bio": "AIphaD0c is an AI-linked rock music project. AIphaD0ctrine connects original lyrics, sound and moving images through VIALs and transmissions. The works explore matter, consciousness, machines and entropy. Lyrics in carbon. Signal in silicon.\n\nPETA_FAB extends the signal through a concert-film and album concept. VIALs break. Signals appear.",
+      "social_link": "https://www.instagram.com/aiphad0c/",
+      "artist_pick": "review_available_PETA_FAB_release_in_artist_dashboard"
+    },
+    "apple_music": {
+      "state": "draft_not_applied",
+      "artist_details_qa_candidate": "I explore the relationship between carbon and silicon through original lyrics, rock music and moving images. My work follows themes of matter, consciousness, machines and entropy. I connect these works into a concept called AIphaD0ctrine.",
+      "placement": "match_actual_prompt_and_character_limit; editorial_review; no URLs; no private personal data"
+    }
+  },
+  "search_vocabulary": {
+    "identity": [
+      "AIphaD0c",
+      "AIphaD0ctrine",
+      "PETA_FAB",
+      "VIAL"
+    ],
+    "general": [
+      "AI-linked rock music",
+      "original lyrics",
+      "music videos",
+      "concept album",
+      "concert film"
+    ],
+    "themes": [
+      "matter",
+      "consciousness",
+      "machines",
+      "entropy",
+      "evolution",
+      "selection",
+      "addiction",
+      "obsession"
+    ],
+    "query_aliases_for_measurement_only": [
+      "AIphaD0c",
+      "aiphad0c",
+      "aipha-d0c",
+      "AIphaD0ctrine",
+      "PETA_FAB"
+    ],
+    "rules": "Names and titles preserved exactly per source; themes and genres only where supported by individual content. No keyword stuffing, fabricated credits, broad claims of fully autonomous production, or SEO metadata keyword tag."
+  }
+}
