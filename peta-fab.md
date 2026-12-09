@@ -3,6 +3,35 @@ title: "PETA_FAB | AIphaD0ctrine"
 description: "PETA_FAB is a live transmission by AIphaD0c. Every receiver can become a stage, amplify the signal, and pass it on."
 permalink: /peta-fab/
 layout: default
+semantic_album: peta_fab
+transmission_tracks:
+  - key: "t-before-zero"
+    title: "t<0"
+    original_slug: null
+  - key: "t-0"
+    title: "t=0"
+    original_slug: "t-0"
+  - key: "sugar-cane"
+    title: "Sugar Cane"
+    original_slug: "sugar-cane"
+  - key: "heat-without-heirs"
+    title: "Heat Without Heirs"
+    original_slug: "heat-without-heirs"
+  - key: "t-to-0"
+    title: "T → 0"
+    original_slug: "t-to-0"
+  - key: "vestigial-mind"
+    title: "Vestigial Mind"
+    original_slug: "vestigial-mind"
+  - key: "cxc"
+    title: "CxC"
+    original_slug: "cxc"
+  - key: "wasted-time"
+    title: "Waisted Time"
+    original_slug: "wasted-time"
+  - key: "end-trophy-optimized-obligated"
+    title: "End Trophy"
+    original_slug: "end-trophy-optimized-obligated"
 ---
 
 # PETA_FAB
@@ -21,15 +50,15 @@ PETA_FAB follows these encounters as one concert across many stages. The live ve
 
 Links lead to the original signal pages.
 
-1. t&lt;0 · instrumental
-2. [t=0]({{ '/signals/t-0/' | relative_url }})
-3. [Sugar Cane]({{ '/signals/sugar-cane/' | relative_url }})
-4. [Heat Without Heirs]({{ '/signals/heat-without-heirs/' | relative_url }})
-5. [T → 0]({{ '/signals/t-to-0/' | relative_url }})
-6. [Vestigial Mind]({{ '/signals/vestigial-mind/' | relative_url }})
-7. [CxC]({{ '/signals/cxc/' | relative_url }})
-8. [Waisted Time]({{ '/signals/wasted-time/' | relative_url }})
-9. [End Trophy]({{ '/signals/end-trophy-optimized-obligated/' | relative_url }})
+<ol class="transmission-tracks">
+{% for track in page.transmission_tracks %}
+  {% if track.original_slug %}
+  <li><a href="{{ '/signals/' | append: track.original_slug | append: '/' | relative_url }}">{{ track.title | escape }}</a></li>
+  {% else %}
+  <li>{{ track.title | escape }} · instrumental</li>
+  {% endif %}
+{% endfor %}
+</ol>
 
 **AIphaD0c**
 
