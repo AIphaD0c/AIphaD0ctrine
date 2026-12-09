@@ -1,4 +1,36 @@
+# G1: one public artist identity. Evidence is not a live provider check.
 artist: "AIphaD0c"
+canonical_url: "https://aiphad0c.github.io/AIphaD0ctrine/"
+artist_id: "https://aiphad0c.github.io/AIphaD0ctrine/#artist"
+repository: "https://github.com/AIphaD0c/AIphaD0ctrine"
 profiles:
   soundcloud: "https://soundcloud.com/aipha-d0c"
   youtube: "https://youtube.com/@AIphaD0c"
+  instagram: "https://www.instagram.com/aiphad0c/"
+  spotify: "https://open.spotify.com/artist/31WwejLoi7N4CS5YKf4Kl3"
+  apple_music: "https://music.apple.com/fi/artist/aiphad0c/6777230412"
+profile_evidence:
+  soundcloud:
+    status: registered_in_source
+    observed_on: "2026-12-09"
+    source: "G0 baseline (PR #60)"
+  youtube:
+    status: registered_in_source
+    observed_on: "2026-12-09"
+    source: "G0 baseline (PR #60)"
+  instagram:
+    status: carbon_attested
+    observed_on: "2026-12-09"
+    source: "Carbon supplied official public artist URL"
+  spotify:
+    status: carbon_attested
+    observed_on: "2026-12-09"
+    source: "Carbon supplied official public artist URL; sharing parameters removed"
+  apple_music:
+    status: carbon_attested
+    observed_on: "2026-12-09"
+    source: "Carbon supplied official public artist URL"
+# G1 does not broaden C1's network monitoring scope. G2/G6 can review it.
+c1_monitored_profiles:
+  - soundcloud
+  - youtube

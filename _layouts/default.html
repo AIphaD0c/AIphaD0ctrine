@@ -45,10 +45,26 @@
     "@context": "https://schema.org",
     "@type": "MusicRecording",
     "name": {{ page.title | jsonify }},
-    "byArtist": {"@type": "MusicGroup", "name": {{ site.artist | jsonify }}},
+    "byArtist": {"@id": {{ site.data.artist_platforms.artist_id | jsonify }}, "@type": "MusicGroup", "name": {{ site.data.artist_platforms.artist | jsonify }}},
     "inAlbum": {"@type": "MusicAlbum", "name": {{ album_name | strip | jsonify }}},
     "image": {{ share_image | jsonify }},
     "url": {{ canonical_url | jsonify }}
+  }
+  </script>
+  {% elsif page.url == "/" %}
+  {% assign artist_identity = site.data.artist_platforms %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MusicGroup",
+    "@id": {{ artist_identity.artist_id | jsonify }},
+    "name": {{ artist_identity.artist | jsonify }},
+    "url": {{ artist_identity.canonical_url | jsonify }},
+    "sameAs": [
+      {% for profile in artist_identity.profiles %}
+      {{ profile[1] | jsonify }}{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
   }
   </script>
   {% endif %}
