@@ -96,6 +96,13 @@ def catalog(root):
             own.add("https://www.youtube.com/watch?v=" + video_id)
         rows[song["slug"]] = {"title": song["title"], "vial": song["vial"],
                               "registered_release_links": links}
+    # G4 adds only source-validated, reviewed public watch records.
+    from validate_video_catalog import collect_records, UTC
+    records, _, problems = collect_records(root, datetime.now(UTC))
+    if problems:
+        raise ValueError("; ".join(problems))
+    for record in records.values():
+        own.add(canonical_url("https://www.youtube.com/watch?v=" + record["video_id"]))
     return rows, own - {None}
 
 

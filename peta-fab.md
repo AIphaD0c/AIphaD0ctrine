@@ -46,6 +46,11 @@ PETA_FAB follows these encounters as one concert across many stages. The live ve
 
 [Watch the full PETA_FAB concert film](https://youtu.be/EaEXF8k1bgE) · [Watch t&lt;0](https://youtu.be/AftiRNltZ4c) · [YouTube playlist](https://www.youtube.com/playlist?list=PLGK7iazsRD58) · [Listen to PETA_FAB](https://music.apple.com/fi/album/peta-fab/6818471812)
 
+{% assign film_pages = site.videos | where: 'parent_url', '/peta-fab/' %}
+{% for film in film_pages %}
+<p><a href="{{ film.url | relative_url }}">{{ film.title | escape }} — watch here</a></p>
+{% endfor %}
+
 ## The transmission
 
 Links lead to the original signal pages.

@@ -1,0 +1,13 @@
+---
+layout: default
+---
+<article class="video-watch">
+  <h1>{{ page.title | escape }}</h1>
+  <div class="video-player" style="aspect-ratio:16/9;width:100%;max-width:960px">
+    <iframe src="https://www.youtube-nocookie.com/embed/{{ page.video_id | escape }}" title="{{ page.title | escape }}" width="960" height="540" style="width:100%;height:100%;border:0" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  </div>
+  <p>{{ page.description | escape }}</p>
+  <p><a href="https://www.youtube.com/watch?v={{ page.video_id | escape }}">Watch on YouTube</a></p>
+  <p><a href="{{ page.parent_url | relative_url }}">Back to the canonical signal</a></p>
+  {{ content }}
+</article>

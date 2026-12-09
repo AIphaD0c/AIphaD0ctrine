@@ -1,0 +1,20 @@
+---
+layout: null
+sitemap: false
+permalink: /video-sitemap.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+{% for video in site.videos %}
+  <url>
+    <loc>{{ video.url | absolute_url | xml_escape }}</loc>
+    <video:video>
+      <video:thumbnail_loc>{{ video.thumbnail_url | xml_escape }}</video:thumbnail_loc>
+      <video:title>{{ video.title | xml_escape }}</video:title>
+      <video:description>{{ video.description | xml_escape }}</video:description>
+      <video:player_loc>{{ 'https://www.youtube-nocookie.com/embed/' | append: video.video_id | xml_escape }}</video:player_loc>
+      <video:publication_date>{{ video.upload_date | xml_escape }}</video:publication_date>
+    </video:video>
+  </url>
+{% endfor %}
+</urlset>
