@@ -13,7 +13,9 @@ from pathlib import Path
 import yaml
 import maintenance_loop as loop
 from collect_maintenance_evidence import artifact_bytes
-from diagnose_maintenance import timestamp
+from diagnose_maintenance import (
+    timestamp, reporting_revision, revision_state, discoverability_snapshot, render_discoverability,
+)
 from validate_catalog import FM_RE
 
 REPO = loop.REPO
@@ -157,6 +159,14 @@ def make_report(root, now, configured=None):
         except Exception:
             result["sources"][key], reports[key] = {"state": "unavailable"}, None
     d = reports["c41"]
+    target = reporting_revision()
+    # Use only the already retrieved C4.1 evidence; no new API requests.
+    result["discoverability"] = discoverability_snapshot(
+        d.get("sources") if isinstance(d, dict) else None, now, target)
+    result["priority_evidence_revision_state"] = revision_state(
+        result["sources"]["c41"].get("head_sha"), target)
+    for row in result["sources"].values():
+        row["revision_state"] = revision_state(row.get("head_sha"), target)
     if d:
         result["priority_findings"] = [{"id": f["id"], "priority": f["priority"]}
             for f in d.get("findings", []) if isinstance(f, dict) and f.get("priority") in {"P1", "P2"}
@@ -208,7 +218,12 @@ def render(report):
                   "  - New: "+row["new_url"], "  - Gate: "+str(row["gate_run"]),
                   "  - Base: "+row["base_commit"], "  - Candidate: "+row["candidate_id"],
                   "  - Identity and reachability must pass preflight; [owner approval]("+row["approval_url"]+")."]
-    lines += ["", "## Priority findings", ""]
+    if "discoverability" in report:
+        lines += render_discoverability(report["discoverability"])
+    lines += ["", "## Priority findings", "",
+              "Diagnostic revision relation: "
+              + report.get("priority_evidence_revision_state", "unknown")
+              + ". Different or unknown revision is not a current health claim."]
     lines += [f"- {x['priority']} · {x['id']}" for x in report["priority_findings"]]
     lines += ["", "## PR and feedback", "", "PR history: "+report["pr_history_state"],
               "Feedback: "+report["feedback_state"]]

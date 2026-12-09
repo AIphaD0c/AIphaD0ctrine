@@ -158,6 +158,9 @@ class ExternalSignals(unittest.TestCase):
         self.assertEqual(report["signals"]["heat"]["publication"], "not_registered")
         self.assertEqual(report["brave_summary"]["unique_matched_urls"], 1)
         self.assertEqual(report["brave_summary"]["candidate_urls"], 1)
+        self.assertEqual(report["brave_summary"]["class_counts"], {
+            "owned_discovery": 0, "platform_discovery": 0,
+            "independent_candidate": 1, "playlist_candidate": 0})
         self.assertFalse(report["brave_summary"]["individual_results_retained"])
         self.assertNotIn("https://example.com/a", str(report))
         self.assertNotIn("2026-12-01", str(report))

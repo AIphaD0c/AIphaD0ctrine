@@ -377,6 +377,11 @@ def report(rows, coverage, observations, previous, now):
     catalog_values = [e for e in observations if e["provider"] != "brave"]
     brave_urls = {e["url"] for e in brave_values}
     brave_candidates = {e["url"] for e in brave_values if e["kind"].endswith("_candidate")}
+    # Only aggregate counts, never Brave URLs/snippets or historical identities.
+    # Categories may overlap if the same URL is classified differently in a run.
+    by_kind = {kind: len({e["url"] for e in brave_values if e["kind"] == kind})
+               for kind in ("owned_discovery", "platform_discovery",
+                            "independent_candidate", "playlist_candidate")}
     current, ledger = merge_observations(catalog_values, previous, stamp)
     for slug, row in rows.items():
         relevant = [e for x in current for e in x["evidence"] if slug in e["signals"]]
@@ -390,7 +395,8 @@ def report(rows, coverage, observations, previous, now):
     return {"schema_version": 2, "checked_at_utc": stamp, "coverage": coverage,
             "brave_summary": {"unique_matched_urls": len(brave_urls),
                               "candidate_urls": len(brave_candidates),
-                              "individual_results_retained": False},
+                              "individual_results_retained": False,
+                              "class_counts": by_kind},
             "signals": rows, "observations": current, "ledger": ledger,
             "limitations": ["Search results are not proof of actual indexing or listening.",
                             "Candidates are not verified organic mentions.",
@@ -415,6 +421,9 @@ def render(result):
              f"- New URLs relative to retained baseline: {sum(x['new'] for x in observations)}",
              f"- Brave unique matched URLs (this run only): {result['brave_summary']['unique_matched_urls']}",
              f"- Brave independent/playlist candidate URLs (unverified, this run only): {result['brave_summary']['candidate_urls']}",
+             "- Brave classified URL counts (this run only; categories may overlap): "
+             + ", ".join(f"{k}: {v}" for k, v in
+                         result["brave_summary"].get("class_counts", {}).items()),
              "- Verified organic mentions: not automatically determined.", "",
              "No result is not proof of absence. See JSON for coverage and non-Brave catalog evidence.",
              "Brave Search results (including URLs) are not retained or rendered. Search powered by Brave.", ""]
