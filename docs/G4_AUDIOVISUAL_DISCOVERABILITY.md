@@ -47,6 +47,8 @@ thumbnail_url: "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg"
 upload_date: "2026-12-18T10:00:00Z"
 public_verified_at: "2026-12-18T10:01:00Z"
 visibility: public
+embed_verified: true
+thumbnail_verified: true
 evidence_type: carbon_public_playback_verified
 evidence_url: "https://www.youtube.com/watch?v=abcdefghijk"
 ---

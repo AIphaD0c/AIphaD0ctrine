@@ -1,6 +1,7 @@
 """G4 offline tests: no time-only release, truthful identity and sitemap."""
-import copy
+import json
 import sys
+import xml.etree.ElementTree as ET
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -26,6 +27,7 @@ def example():
               "thumbnail_url": "https://i.ytimg.com/vi/" + ID + "/hqdefault.jpg",
               "upload_date": "2026-12-18T10:00:00Z",
               "public_verified_at": "2026-12-18T10:01:00Z", "visibility": "public",
+              "embed_verified": True, "thumbnail_verified": True,
               "evidence_type": "carbon_public_playback_verified", "evidence_url": WATCH + ID}
     return candidate, record
 
@@ -53,6 +55,7 @@ class VideoCatalogTests(unittest.TestCase):
         for field, value in (("video_id", "differentID"), ("about_id", HOME + "#artist"),
                              ("thumbnail_url", "https://example.invalid/a.jpg"),
                              ("evidence_url", "https://youtu.be/abcdefghijk"),
+                             ("embed_verified", False), ("thumbnail_verified", False),
                              ("description", "<script>"), ("duration", "PT0S")):
             self.assertTrue(record_errors(dict(r, **{field: value}), c, NOW))
         self.assertTrue(record_errors(r, None, NOW))
@@ -88,6 +91,46 @@ class VideoCatalogTests(unittest.TestCase):
             self.assertEqual(rendered_errors(built, {}, candidates), [])
             (built / "index.html").write_text("<!-- " + ID + " -->")
             self.assertTrue(rendered_errors(built, {}, candidates))
+
+
+    def test_populated_watch_page_and_sitemap(self):
+        candidate, record = example()
+        with tempfile.TemporaryDirectory() as tmp:
+            built = Path(tmp)
+            page = built / "videos/fixture/index.html"
+            parent = built / "signals/fixture/index.html"
+            page.parent.mkdir(parents=True)
+            parent.parent.mkdir(parents=True)
+            obj = expected_video("fixture", record)
+            url = obj["url"]
+            page.write_text(
+                '<link rel="canonical" href="' + url + '">'
+                '<script type="application/ld+json">' + json.dumps(obj) + '</script>'
+                '<iframe src="' + PLAYER + ID + '"></iframe>'
+                '<a href="' + WATCH + ID + '">YouTube</a>'
+                '<a href="/AIphaD0ctrine/signals/fixture/">Back</a>', encoding="utf-8")
+            parent.write_text('<a href="/AIphaD0ctrine/videos/fixture/">Watch</a>',
+                              encoding="utf-8")
+            ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+            vn = "http://www.google.com/schemas/sitemap-video/1.1"
+            main = ET.Element("{" + ns + "}urlset")
+            row = ET.SubElement(main, "{" + ns + "}url")
+            ET.SubElement(row, "{" + ns + "}loc").text = url
+            ET.ElementTree(main).write(built / "sitemap.xml", encoding="utf-8")
+            vid = ET.SubElement(row, "{" + vn + "}video")
+            for key, value in {
+                "thumbnail_loc": record["thumbnail_url"], "title": record["title"],
+                "description": record["description"], "player_loc": PLAYER + ID,
+                "publication_date": record["upload_date"],
+            }.items():
+                ET.SubElement(vid, "{" + vn + "}" + key).text = value
+            ET.ElementTree(main).write(built / "video-sitemap.xml", encoding="utf-8")
+            (built / "robots.txt").write_text("Sitemap: " + HOME + "video-sitemap.xml\n")
+            records = {"fixture": record}
+            candidates = {"fixture": candidate}
+            self.assertEqual(rendered_errors(built, records, candidates), [])
+            parent.write_text("Backlink missing", encoding="utf-8")
+            self.assertTrue(rendered_errors(built, records, candidates))
 
 
 if __name__ == "__main__":

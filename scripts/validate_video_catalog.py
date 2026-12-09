@@ -28,7 +28,8 @@ PLAYER = "https://www.youtube-nocookie.com/embed/"
 WATCH = "https://www.youtube.com/watch?v="
 FIELDS = {"layout", "title", "description", "video_id", "source_path",
           "parent_url", "about_id", "thumbnail_url", "upload_date",
-          "public_verified_at", "visibility", "evidence_type", "evidence_url"}
+          "public_verified_at", "visibility", "evidence_type", "evidence_url",
+          "embed_verified", "thumbnail_verified"}
 OPTIONAL = {"duration"}
 
 
@@ -90,6 +91,8 @@ def record_errors(meta, candidate, now):
         errors.append("watch page requires explicitly public video")
     if meta["evidence_type"] not in ("provider_public_verified", "carbon_public_playback_verified"):
         errors.append("reviewed public playback evidence required")
+    if meta["embed_verified"] is not True or meta["thumbnail_verified"] is not True:
+        errors.append("explicit embedding and thumbnail verification required")
     vid = meta["video_id"]
     if not isinstance(vid, str) or not VIDEO_ID.fullmatch(vid):
         return errors + ["invalid video ID"]
@@ -101,7 +104,7 @@ def record_errors(meta, candidate, now):
         value = meta[key]
         limit = 100 if key == "title" else 2048
         if (not isinstance(value, str) or not value.strip() or len(value) > limit
-                or "<" in value or ">" in value):
+                or "<" in value.replace("t<0", "") or ">" in value):
             errors.append("invalid " + key)
     thumbnail = meta["thumbnail_url"]
     if (not isinstance(thumbnail, str) or not re.fullmatch(

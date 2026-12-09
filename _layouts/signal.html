@@ -10,7 +10,7 @@ layout: default
     <img src="{{ vial_data.cover | relative_url }}" alt="VIAL.{{ page.vial }} cover" width="480">
   </a></p>
 
-  {% assign approved_video = site.videos | where: 'source_path', page.path | first %}
+  {% assign approved_video = site.videos | where: 'parent_url', page.url | first %}
   {% if approved_video %}
   <p><a href="{{ approved_video.url | relative_url }}">Watch the music video</a></p>
   {% elsif page.youtube_video_id and page.youtube_video_id != empty and page.youtube_publish_at == nil %}
