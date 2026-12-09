@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "phase": "G7",
+  "observed_on": "2026-12-09",
+  "status": "conditional_acceptance_proposed",
+  "baseline_revision": "b56ec1963ed2f5bec5cf20d09de95437153d576f",
+  "audited_revision": "f15411ca6533acd15f18748e1464f61f9c574a96",
+  "workflow_runs": [
+    {
+      "stage": "site",
+      "run_id": 48338709147,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "d1",
+      "run_id": 48338709050,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "codeql",
+      "run_id": 48338708931,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "c1",
+      "run_id": 48338708898,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "c3",
+      "run_id": 48338708924,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "c41",
+      "run_id": 48338708664,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "c42",
+      "run_id": 48338708593,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "c43",
+      "run_id": 48338857811,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "c44",
+      "run_id": 48338954537,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "c45_push",
+      "run_id": 48338709233,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    },
+    {
+      "stage": "c45_chain",
+      "run_id": 48339135101,
+      "conclusion": "success",
+      "head_sha": "f15411ca6533acd15f18748e1464f61f9c574a96"
+    }
+  ],
+  "site_log": {
+    "job_id": 148426833681,
+    "tests_run": 282,
+    "audited_pages": 44,
+    "expected_pages": 44,
+    "entity_ids_defined_once": 86,
+    "entity_ids_expected": 86,
+    "internal_anchors_checked": 394,
+    "static_reachable_pages": 44,
+    "sitemap_urls": 46,
+    "technical_verification_sitemap_entries": 2,
+    "approved_watch_pages": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "source_counts": {
+    "signals": 34,
+    "archived_lyrics": 33,
+    "vials": 6,
+    "artist_profiles": 5,
+    "works": 35,
+    "recordings": 43,
+    "playlists": 6,
+    "albums": 1,
+    "registered_signal_audio_urls": 0
+  },
+  "c1_log": {
+    "job_id": 148426982594,
+    "registered_links": 8,
+    "confirmed_missing": 0,
+    "first_not_found": 0,
+    "artist_profiles_registered": 5,
+    "artist_profiles_monitored": 2,
+    "artist_profiles_outside_scope": 3
+  },
+  "c3_log": {
+    "job_id": 148427003144,
+    "queries_ok": 28,
+    "queries_total": 28,
+    "brave_queries_ok": 25,
+    "brave_queries_total": 25,
+    "catalog_urls": 40,
+    "new_catalog_urls": 0,
+    "brave_matches": 4,
+    "owned_discovery": 2,
+    "platform_discovery": 2,
+    "independent_candidate": 0,
+    "playlist_candidate": 0,
+    "verified_organic_mentions": "not_automatically_determined"
+  },
+  "chain": {
+    "c41": {
+      "status": "no_action_required",
+      "source_runs": {
+        "c1": 48318355872,
+        "c2": 48334768741,
+        "c3": 48333451342
+      },
+      "same_revision_sources": 0
+    },
+    "c42": {
+      "status": "dry_run_ready",
+      "api_calls_attempted": 0,
+      "review_only_proposals": 0
+    },
+    "c43": {
+      "status": "no_live_proposals"
+    },
+    "c44": {
+      "status": "no_live_proposals",
+      "candidate_count": 0,
+      "preflight": "skipped",
+      "draft_pr": "skipped"
+    },
+    "c45": {
+      "run_id": 48339135101,
+      "diagnostic_run_id": 48098756620,
+      "diagnostic_head_sha": "e2889be8518cd1588c9336155a58da38e2d6edf7",
+      "revision_state": "different_revision",
+      "approval_queue_state": "current",
+      "awaiting_owner_approval": 0,
+      "priority_findings": [
+        "P2:c3.musicbrainz.coverage"
+      ]
+    }
+  },
+  "governance": {
+    "pr_numbers": [
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66
+    ],
+    "pr_author": "AIphaC0d",
+    "merged_by": "AIphaD0c",
+    "delegated_repository_permission": "write",
+    "main_protected": true,
+    "active_ruleset_id": 28682801,
+    "required_approving_reviews": 1,
+    "dismiss_stale_reviews": true,
+    "strict_required_checks": true,
+    "required_checks": [
+      "D1 policy",
+      "build",
+      "CodeQL (python)",
+      "CodeQL (javascript-typescript)",
+      "CodeQL (actions)"
+    ],
+    "constitution_version": "1.5",
+    "workflow_and_constitution_changes_in_phase_g": 0,
+    "bypass_configuration": "not returned; not verified",
+    "legacy_branch_protection_details": "403",
+    "d3_environment_configuration": "not independently verified"
+  },
+  "public_web": {
+    "homepage_read": "older link layout observed; latest deployed revision unverified",
+    "peta_fab": "tool_unavailable",
+    "signal_sample": "tool_unavailable",
+    "sitemaps_and_robots": "tool_unavailable",
+    "profile_reads": "5/5 tool unavailable",
+    "github_homepage_field": "unset",
+    "catalogue_search": "existing public catalogue results observed; no independent new mention confirmed in sample",
+    "indexation": "not_measured"
+  },
+  "open_items": [
+    "C4.5 selected older C4.1 run despite a newer completed run; root cause unresolved",
+    "Public deployed output revision not independently confirmed",
+    "Four unscheduled video candidates require reviewed metadata; eight scheduled VIAL.6 videos remain gated",
+    "Carbon-confirmed backlinks not independently verified; GitHub About website field still unset",
+    "No Search Console or provider analytics verification",
+    "Issue #58 open; historical P2 not proof of current MusicBrainz outage",
+    "Server bypass and D3 environment configuration not independently verified"
+  ]
+}
