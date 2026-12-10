@@ -105,7 +105,7 @@ credentials, budgets or control settings changed.
 
 | ID | Owner | Acceptance evidence needed |
 |---|---|---|
-| G7-A | Carbon / Silicon review | Confirm latest public homepage shows five artist links, plus repository; inspect live canonical, sitemaps, origin robots and sample signal. |
+| G7-A | Carbon / Silicon review | Confirm latest public homepage shows five artist links without a self-referential repository link; inspect live canonical, sitemaps, origin robots and sample signal. |
 | G7-B | Silicon review | Reconcile C4.5 C4.1 run selection; demonstrate fresh, correctly attributed C1/C2/C3 metrics in a normal C4.5 cycle. |
 | G7-C | Carbon | Verify public backlinks where supported; GitHub About Website field still unset. |
 | G7-D | Carbon | Supply verified public/embeddable video metadata for PETA_FAB film, t<0, Vestigial Mind and Qbit. VIAL.6 only after 2026-12-18 10:00 UTC and public verification. |

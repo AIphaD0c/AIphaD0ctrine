@@ -16,7 +16,7 @@ class PlatformConnectivityTests(unittest.TestCase):
         self.data = yaml.safe_load((ROOT / "_data/artist_platforms.yml").read_text())
 
     def test_exact_rendered_anchors(self):
-        expected = dict(self.data["profiles"], github=self.data["repository"])
+        expected = dict(self.data["profiles"])
         anchors = [f'<li><a data-platform="{k}" href="{v}">{k}</a></li>'
                    for k, v in expected.items()]
         def html(items):
@@ -24,8 +24,11 @@ class PlatformConnectivityTests(unittest.TestCase):
         self.assertEqual(connectivity_errors(html(anchors), self.data), [])
         self.assertTrue(connectivity_errors(html(anchors[:-1]), self.data))
         self.assertTrue(connectivity_errors(html(anchors + anchors[:1]), self.data))
+        self.assertTrue(connectivity_errors(html(anchors + [
+            f'<li><a data-platform="github" href="{self.data["repository"]}">github</a></li>'
+        ]), self.data))
         self.assertTrue(connectivity_errors(html(anchors).replace(
-            self.data["repository"], "https://example.invalid/a"), self.data))
+            self.data["profiles"]["soundcloud"], "https://example.invalid/a"), self.data))
 
     def test_owned_sources_and_aliases(self):
         _, own = catalog(ROOT)
