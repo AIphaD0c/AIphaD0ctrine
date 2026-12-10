@@ -26,7 +26,7 @@ def connectivity_errors(html, registry):
     parser = PlatformLinks()
     parser.feed(html)
     parser.close()
-    expected = dict(registry["profiles"], github=registry["repository"])
+    expected = dict(registry["profiles"])
     errors = []
     if parser.sections != 1:
         errors.append("G2: expected exactly one official platform link section")

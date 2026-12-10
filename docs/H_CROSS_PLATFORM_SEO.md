@@ -47,8 +47,10 @@ available releases, not presumed VIAL equivalence. No automatic release.
 ## Baseline observations, 2026-12-09
 
 - Public canonical homepage read succeeded; all five artist links and separate
-  repository link visible. This resolves the visible-link portion of G7-A only.
-  Live canonical metadata/sitemaps and other G7-A components are not reverified here.
+  repository link were visible in the 2026-12-09 pre-cleanup baseline. The
+  2026-12-10 homepage refinement removes the self-referential repository link
+  while preserving the five artist links. Live canonical metadata, sitemaps and
+  the other G7-A components require re-verification after deployment.
 - Instagram, YouTube and SoundCloud direct reads unavailable through the web
   reader; current bios/descriptions unknown, not empty.
 - Spotify page returned the matching artist title, no readable body.

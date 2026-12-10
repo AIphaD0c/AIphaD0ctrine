@@ -43,11 +43,6 @@ VIAL.{{ current_vial_data.number }} follows signals through matter, bodies, mach
 
 Bugs shall prevail.
 
-## Sections
-
-- [Search the signals]({{ '/search/' | relative_url }})
-- [Lyrics in Carbon]({{ '/lyrics/' | relative_url }})
-- [About AIphaD0ctrine]({{ '/about/' | relative_url }})
 ## Signal in silicon
 
 {% assign carriers = site.data.artist_platforms.profiles %}
@@ -57,7 +52,6 @@ Bugs shall prevail.
   {% if carriers.instagram %}<li><a data-platform="instagram" href="{{ carriers.instagram | escape }}">AIphaD0c on Instagram</a></li>{% endif %}
   {% if carriers.spotify %}<li><a data-platform="spotify" href="{{ carriers.spotify | escape }}">AIphaD0c on Spotify</a></li>{% endif %}
   {% if carriers.apple_music %}<li><a data-platform="apple_music" href="{{ carriers.apple_music | escape }}">AIphaD0c on Apple Music</a></li>{% endif %}
-  <li><a data-platform="github" href="{{ site.data.artist_platforms.repository | escape }}">AIphaD0ctrine repository on GitHub</a></li>
 </ul>
 
 ## Notice

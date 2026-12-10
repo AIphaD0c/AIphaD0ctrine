@@ -72,8 +72,10 @@ are unchanged. Existing C3 name/description matching still applies.
 
 ## Acceptance
 
-- Rendered homepage has exactly the registered five artist links and one
-  repository link, validated against source rather than hardcoded URLs.
+- Rendered homepage has exactly the registered five artist profile links,
+  validated against source rather than hardcoded URLs. The repository URL
+  remains registered for tooling but is intentionally not repeated as a
+  self-link on the site.
 - G1 canonical graph, source catalog, existing search and security checks
   continue to pass. C3 regression tests cover ownership equivalence and
   negative cases without network use.
