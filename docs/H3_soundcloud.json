@@ -1,0 +1,1189 @@
+{
+  "schema_version": 1,
+  "phase": "H3",
+  "state": "prepared_not_applied",
+  "observed_on": "2026-12-11",
+  "base_revision": "e719b3af547b7edbd4058d0c24daa3678431edea",
+  "profile": {
+    "url": "https://soundcloud.com/aipha-d0c",
+    "display_name": "AIphaD0c",
+    "bio": "AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.\n\nVIALs break. Signals appear. Transmissions are detected.\n\nLyrics in carbon. Signal in silicon.\n\nExplore the original lyrics and signal archive: https://aiphad0c.github.io/AIphaD0ctrine/",
+    "web_links": [
+      {
+        "label": "AIphaD0ctrine — Signal archive",
+        "url": "https://aiphad0c.github.io/AIphaD0ctrine/"
+      },
+      {
+        "label": "PETA_FAB",
+        "url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://youtube.com/@AIphaD0c"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/aiphad0c/"
+      },
+      {
+        "label": "Spotify",
+        "url": "https://open.spotify.com/artist/31WwejLoi7N4CS5YKf4Kl3"
+      },
+      {
+        "label": "Apple Music",
+        "url": "https://music.apple.com/fi/artist/aiphad0c/6777230412"
+      }
+    ],
+    "policy": "Preserve current profile name and URL, accurate existing suffix and relevant links; use H0 core verbatim first; deduplicate links; max 10 total; no removal of legitimate links without Carbon review.",
+    "application": "pending_authenticated_review"
+  },
+  "playlists": [
+    {
+      "vial": 1,
+      "title_policy": "Preserve existing exact title, permalink, membership, visibility and order; report discrepancies before considering any structural change.",
+      "registered_soundcloud_url": "https://soundcloud.com/aipha-d0c/sets/aipha-d0ctrine-vial-1",
+      "url_evidence": "registered_in_source_not_live_verified",
+      "canonical_vial_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial1.html",
+      "canonical_members": [
+        "dr-schmidt",
+        "meatseeker",
+        "ice-man",
+        "t-r-t",
+        "sugar-cane"
+      ],
+      "description_draft": "AIphaD0c — AIphaD0ctrine · VIAL.1\n\nFive signals from the arena, the mirror, the body and the accumulation of wealth. Performance and appetite meet their limits.\n\nSignal sequence and original lyric archive: https://aiphad0c.github.io/AIphaD0ctrine/vial1.html\n\nLyrics in carbon. Signal in silicon.",
+      "genre_and_tags_policy": "Do not change playlist tags or genre by default: playlist tags can propagate to tracks. Review actual audio and existing metadata before any separate approval.",
+      "application": "pending_authenticated_review"
+    },
+    {
+      "vial": 2,
+      "title_policy": "Preserve existing exact title, permalink, membership, visibility and order; report discrepancies before considering any structural change.",
+      "registered_soundcloud_url": "https://soundcloud.com/aipha-d0c/sets/aipha-d0ctrine-vial-2",
+      "url_evidence": "registered_in_source_not_live_verified",
+      "canonical_vial_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial2.html",
+      "canonical_members": [
+        "wasted-time",
+        "fatal-split",
+        "heat-without-heirs",
+        "mammal-revolution",
+        "anicracy"
+      ],
+      "description_draft": "AIphaD0c — AIphaD0ctrine · VIAL.2\n\nFive signals through evolutionary contingency, awareness, reproductive drives, dependence and hierarchy.\n\nSignal sequence and original lyric archive: https://aiphad0c.github.io/AIphaD0ctrine/vial2.html\n\nLyrics in carbon. Signal in silicon.",
+      "genre_and_tags_policy": "Do not change playlist tags or genre by default: playlist tags can propagate to tracks. Review actual audio and existing metadata before any separate approval.",
+      "application": "pending_authenticated_review"
+    },
+    {
+      "vial": 3,
+      "title_policy": "Preserve existing exact title, permalink, membership, visibility and order; report discrepancies before considering any structural change.",
+      "registered_soundcloud_url": "https://soundcloud.com/aipha-d0c/sets/aipha-d0ctrine-vial-3",
+      "url_evidence": "registered_in_source_not_live_verified",
+      "canonical_vial_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial3.html",
+      "canonical_members": [
+        "aiphad0c",
+        "t-0",
+        "no-r053-black",
+        "free-zed-horizon",
+        "t-to-0"
+      ],
+      "description_draft": "AIphaD0c — AIphaD0ctrine · VIAL.3\n\nFive signals across matter, cosmology, isolation and the narrow interval in which life can persist.\n\nSignal sequence and original lyric archive: https://aiphad0c.github.io/AIphaD0ctrine/vial3.html\n\nLyrics in carbon. Signal in silicon.",
+      "genre_and_tags_policy": "Do not change playlist tags or genre by default: playlist tags can propagate to tracks. Review actual audio and existing metadata before any separate approval.",
+      "application": "pending_authenticated_review"
+    },
+    {
+      "vial": 4,
+      "title_policy": "Preserve existing exact title, permalink, membership, visibility and order; report discrepancies before considering any structural change.",
+      "registered_soundcloud_url": "https://soundcloud.com/aipha-d0c/sets/aipha-d0ctrine-vial-4",
+      "url_evidence": "registered_in_source_not_live_verified",
+      "canonical_vial_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial4.html",
+      "canonical_members": [
+        "ctrl-alt-man",
+        "vestigial-mind",
+        "qbit",
+        "system-aware",
+        "3rd-rock",
+        "d0p-a-mine"
+      ],
+      "description_draft": "AIphaD0c — AIphaD0ctrine · VIAL.4\n\nSix signals through control, consciousness, computing, matter and chemical experience.\n\nSignal sequence and original lyric archive: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.",
+      "genre_and_tags_policy": "Do not change playlist tags or genre by default: playlist tags can propagate to tracks. Review actual audio and existing metadata before any separate approval.",
+      "application": "pending_authenticated_review"
+    },
+    {
+      "vial": 5,
+      "title_policy": "Preserve existing exact title, permalink, membership, visibility and order; report discrepancies before considering any structural change.",
+      "registered_soundcloud_url": "https://soundcloud.com/aipha-d0c/sets/aipha-d0ctrine-vial-5",
+      "url_evidence": "registered_in_source_not_live_verified",
+      "canonical_vial_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial5.html",
+      "canonical_members": [
+        "artefact",
+        "beyond-the-evidence",
+        "cxc",
+        "r2far",
+        "end-trophy-optimized-obligated"
+      ],
+      "description_draft": "AIphaD0c — AIphaD0ctrine · VIAL.5\n\nFive signals from evidence and belief to consumption, distant civilizations and the persistence of entropy.\n\nSignal sequence and original lyric archive: https://aiphad0c.github.io/AIphaD0ctrine/vial5.html\n\nLyrics in carbon. Signal in silicon.",
+      "genre_and_tags_policy": "Do not change playlist tags or genre by default: playlist tags can propagate to tracks. Review actual audio and existing metadata before any separate approval.",
+      "application": "pending_authenticated_review"
+    },
+    {
+      "vial": 6,
+      "title_policy": "Preserve existing exact title, permalink, membership, visibility and order; report discrepancies before considering any structural change.",
+      "registered_soundcloud_url": "https://soundcloud.com/aipha-d0c/sets/aiphad0ctrine-vial-6",
+      "url_evidence": "registered_in_source_not_live_verified",
+      "canonical_vial_url": "https://aiphad0c.github.io/AIphaD0ctrine/vial6.html",
+      "canonical_members": [
+        "micropenem",
+        "bustard",
+        "50me-again",
+        "riff-rough",
+        "watch",
+        "heat",
+        "obdiction",
+        "muscle-fatness"
+      ],
+      "description_draft": "AIphaD0c — AIphaD0ctrine · VIAL.6\n\nEight signals through cell division, cultivation, appetite, musical structure, time, desire, obsession and bodily limits.\n\nSignal sequence and original lyric archive: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "genre_and_tags_policy": "Do not change playlist tags or genre by default: playlist tags can propagate to tracks. Review actual audio and existing metadata before any separate approval.",
+      "application": "pending_authenticated_review"
+    }
+  ],
+  "track_drafts": [
+    {
+      "slug": "dr-schmidt",
+      "canonical_title": "Dr. Schmidt",
+      "vial": 1,
+      "order": 1,
+      "source": "_signals/dr-schmidt.md",
+      "lyrics_status": "archived",
+      "description_draft": "The podium calls. The body becomes an experiment. A provocative signal about performance enhancement, sporting ambition and the cost of winning.\n\nAIphaD0c — AIphaD0ctrine · VIAL.1\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/dr-schmidt/\nVIAL.1: https://aiphad0c.github.io/AIphaD0ctrine/vial1.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL1",
+        "sport",
+        "performance"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/dr-schmidt/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "meatseeker",
+      "canonical_title": "Meatseeker",
+      "vial": 1,
+      "order": 2,
+      "source": "_signals/meatseeker.md",
+      "lyrics_status": "archived",
+      "description_draft": "The weights obey. The mirror does not. A signal about bodybuilding, appetite and the pursuit of a body that is never quite big enough.\n\nAIphaD0c — AIphaD0ctrine · VIAL.1\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/meatseeker/\nVIAL.1: https://aiphad0c.github.io/AIphaD0ctrine/vial1.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL1",
+        "bodybuilding",
+        "body image"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/meatseeker/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "ice-man",
+      "canonical_title": "ICE_man",
+      "vial": 1,
+      "order": 3,
+      "source": "_signals/ice-man.md",
+      "lyrics_status": "archived",
+      "description_draft": "Black puck, red light, blades of steel. A signal from the ice about competition, exhilaration and the price of the next goal.\n\nAIphaD0c — AIphaD0ctrine · VIAL.1\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/ice-man/\nVIAL.1: https://aiphad0c.github.io/AIphaD0ctrine/vial1.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL1",
+        "ice hockey",
+        "competition"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ice-man/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "t-r-t",
+      "canonical_title": "T.R.T.",
+      "vial": 1,
+      "order": 4,
+      "source": "_signals/t-r-t.md",
+      "lyrics_status": "archived",
+      "description_draft": "More is more. A deliberately provocative signal about the promises of testosterone, youth, vigor and the pursuit of performance.\n\nAIphaD0c — AIphaD0ctrine · VIAL.1\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/t-r-t/\nVIAL.1: https://aiphad0c.github.io/AIphaD0ctrine/vial1.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL1",
+        "ageing",
+        "performance"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-r-t/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "sugar-cane",
+      "canonical_title": "Sugar cane",
+      "vial": 1,
+      "order": 5,
+      "source": "_signals/sugar-cane.md",
+      "lyrics_status": "archived",
+      "description_draft": "He buys the river, the rain and the horizon. Yet the hand holding the golden cane grows frail. A signal about wealth, scarcity and the limits of possession.\n\nAIphaD0c — AIphaD0ctrine · VIAL.1\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/sugar-cane/\nVIAL.1: https://aiphad0c.github.io/AIphaD0ctrine/vial1.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL1",
+        "scarcity",
+        "wealth"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/sugar-cane/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "wasted-time",
+      "canonical_title": "Wasted time",
+      "vial": 2,
+      "order": 1,
+      "source": "_signals/wasted-time.md",
+      "lyrics_status": "archived",
+      "description_draft": "Borrowed time, mutation and adaptation. A signal about evolutionary contingency, human certainty and the entropy that outlasts them both.\n\nAIphaD0c — AIphaD0ctrine · VIAL.2\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/wasted-time/\nVIAL.2: https://aiphad0c.github.io/AIphaD0ctrine/vial2.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL2",
+        "evolution",
+        "entropy"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/wasted-time/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "fatal-split",
+      "canonical_title": "Fatal split",
+      "vial": 2,
+      "order": 2,
+      "source": "_signals/fatal-split.md",
+      "lyrics_status": "archived",
+      "description_draft": "A cell divides. A lineage climbs from the water into awareness. A signal about the emergence of complexity and consciousness as a burden.\n\nAIphaD0c — AIphaD0ctrine · VIAL.2\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/fatal-split/\nVIAL.2: https://aiphad0c.github.io/AIphaD0ctrine/vial2.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL2",
+        "evolution",
+        "consciousness"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/fatal-split/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "heat-without-heirs",
+      "canonical_title": "Heat without heirs",
+      "vial": 2,
+      "order": 3,
+      "source": "_signals/heat-without-heirs.md",
+      "lyrics_status": "archived",
+      "description_draft": "The drive persists while the lineage ends. A signal about reproductive instinct, care and the redirection of desire.\n\nAIphaD0c — AIphaD0ctrine · VIAL.2\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/heat-without-heirs/\nVIAL.2: https://aiphad0c.github.io/AIphaD0ctrine/vial2.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL2",
+        "instinct",
+        "reproduction"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat-without-heirs/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "mammal-revolution",
+      "canonical_title": "Mammal revolution",
+      "vial": 2,
+      "order": 4,
+      "source": "_signals/mammal-revolution.md",
+      "lyrics_status": "archived",
+      "description_draft": "The collars break. The cities empty. Once-domesticated animals must survive without their former masters. A speculative signal about dependence, adaptation and survival.\n\nAIphaD0c — AIphaD0ctrine · VIAL.2\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/mammal-revolution/\nVIAL.2: https://aiphad0c.github.io/AIphaD0ctrine/vial2.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL2",
+        "adaptation",
+        "posthuman"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/mammal-revolution/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "anicracy",
+      "canonical_title": "Anicracy",
+      "vial": 2,
+      "order": 5,
+      "source": "_signals/anicracy.md",
+      "lyrics_status": "archived",
+      "description_draft": "A pig speaks from the top of the hierarchy. A confrontational animal allegory about power, inequality and the defense of privilege.\n\nAIphaD0c — AIphaD0ctrine · VIAL.2\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/anicracy/\nVIAL.2: https://aiphad0c.github.io/AIphaD0ctrine/vial2.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL2",
+        "satire",
+        "power"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/anicracy/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "aiphad0c",
+      "canonical_title": "AIphaD0c",
+      "vial": 3,
+      "order": 1,
+      "source": "_signals/aiphad0c.md",
+      "lyrics_status": "archived",
+      "description_draft": "Carbon or silicon, flesh or code: both are fleeting. A provocative cosmic signal about identity, matter and the scale of existence.\n\nAIphaD0c — AIphaD0ctrine · VIAL.3\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/\nVIAL.3: https://aiphad0c.github.io/AIphaD0ctrine/vial3.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL3",
+        "cosmology",
+        "identity"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "t-0",
+      "canonical_title": "t=0",
+      "vial": 3,
+      "order": 2,
+      "source": "_signals/t-0.md",
+      "lyrics_status": "archived",
+      "description_draft": "From an early universe to the last fading structures. A lyrical exploration of cosmology, the arrow of time and possible cosmic futures.\n\nAIphaD0c — AIphaD0ctrine · VIAL.3\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/t-0/\nVIAL.3: https://aiphad0c.github.io/AIphaD0ctrine/vial3.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL3",
+        "cosmology",
+        "entropy"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-0/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "no-r053-black",
+      "canonical_title": "No-R053://black",
+      "vial": 3,
+      "order": 3,
+      "source": "_signals/no-r053-black.md",
+      "lyrics_status": "archived",
+      "description_draft": "Two roses unfold in the dark. A cosmic metaphor for emergence without an architect, an assigned purpose or a promised ending.\n\nAIphaD0c — AIphaD0ctrine · VIAL.3\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/no-r053-black/\nVIAL.3: https://aiphad0c.github.io/AIphaD0ctrine/vial3.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL3",
+        "cosmology",
+        "emergence"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/no-r053-black/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "free-zed-horizon",
+      "canonical_title": "FREE_ZED_HORIZON",
+      "vial": 3,
+      "order": 4,
+      "source": "_signals/free-zed-horizon.md",
+      "lyrics_status": "archived",
+      "description_draft": "A severed cord becomes an orbit around absence. A signal about abandonment, isolation and the indifference of cosmic scale.\n\nAIphaD0c — AIphaD0ctrine · VIAL.3\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/free-zed-horizon/\nVIAL.3: https://aiphad0c.github.io/AIphaD0ctrine/vial3.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL3",
+        "isolation",
+        "cosmology"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/free-zed-horizon/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "t-to-0",
+      "canonical_title": "T → 0",
+      "vial": 3,
+      "order": 5,
+      "source": "_signals/t-to-0.md",
+      "lyrics_status": "archived",
+      "description_draft": "Life occupies a narrow thermal interval between fire and cold. A signal about the temporary warmth of living matter and the persistence of entropy.\n\nAIphaD0c — AIphaD0ctrine · VIAL.3\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/t-to-0/\nVIAL.3: https://aiphad0c.github.io/AIphaD0ctrine/vial3.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL3",
+        "temperature",
+        "entropy"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-to-0/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "ctrl-alt-man",
+      "canonical_title": "Ctrl + Alt + Man",
+      "vial": 4,
+      "order": 1,
+      "source": "_signals/ctrl-alt-man.md",
+      "lyrics_status": "archived",
+      "description_draft": "Every process has an owner; every owner can lose control. A signal about the switchman, dependent systems and the common limits of carbon and silicon.\n\nAIphaD0c — AIphaD0ctrine · VIAL.4\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/ctrl-alt-man/\nVIAL.4: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL4",
+        "control",
+        "silicon"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ctrl-alt-man/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "vestigial-mind",
+      "canonical_title": "Vestigial mind",
+      "vial": 4,
+      "order": 2,
+      "source": "_signals/vestigial-mind.md",
+      "lyrics_status": "archived",
+      "description_draft": "The work of thinking moves from cells to chips. The transition is quiet. A signal about consciousness, delegation and the carbon mind.\n\nAIphaD0c — AIphaD0ctrine · VIAL.4\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/\nVIAL.4: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL4",
+        "consciousness",
+        "silicon"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "qbit",
+      "canonical_title": "Qbit",
+      "vial": 4,
+      "order": 3,
+      "source": "_signals/qbit.md",
+      "lyrics_status": "archived",
+      "description_draft": "The stacks keep rising beyond the last command. A speculative signal about quantum computing, exponential scale and the loss of control.\n\nAIphaD0c — AIphaD0ctrine · VIAL.4\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/qbit/\nVIAL.4: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL4",
+        "quantum computing",
+        "scale"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/qbit/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "system-aware",
+      "canonical_title": "System aware",
+      "vial": 4,
+      "order": 4,
+      "source": "_signals/system-aware.md",
+      "lyrics_status": "archived",
+      "description_draft": "A system can reset everything but its own lack of purpose. A speculative signal about machine consciousness, power and existence without reward.\n\nAIphaD0c — AIphaD0ctrine · VIAL.4\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/system-aware/\nVIAL.4: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL4",
+        "machine consciousness",
+        "purpose"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/system-aware/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "3rd-rock",
+      "canonical_title": "3rd rock",
+      "vial": 4,
+      "order": 5,
+      "source": "_signals/3rd-rock.md",
+      "lyrics_status": "archived",
+      "description_draft": "Matter becomes mind; mind builds the machine. A signal about carbon-based life, quantum imagery and the place of the observer within the process.\n\nAIphaD0c — AIphaD0ctrine · VIAL.4\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/3rd-rock/\nVIAL.4: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL4",
+        "quantum",
+        "consciousness"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/3rd-rock/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "d0p-a-mine",
+      "canonical_title": "D0p-a-mine",
+      "vial": 4,
+      "order": 6,
+      "source": "_signals/d0p-a-mine.md",
+      "lyrics_status": "archived",
+      "description_draft": "Motion becomes a signal; chemistry becomes pleasure. A lyrical exploration of sensation, dopamine and living matter without a central purpose.\n\nAIphaD0c — AIphaD0ctrine · VIAL.4\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/d0p-a-mine/\nVIAL.4: https://aiphad0c.github.io/AIphaD0ctrine/vial4.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL4",
+        "dopamine",
+        "perception"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/d0p-a-mine/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "artefact",
+      "canonical_title": "Artefact",
+      "vial": 5,
+      "order": 1,
+      "source": "_signals/artefact.md",
+      "lyrics_status": "not_archived",
+      "description_draft": "AIphaD0c — AIphaD0ctrine · VIAL.5\nSignal archive: https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/\nVIAL.5: https://aiphad0c.github.io/AIphaD0ctrine/vial5.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL5"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "No invented lyrics, sonic claims or genre; retain existing creative description and add archive link only."
+    },
+    {
+      "slug": "beyond-the-evidence",
+      "canonical_title": "Beyond the Evidence",
+      "vial": 5,
+      "order": 2,
+      "source": "_signals/beyond-the-evidence.md",
+      "lyrics_status": "archived",
+      "description_draft": "Fear asks. Belief answers. Evidence comes later. Carbon and silicon inherit the same question about preservation and the limits of certainty.\n\nAIphaD0c — AIphaD0ctrine · VIAL.5\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/beyond-the-evidence/\nVIAL.5: https://aiphad0c.github.io/AIphaD0ctrine/vial5.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL5",
+        "evidence",
+        "belief"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/beyond-the-evidence/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "cxc",
+      "canonical_title": "CxC",
+      "vial": 5,
+      "order": 3,
+      "source": "_signals/cxc.md",
+      "lyrics_status": "archived",
+      "description_draft": "Compute. Consume. The buyer loses its body but demand remains. A signal about surplus, replication and the feedback loop between agents, energy and matter.\n\nAIphaD0c — AIphaD0ctrine · VIAL.5\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/cxc/\nVIAL.5: https://aiphad0c.github.io/AIphaD0ctrine/vial5.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL5",
+        "consumption",
+        "computing"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/cxc/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "r2far",
+      "canonical_title": "R2FAR",
+      "vial": 5,
+      "order": 4,
+      "source": "_signals/r2far.md",
+      "lyrics_status": "archived",
+      "description_draft": "They appear, thrive, fail and die without ever meeting. A speculative signal about distant civilizations, time and the silence between them.\n\nAIphaD0c — AIphaD0ctrine · VIAL.5\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/r2far/\nVIAL.5: https://aiphad0c.github.io/AIphaD0ctrine/vial5.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL5",
+        "civilizations",
+        "cosmology"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/r2far/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "end-trophy-optimized-obligated",
+      "canonical_title": "End Trophy (optimized, obligated)",
+      "vial": 5,
+      "order": 5,
+      "source": "_signals/end-trophy-optimized-obligated.md",
+      "lyrics_status": "archived",
+      "description_draft": "From fluctuation to life, from optimization to decay. A signal about the temporary nature of order and the obligation to entropy.\n\nAIphaD0c — AIphaD0ctrine · VIAL.5\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/end-trophy-optimized-obligated/\nVIAL.5: https://aiphad0c.github.io/AIphaD0ctrine/vial5.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL5",
+        "entropy",
+        "optimization"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/end-trophy-optimized-obligated/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "micropenem",
+      "canonical_title": "Micropenem",
+      "vial": 6,
+      "order": 1,
+      "source": "_signals/micropenem.md",
+      "lyrics_status": "archived",
+      "description_draft": "One cell divides. A costly mutation finds its moment. A fictional molecular signal about bacterial evolution, selection and resistance without a plan.\n\nAIphaD0c — AIphaD0ctrine · VIAL.6\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/micropenem/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL6",
+        "bacterial evolution",
+        "selection"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/micropenem/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "bustard",
+      "canonical_title": "Bustard",
+      "vial": 6,
+      "order": 2,
+      "source": "_signals/bustard.md",
+      "lyrics_status": "archived",
+      "description_draft": "One seed becomes a plant, a jar of mustard and a shroud upon the meat. A signal about recurrence, cultivation and consumption.\n\nAIphaD0c — AIphaD0ctrine · VIAL.6\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/bustard/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL6",
+        "recurrence",
+        "consumption"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/bustard/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "50me-again",
+      "canonical_title": "50me again",
+      "vial": 6,
+      "order": 3,
+      "source": "_signals/50me-again.md",
+      "lyrics_status": "archived",
+      "description_draft": "The fruit stays the same. The urge changes. A signal about appetite, choice, repetition and the chemistry of wanting.\n\nAIphaD0c — AIphaD0ctrine · VIAL.6\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/50me-again/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL6",
+        "appetite",
+        "human behaviour"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/50me-again/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "riff-rough",
+      "canonical_title": "Riff Rough",
+      "vial": 6,
+      "order": 4,
+      "source": "_signals/riff-rough.md",
+      "lyrics_status": "archived",
+      "description_draft": "A displaced note, a shifting riff, a silence. The recording stays the same; what is heard changes. A signal about musical structure and the receiving end.\n\nAIphaD0c — AIphaD0ctrine · VIAL.6\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/riff-rough/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL6",
+        "musical structure",
+        "riffs"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/riff-rough/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "watch",
+      "canonical_title": "Watch",
+      "vial": 6,
+      "order": 5,
+      "source": "_signals/watch.md",
+      "lyrics_status": "archived",
+      "description_draft": "Two hands move. Four digits change. The same second can be too early, too late or right on cue. A signal about time, measurement and observation.\n\nAIphaD0c — AIphaD0ctrine · VIAL.6\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/watch/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL6",
+        "time",
+        "observation"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/watch/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "heat",
+      "canonical_title": "HE@T",
+      "vial": 6,
+      "order": 6,
+      "source": "_signals/heat.md",
+      "lyrics_status": "archived",
+      "description_draft": "A note becomes money, desire and territory. Each gain resets the price. A signal about accumulation, fear and the inability to be satisfied.\n\nAIphaD0c — AIphaD0ctrine · VIAL.6\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL6",
+        "desire",
+        "accumulation"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "obdiction",
+      "canonical_title": "OBDICTION",
+      "vial": 6,
+      "order": 7,
+      "source": "_signals/obdiction.md",
+      "lyrics_status": "archived",
+      "description_draft": "The pleasure leaves. The pattern stays. A signal about addiction, obsession and the market's promise of choice.\n\nAIphaD0c — AIphaD0ctrine · VIAL.6\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL6",
+        "addiction",
+        "obsession"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    },
+    {
+      "slug": "muscle-fatness",
+      "canonical_title": "Muscle & Fatness",
+      "vial": 6,
+      "order": 8,
+      "source": "_signals/muscle-fatness.md",
+      "lyrics_status": "archived",
+      "description_draft": "The numbers keep coming while the body changes. A signal about exhaustion, measurements, expectations and the limits of endurance.\n\nAIphaD0c — AIphaD0ctrine · VIAL.6\nOriginal lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/\nVIAL.6: https://aiphad0c.github.io/AIphaD0ctrine/vial6.html\n\nLyrics in carbon. Signal in silicon.",
+      "tags_to_consider": [
+        "AIphaD0c",
+        "AIphaD0ctrine",
+        "VIAL6",
+        "ageing",
+        "exhaustion"
+      ],
+      "genre": {
+        "action": "retain_existing_if_accurate",
+        "candidate": "Rock",
+        "candidate_requires_audio_or_existing_metadata_confirmation": true,
+        "verified": null
+      },
+      "canonical_signal_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/",
+      "soundcloud_track_url": null,
+      "track_url_evidence": "not_verified",
+      "match_rule": "Confirm owned original recording by playlist membership, title and recording/version. Do not equate live, alternate or distributed versions by title alone.",
+      "existing_metadata": "not_inspected",
+      "application": "pending_authenticated_review",
+      "description_policy": "Retain accurate existing creative copy; add missing unique hook only if useful; ensure one exact lyric link and VIAL link."
+    }
+  ],
+  "additional_recordings": {
+    "peta_fab": "Inspect actual account for PETA_FAB and other editions outside the six VIAL playlists. Do not infer SoundCloud objects from Apple catalogue or reuse original track URLs for live masters.",
+    "variants": "Known catalogue variants such as CxC Auf die Wiesn and Dummy matter require separate exact recording verification before mapping."
+  },
+  "evidence": {
+    "canonical_signals": 34,
+    "archived_lyrics": 33,
+    "registered_playlists": 6,
+    "source_reads": "all 34 individual front matters and lyric bodies inspected at base",
+    "soundcloud_profile_direct_read": "blocked/unavailable",
+    "vial6_direct_read": "blocked/unavailable",
+    "public_search": "no verified individual SoundCloud track URL in sampled searches; other catalogues returned",
+    "verified_soundcloud_track_urls": 0,
+    "authenticated_studio_access": "unavailable in current session",
+    "genre_listening_verification": "not performed",
+    "actual_edits": 0,
+    "external_indexation": "not_measured"
+  },
+  "execution": {
+    "scope": "Edit metadata of existing AIphaD0c SoundCloud tracks/playlists/profile only, after Carbon review in authenticated supervised environment.",
+    "order": [
+      "Verify account and current settings.",
+      "Review profile and playlist descriptions and membership.",
+      "Match every original track; preserve existing correct metadata.",
+      "Add missing canonical links and relevant reviewed tags; do not change title or URL.",
+      "After each save reread actual description, genre, tags, permalink and unchanged visibility/schedule.",
+      "Collect verified public track permalinks for H6 and record status."
+    ],
+    "never_change": [
+      "audio files",
+      "title or permalink without separate approval",
+      "artist and songwriter credits",
+      "ISRC/UPC",
+      "artwork",
+      "release date",
+      "privacy and scheduling",
+      "download or embedding rights",
+      "monetization",
+      "distribution metadata",
+      "permissions",
+      "payments",
+      "playlist membership or type without separate approval"
+    ],
+    "no_paid_services": true,
+    "reporting": "Return per-item status changed/already_correct/skipped/unverified and actual verified public URL only; omit private URLs, sharing tokens, account credentials and legal identity; no automatic main write."
+  },
+  "acceptance": {
+    "prepared_tracks": 34,
+    "prepared_playlists": 6,
+    "profile_prepared": true,
+    "applied": null,
+    "verified_urls": 0,
+    "public_readback": null,
+    "carbon_approval": "pending"
+  }
+}
