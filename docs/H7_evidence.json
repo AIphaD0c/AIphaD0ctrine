@@ -1,0 +1,524 @@
+{
+  "schema_version": 1,
+  "phase": "H7",
+  "observed_on": "2026-12-12",
+  "timezone": "Europe/Helsinki",
+  "status": "recheck_complete_with_open_gaps",
+  "review_state": "pending_carbon_review",
+  "audited_revision": "9524d0dd4d771d7ac6204281a450b49a0e953eb1",
+  "baseline": {
+    "phase": "G7",
+    "observed_on": "2026-12-09",
+    "revision": "f15411ca6533acd15f18748e1464f61f9c574a96",
+    "source": "docs/G7_evidence.json",
+    "h0_source": "docs/H0_identity.json"
+  },
+  "methodology": {
+    "reviewer": "AIphaC0d",
+    "independence": "Separate read-only recheck by the same delegated agent; not independent human approval or an external certification.",
+    "browser_context": "Public-facing routes in an existing browser session. Instagram, YouTube, SoundCloud and Spotify exposed owner/signed-in controls; anonymous access was not established. Apple Music showed Sign In.",
+    "sampling": "Five profiles, five registered ordinary YouTube videos, three public SoundCloud track descriptions, the hub, two canonical signal pages, PETA_FAB, search, main/video sitemaps and project/origin robots routes.",
+    "excluded": [
+      "private analytics",
+      "private mastering URLs",
+      "scheduled video identifiers",
+      "distributor account data",
+      "repeated plays or engagement actions"
+    ],
+    "manual_workflow_dispatches": 0,
+    "new_automation_schedules": 0,
+    "external_profile_writes": 0
+  },
+  "merge": {
+    "pr": 74,
+    "merged": true,
+    "merged_by": "AIphaD0c",
+    "merged_at": "2026-12-12T18:36:11Z",
+    "merge_sha": "9524d0dd4d771d7ac6204281a450b49a0e953eb1"
+  },
+  "workflow_runs": [
+    {
+      "name": "CodeQL security scan",
+      "run_id": 49010959603,
+      "event": "push",
+      "head_sha": "9524d0dd4d771d7ac6204281a450b49a0e953eb1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/AIphaD0c/AIphaD0ctrine/actions/runs/49010959603"
+    },
+    {
+      "name": "D1 repository security",
+      "run_id": 49010959593,
+      "event": "push",
+      "head_sha": "9524d0dd4d771d7ac6204281a450b49a0e953eb1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/AIphaD0c/AIphaD0ctrine/actions/runs/49010959593"
+    },
+    {
+      "name": "C3 external signal observations",
+      "run_id": 49010959548,
+      "event": "push",
+      "head_sha": "9524d0dd4d771d7ac6204281a450b49a0e953eb1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/AIphaD0c/AIphaD0ctrine/actions/runs/49010959548"
+    },
+    {
+      "name": "Site build and deployment",
+      "run_id": 49010959532,
+      "event": "push",
+      "head_sha": "9524d0dd4d771d7ac6204281a450b49a0e953eb1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/AIphaD0c/AIphaD0ctrine/actions/runs/49010959532"
+    },
+    {
+      "name": "C1 music link monitor",
+      "run_id": 49010959463,
+      "event": "push",
+      "head_sha": "9524d0dd4d771d7ac6204281a450b49a0e953eb1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/AIphaD0c/AIphaD0ctrine/actions/runs/49010959463"
+    }
+  ],
+  "technical_comparison": {
+    "baseline_revision": "f15411ca6533acd15f18748e1464f61f9c574a96",
+    "current_revision": "9524d0dd4d771d7ac6204281a450b49a0e953eb1",
+    "c1": {
+      "run_id": 49010959463,
+      "job_id": 150749933187,
+      "baseline_registered_links": 8,
+      "current_registered_links": 78,
+      "current_http_200": 78,
+      "confirmed_missing": 0,
+      "first_not_found": 0,
+      "profiles_registered": 5,
+      "profiles_monitored": 2,
+      "profiles_outside_scope": 3,
+      "unregistered_per_track": {
+        "soundcloud": 0,
+        "spotify": 16,
+        "apple_music": 16
+      },
+      "meaning": "70 newly registered per-signal URLs expand existing probe coverage; HTTP reachability is not playback, rights or search-index evidence."
+    },
+    "c2": {
+      "run_id": 49010959532,
+      "job_id": 150749835024,
+      "python_tests": 283,
+      "node_search_tests": 7,
+      "browser_smoke_tests": 1,
+      "audited_pages": 44,
+      "metadata_passed": 44,
+      "sitemap_urls": 46,
+      "technical_verification_sitemap_entries": 2,
+      "canonical_ids_defined_once": 86,
+      "canonical_ids_expected": 86,
+      "static_reachable_pages": 44,
+      "baseline_internal_anchors": 394,
+      "current_internal_anchors": 436,
+      "approved_watch_pages": 0,
+      "errors": 0,
+      "warnings": 0,
+      "python_tests_skipped": 3
+    },
+    "c3": {
+      "run_id": 49010959548,
+      "job_id": 150749887528,
+      "queries_ok": 28,
+      "queries_total": 28,
+      "brave_queries_ok": 25,
+      "brave_queries_total": 25,
+      "catalog_urls": 40,
+      "new_catalog_urls": 0,
+      "baseline_brave_matches": 4,
+      "current_brave_matches": 5,
+      "baseline_owned": 2,
+      "current_owned": 3,
+      "platform_discovery": 2,
+      "independent_candidate": 0,
+      "playlist_candidate": 0,
+      "verified_organic_mentions": "not_automatically_determined",
+      "individual_brave_results_retained": false,
+      "comparability": "Query rotation, language samples, dates and provider state differ; these counts do not measure an H-caused improvement."
+    }
+  },
+  "public_site": [
+    {
+      "url": "https://aiphad0c.github.io/AIphaD0ctrine/",
+      "status": "observed",
+      "checks": [
+        "exact H0 core",
+        "five artist links",
+        "no repository link inside artist-platform list",
+        "expected title and meta description",
+        "self canonical",
+        "MusicGroup JSON-LD"
+      ],
+      "anonymous_status": "not_applicable_no_sign_in_controls"
+    },
+    {
+      "url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/",
+      "status": "observed",
+      "checks": [
+        "AIphaD0c title preserved",
+        "Dummy matter Apple/Spotify destinations present",
+        "SoundCloud original destination present",
+        "stable recording/work IDs",
+        "self canonical"
+      ]
+    },
+    {
+      "url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/",
+      "status": "observed",
+      "checks": [
+        "Instrumental — no lyrics.",
+        "three observed listening destinations"
+      ]
+    },
+    {
+      "url": "https://aiphad0c.github.io/AIphaD0ctrine/search/?q=Artefact",
+      "status": "observed",
+      "checks": [
+        "one matching signal of 34",
+        "Instrumental — no lyrics."
+      ]
+    },
+    {
+      "url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "status": "observed",
+      "checks": [
+        "t<0 instrumental",
+        "nine-entry sequence",
+        "Apple album link",
+        "new Spotify album link",
+        "new SoundCloud playlist link"
+      ]
+    },
+    {
+      "url": "https://aiphad0c.github.io/AIphaD0ctrine/sitemap.xml",
+      "status": "observed",
+      "checks": [
+        "XML route rendered",
+        "canonical signal/hub/VIAL entries visible",
+        "46 URLs reported by same-revision C2; browser XML renderer duplicates source/tree text, so DOM text occurrence count is not used"
+      ]
+    },
+    {
+      "url": "https://aiphad0c.github.io/AIphaD0ctrine/video-sitemap.xml",
+      "status": "observed_empty_urlset",
+      "checks": [
+        "no admitted watch-page entries",
+        "G4 gate not bypassed"
+      ]
+    },
+    {
+      "url": "https://aiphad0c.github.io/AIphaD0ctrine/robots.txt",
+      "status": "observed",
+      "checks": [
+        "User-agent: *",
+        "Allow: /",
+        "canonical main sitemap"
+      ]
+    },
+    {
+      "url": "https://aiphad0c.github.io/robots.txt",
+      "status": "visible_github_pages_404",
+      "checks": [
+        "origin route displays Site not found / 404"
+      ],
+      "limits": "HTTP headers and effective crawler policy were not measured; project robots is not an origin-level substitute."
+    }
+  ],
+  "profiles": {
+    "instagram": {
+      "url": "https://www.instagram.com/aiphad0c/",
+      "baseline": "public read unavailable",
+      "current": "H0 exact first-paragraph bio observed after expansion; hub and PETA_FAB archive/film destinations visible in Links.",
+      "bio_match": true,
+      "canonical_backlink_observed": true,
+      "visible_post_metadata": "Seven reel captions include work/edition context; two image grid items expose descriptive alt text. This is existence/readback, not visual or subtitle quality verification.",
+      "unverified": [
+        "anonymous visibility",
+        "pins",
+        "search-engine eligibility setting",
+        "account privacy/type",
+        "full core in a pinned introduction"
+      ]
+    },
+    "youtube": {
+      "url": "https://youtube.com/@AIphaD0c",
+      "baseline": "public read unavailable; H2 implementation Carbon-attested",
+      "current": "Exact H0 core and approved suffix observed in channel About; canonical archive first and five additional links present.",
+      "bio_match": true,
+      "canonical_backlink_observed": true,
+      "ordinary_videos_rechecked": 5,
+      "scheduled_video_checks": "Not opened or modified. Eight VIAL.6 videos remain gated for 2026-12-18 12:00 Europe/Helsinki.",
+      "unverified": [
+        "anonymous visibility",
+        "playback",
+        "embedding",
+        "first-public UTC timestamps",
+        "thumbnail suitability",
+        "timed captions"
+      ]
+    },
+    "soundcloud": {
+      "url": "https://soundcloud.com/aipha-d0c",
+      "baseline": "public read unavailable; H3 source preparations had null per-track URLs",
+      "current": "Exact H0 core, archive suffix and six web-link labels observed; Artefact, HE@T and t<0 descriptions rechecked.",
+      "bio_match": true,
+      "canonical_backlink_observed": true,
+      "sampled_tracks": [
+        {
+          "url": "https://soundcloud.com/aipha-d0c/artefact",
+          "observed_label": "Signal archive",
+          "target": "https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/",
+          "lyrical_content": "instrumental_no_lyrics"
+        },
+        {
+          "url": "https://soundcloud.com/aipha-d0c/he-2",
+          "observed_title": "He@",
+          "observed_label": "Original lyrics",
+          "target": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/",
+          "vial_target": "https://aiphad0c.github.io/AIphaD0ctrine/vial6.html",
+          "note": "Provider title preserved; canonical work remains HE@T."
+        },
+        {
+          "url": "https://soundcloud.com/aipha-d0c/t-0-peta_fab-wav",
+          "observed_label": "PETA_FAB archive",
+          "target": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+          "lyrical_content": "instrumental_no_lyrics"
+        }
+      ],
+      "unverified": [
+        "anonymous visibility",
+        "all 44 descriptions freshly reopened",
+        "cross-provider master identity",
+        "current lyrics/audio equivalence"
+      ]
+    },
+    "spotify": {
+      "url": "https://open.spotify.com/artist/31WwejLoi7N4CS5YKf4Kl3",
+      "baseline": "matching artist title but body unreadable",
+      "current": "H0 bio, Instagram destination and PETA_FAB Artist Pick independently read back on the public-facing artist page.",
+      "bio_match": true,
+      "instagram_link": "https://instagram.com/aiphad0c/",
+      "artist_pick": {
+        "url": "https://open.spotify.com/album/59hxatOVrOzn6sfArw3WWx",
+        "message": "The signal enters another state."
+      },
+      "public_artist_details_release_count": 11,
+      "unverified": [
+        "anonymous visibility",
+        "complete 28-track reread",
+        "algorithmic reach",
+        "audience change"
+      ],
+      "radio_card": "A native artist-radio card is visible; no distribution or listening effect established."
+    },
+    "apple_music": {
+      "url": "https://music.apple.com/fi/artist/aiphad0c/6777230412",
+      "baseline": "matching catalogue and PETA_FAB visible",
+      "current": "Matching artist, nine-song PETA_FAB latest release and Vial.4/Vial.5 categories visible in FI storefront.",
+      "signed_out_controls_visible": true,
+      "biography": "Preserved by H5 decision; not independently rendered in this web view.",
+      "spotlight": {
+        "state": "saved_in_H5_not_yet_publicly_verified",
+        "starts": "2026-12-13T00:00:00+02:00",
+        "ends": "2027-01-13T00:00:00+02:00",
+        "observed_on": "2026-12-12"
+      },
+      "canonical_backlink_observed": false,
+      "canonical_backlink_status": "No canonical website link observed in this supported public web view; not a claim that the service lacks such a field."
+    }
+  },
+  "video_metadata": [
+    {
+      "url": "https://www.youtube.com/watch?v=EaEXF8k1bgE",
+      "title": "AIphaD0c — PETA_FAB | Full concert film",
+      "targets": [
+        "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/"
+      ],
+      "note": "Description/chapter list read back; chapter timing and credits not independently audited.",
+      "evidence_scope": "public-facing title, expanded description and decoded canonical link target only",
+      "playback_verified": false,
+      "embedding_verified": false,
+      "g4_admitted": false
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=AftiRNltZ4c",
+      "title": "t_before_0",
+      "targets": [
+        "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/"
+      ],
+      "note": "Existing provider title retained; description explicitly instrumental.",
+      "evidence_scope": "public-facing title, expanded description and decoded canonical link target only",
+      "playback_verified": false,
+      "embedding_verified": false,
+      "g4_admitted": false
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=mSGvcUKulP4",
+      "title": "AIphaD0c — Qbit | VIAL.4",
+      "targets": [
+        "https://aiphad0c.github.io/AIphaD0ctrine/signals/qbit/",
+        "https://aiphad0c.github.io/AIphaD0ctrine/vial4.html"
+      ],
+      "evidence_scope": "public-facing title, expanded description and decoded canonical link target only",
+      "playback_verified": false,
+      "embedding_verified": false,
+      "g4_admitted": false
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=uQvqLIznN5U",
+      "title": "AIphaD0c — Vestigial mind | VIAL.4",
+      "targets": [
+        "https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/",
+        "https://aiphad0c.github.io/AIphaD0ctrine/vial4.html"
+      ],
+      "evidence_scope": "public-facing title, expanded description and decoded canonical link target only",
+      "playback_verified": false,
+      "embedding_verified": false,
+      "g4_admitted": false
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ZewPP_gYWE0",
+      "title": "System aware — AIphaD0c | VIAL.4 (Music Video)",
+      "targets": [
+        "https://aiphad0c.github.io/AIphaD0ctrine/signals/system-aware/"
+      ],
+      "evidence_scope": "public-facing title, expanded description and decoded canonical link target only",
+      "playback_verified": false,
+      "embedding_verified": false,
+      "g4_admitted": false
+    }
+  ],
+  "manual_search": {
+    "observed_on": "2026-12-12",
+    "queries": [
+      "\"AIphaD0c\"",
+      "\"AIphaD0ctrine\"",
+      "\"AIphaD0c\" \"PETA_FAB\"",
+      "site:aiphad0c.github.io/AIphaD0ctrine \"Artefact\"",
+      "\"AIphaD0c\" \"Artefact\"",
+      "\"AIphaD0c\" \"Micropenem\"",
+      "\"AIphaD0c\" review"
+    ],
+    "method": "Two available manual web-search engines; no exact location/rank or Google/Bing index measurement. Queries returned pooled bounded result samples.",
+    "observations": [
+      "Existing catalogue results from Qobuz, Amazon Music and a Taiwan catalogue appeared.",
+      "No canonical archive page or verified independent review/playlist addition was established in this sample.",
+      "Unrelated near-name results were excluded; no absence or ranking claim."
+    ],
+    "examples": [
+      {
+        "url": "https://www.qobuz.com/ca-en/album/vial4-aiphad0c/myu95bcthq17t",
+        "classification": "catalogue_presence",
+        "direct_page_read": true
+      },
+      {
+        "url": "https://music.amazon.com.au/albums/B0HBCVS37P",
+        "classification": "catalogue_presence",
+        "direct_page_read": true
+      },
+      {
+        "url": "https://song.corp.com.tw/searchMV.aspx?keyword=AIphaD0c",
+        "classification": "catalogue_search_listing",
+        "direct_page_read": false
+      }
+    ],
+    "indexation": "not_measured",
+    "causal_h_impact": "not_established",
+    "verified_new_independent_resonance": "none_confirmed_in_bounded_sample"
+  },
+  "monitoring_followup": {
+    "latest_completed_c45": {
+      "run_id": 48884513758,
+      "head_sha": "130ac1561a1e0ff687274302707a9d16cd2effd8",
+      "diagnostic_run_id": 48878342105,
+      "stage_revision_relations": "C4.1–C4.4 same_revision in that historical report",
+      "source_runs": {
+        "c1": 48871579887,
+        "c2": 48726560141,
+        "c3": 48874131380
+      },
+      "same_revision_sources": 3
+    },
+    "interpretation": "A later normal cycle selected its matching C4.1 and three same-revision sources. Original G7 selection anomaly not explained; this report is historical relative to H6. Current-revision C4.1/C4.5 closure not observed.",
+    "issue_58": {
+      "state": "open",
+      "title": "[C4.4] Review c3.musicbrainz.coverage",
+      "latest_current_c3_coverage": "all 28 provider queries successful; no present outage established",
+      "closure": "not_changed"
+    },
+    "github_homepage_field": null
+  },
+  "acceptance_dimensions": {
+    "content_implementation": "observed_in_sample",
+    "public_facing_visibility": "observed_in_existing_session_with_limits",
+    "actual_indexation": "not_measured",
+    "algorithmic_reach": "not_measured",
+    "independent_resonance": "no_new_verified_event_in_sample"
+  },
+  "open_items": [
+    {
+      "id": "H7-A",
+      "status": "open",
+      "owner": "Carbon / future review",
+      "action": "Recheck Apple Spotlight after 13 December 2026 00:00 Europe/Helsinki; saved configuration is not public visibility."
+    },
+    {
+      "id": "H7-B",
+      "status": "open",
+      "owner": "Carbon / future review",
+      "action": "After 18 December 2026 12:00 Europe/Helsinki, verify VIAL.6 public output and preserve G4 admission requirements. Do not publish early."
+    },
+    {
+      "id": "H7-C",
+      "status": "open",
+      "owner": "Carbon",
+      "action": "Actual indexation and changes in search performance require an authorized Search Console/Bing Webmaster measurement or dated controlled public comparisons."
+    },
+    {
+      "id": "H7-D",
+      "status": "open",
+      "owner": "Carbon / future review",
+      "action": "Review first-public UTC timestamps, playback, embedding and thumbnails for ordinary video candidates before any G4 admission."
+    },
+    {
+      "id": "H7-E",
+      "status": "partial",
+      "owner": "Silicon review",
+      "action": "Observe the next normal C4.1/C4.5 cycle on the resulting revision; retain original G7 run-selection anomaly as unexplained until reproduced."
+    },
+    {
+      "id": "H7-F",
+      "status": "open",
+      "owner": "Carbon",
+      "action": "GitHub About Website remains unset; Instagram pins and public-search setting remain unverified. Any edits require their own scoped implementation."
+    },
+    {
+      "id": "H7-G",
+      "status": "open",
+      "owner": "Carbon",
+      "action": "Effective origin robots/HTTP headers, server bypass and D3 environment controls remain unverified; H7 does not change policy."
+    },
+    {
+      "id": "H7-H",
+      "status": "open",
+      "owner": "Carbon / existing monitoring",
+      "action": "No independent organic gain is established. Continue the existing monitoring, without new schedules, paid promotion or synthetic engagement."
+    }
+  ],
+  "privacy": {
+    "private_identity_included": false,
+    "private_analytics_included": false,
+    "private_urls_included": false,
+    "scheduled_video_ids_included": false,
+    "individual_brave_results_included": false
+  },
+  "conclusion": "Editorial coherence and technical linkage are evidenced. Search-index coverage, audience growth, algorithmic reach and independent resonance are not demonstrated by this recheck."
+}
