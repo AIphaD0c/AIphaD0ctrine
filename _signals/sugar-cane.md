@@ -4,6 +4,9 @@ vial: 1
 order: 5
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/sugar-cane"
+spotify_url: "https://open.spotify.com/track/32ZRomAYIfPDpjAmnQ34Il"
+apple_music_url: "https://music.apple.com/fi/song/sugar-cane/6783307673"
 ---
 
 Old man sitting in a silo  

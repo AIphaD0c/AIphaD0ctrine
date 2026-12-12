@@ -1,6 +1,6 @@
-# H6 — Cross-platform map and metadata proposals
+# H6 — Cross-platform links and instrumental metadata
 
-Prepared for Carbon review, 2026-12-12. Base `130ac1561a1e0ff687274302707a9d16cd2effd8`.
+Approved by Carbon and applied in the review branch, 2026-12-12. Base `130ac1561a1e0ff687274302707a9d16cd2effd8`.
 
 ## Outcome
 
@@ -8,7 +8,7 @@ The map separates 34 canonical signals, nine PETA_FAB manifestations and CxC Auf
 
 Release membership and edition correspondence are supported by artist identity, sequence and exact track IDs. Cross-carrier master identity and correspondence between current archived lyrics and historical audio remain unverified. These are catalogue associations, not sameAs assertions. No ISRC, UPC, duration, rights or release metadata is invented.
 
-No canonical source, lyrics, rendered page, JSON-LD or provider account is changed by this PR. No consumer automatically applies either JSON file. The patch plan proposes 70 currently absent listening-link fields for explicit recording/lyric review, one truthful Artefact label correction and two additional source-link proposals. Merging this documentation does not authorize or execute them.
+Carbon approved the H6 changes and confirmed Artefact and t<0 have no lyrics. This branch adds 70 observed listening links to 34 canonical source files, adds PETA_FAB carrier links and cleans the VIAL.1 playlist URL. Artefact now has `lyrics_status: instrumental`; signal pages, VIAL pages and search distinguish an instrumental from missing archived words. The existing t<0 instrumental intro remains intact. Artefact’s SoundCloud description was saved and publicly checked with the label Signal archive. Repository changes take effect after Carbon merges and the site deploys. No consumer automatically applies either JSON file.
 
 ## Evidence
 
@@ -60,7 +60,7 @@ The evidence is a dated synthesis of the same supervised browser sessions, not a
 | 6 | [OBDICTION](https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/) | [link](https://soundcloud.com/aipha-d0c/obdiction) | — | — |
 | 6 | [Muscle & Fatness](https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/) | [link](https://soundcloud.com/aipha-d0c/m-f) | — | — |
 
-A dash means no corresponding published entry was observed in the H4/H5 catalogue; it is not evidence that the work is unavailable everywhere. Artefact has no archived lyrics. CxC requires particular review against its current canonical text.
+A dash means no corresponding published entry was observed in the H4/H5 catalogue; it is not evidence that the work is unavailable everywhere. Carbon confirmed Artefact is instrumental and has no lyrics. CxC requires particular review against its current canonical text.
 
 ## PETA_FAB and other editions
 
@@ -79,17 +79,18 @@ A dash means no corresponding published entry was observed in the H4/H5 catalogu
 
 PETA_FAB work references follow the existing G3 source; its recording IDs remain distinct from original recordings. The map keeps Waisted Time in PETA_FAB and Wasted time in the original catalogue. Dummy matter links are listed under the canonical AIphaD0c signal, using Carbon-attested alias evidence; its Spotify/Apple release and track IDs remain unchanged. CxC Auf die Wiesn does not inherit the original recording ID.
 
-## Review plan and gaps
+## Applied changes and remaining limits
 
-- `H6_metadata_patches.json` lists exact proposed fields, values and expected source blob SHAs. Every proposal remains unapplied and requires Carbon review; current lyrics/audio equivalence is not silently promoted to verified.
-- Artefact: replace the SoundCloud label Original lyrics with Signal archive after inspecting the current description. The destination itself remains the valid canonical page.
-- PETA_FAB: propose observed Spotify album and SoundCloud playlist links alongside its registered Apple album; retain the nine original-work references.
-- VIAL.1: propose removing tracking parameters from its already verified SoundCloud playlist URL.
+- `H6_metadata_patches.json` records the 70 approved fields, their baseline source pins and their application in the review branch. The map pins the resulting source blobs; approval does not establish current lyrics/audio or master equivalence.
+- Artefact: the SoundCloud label Original lyrics was replaced with Signal archive and verified in expanded public Details. Its canonical archive destination is unchanged.
+- PETA_FAB: observed Spotify album and SoundCloud playlist links were added alongside its registered Apple album; all nine work references remain intact.
+- VIAL.1: sharing/tracking query parameters were removed from the verified SoundCloud playlist URL.
+- Artefact and t<0 are explicitly recorded as instrumentals with no lyrics. The catalogue validator rejects a lyric body on an instrumental; page and search rendering use “Instrumental — no lyrics.” for Artefact.
 - Vial.4 is classified as an Apple album and Spotify EP. Both have six tracks. This difference alone does not establish a distributor error.
 - The Apple PETA_FAB Spotlight was saved for 13 December 2026 through 13 January 2027 at midnight Europe/Helsinki. Public display was not yet observed.
 - The G4 admission gate stays unchanged. Registered ordinary video links have source-only evidence, no admitted watch records. Scheduled video IDs are intentionally excluded; time passing is not playback evidence.
-- Source and provider titles, lyrics, audio, artwork, dates, schedules, credits, permissions, policy and CI workflows are untouched. No new provider API/probe, budget or automatic task is introduced.
+- Titles, lyric bodies, audio, artwork, dates, schedules, credits, permissions, policy and CI workflows are untouched. No new provider probe, budget or automatic task is introduced.
 
 ## Validation
 
-Run `python3 scripts/validate_h6_cross_platform_map.py` for offline identity, edition, provenance, source-pin, URL, count and no-auto-apply checks. This validates the review artefacts; it does not prove playback, master equivalence, indexation or platform reach. A site build is not needed to render these docs-only proposals; normal required repository checks still apply before Carbon merge.
+Run `python3 scripts/validate_h6_cross_platform_map.py` for offline identity, edition, provenance, source-pin, URL, count and no-auto-apply checks. This validates the map, source pins and approved branch fields; it does not prove playback, master equivalence, indexation or platform reach. Run the normal catalogue, search and site-build checks as well. Instrumental regression coverage accepts an empty instrumental and rejects an invented lyric body. Required repository checks must pass before Carbon merge.

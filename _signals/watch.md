@@ -6,6 +6,7 @@ layout: signal
 lyrics_status: archived
 youtube_video_id: "E1eiWTQLCH8"
 youtube_publish_at: "2026-12-18T10:00:00Z"
+soundcloud_url: "https://soundcloud.com/aipha-d0c/wtch-1"
 ---
 
 Two quiet hands move under glass  

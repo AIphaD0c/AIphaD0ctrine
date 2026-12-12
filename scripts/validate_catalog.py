@@ -102,7 +102,7 @@ def source_catalog(root: Path) -> tuple[list[dict], list[dict], list[str]]:
         if meta.get("layout") != "signal":
             errors.append(f"{path.name}: layout must be signal")
         status = meta.get("lyrics_status")
-        if status not in {"archived", "not_archived"}:
+        if status not in {"archived", "not_archived", "instrumental"}:
             errors.append(f"{path.name}: unknown lyrics_status")
         elif (status == "archived") != bool(body):
             errors.append(f"{path.name}: lyrics_status does not match lyric body")
@@ -205,6 +205,9 @@ def built_catalog(built: Path, vials: list[dict], signals: list[dict]) -> list[s
             for lyric in (lines[0], lines[-1]):
                 if plain_text(lyric) not in plain:
                     errors.append(f"{slug}: missing lyric excerpt {lyric[:40]!r}")
+        elif signal["status"] == "instrumental":
+            if "Instrumental — no lyrics." not in text:
+                errors.append(f"{slug}: missing truthful instrumental indicator")
         elif "Lyrics not archived" not in text:
             errors.append(f"{slug}: missing truthful empty-lyrics indicator")
 

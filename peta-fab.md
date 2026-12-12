@@ -44,7 +44,7 @@ A ship picks it up between stars. A satellite carries it beyond its assigned orb
 
 PETA_FAB follows these encounters as one concert across many stages. The live versions carry the words of the original signals through new crowds and spaces.
 
-[Watch the full PETA_FAB concert film](https://youtu.be/EaEXF8k1bgE) · [Watch t&lt;0](https://youtu.be/AftiRNltZ4c) · [YouTube playlist](https://www.youtube.com/playlist?list=PLGK7iazsRD58) · [Listen to PETA_FAB](https://music.apple.com/fi/album/peta-fab/6818471812)
+[Watch the full PETA_FAB concert film](https://youtu.be/EaEXF8k1bgE) · [Watch t&lt;0](https://youtu.be/AftiRNltZ4c) · [YouTube playlist](https://www.youtube.com/playlist?list=PLGK7iazsRD58) · [Listen on Apple Music](https://music.apple.com/fi/album/peta-fab/6818471812) · [Listen on Spotify](https://open.spotify.com/album/59hxatOVrOzn6sfArw3WWx) · [Listen on SoundCloud](https://soundcloud.com/aipha-d0c/sets/aiphad0ctrine-peta_fab)
 
 {% assign film_pages = site.videos | where: 'parent_url', '/peta-fab/' %}
 {% for film in film_pages %}

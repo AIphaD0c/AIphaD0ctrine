@@ -4,6 +4,7 @@ vial: 2
 order: 2
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-fatal-split"
 ---
 
 Fate struck when the first split came  

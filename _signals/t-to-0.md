@@ -4,6 +4,9 @@ vial: 3
 order: 5
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/t-0"
+spotify_url: "https://open.spotify.com/track/53p2GuDHfUqoSRDjt2gbvv"
+apple_music_url: "https://music.apple.com/fi/song/t-0/6790744989"
 ---
 
 Was this ever warmth  

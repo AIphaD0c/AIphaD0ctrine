@@ -4,6 +4,7 @@ vial: 2
 order: 4
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/mammal-revolution"
 ---
 
 Pets turned to pests, yet man had gone too far  

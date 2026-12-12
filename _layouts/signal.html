@@ -17,7 +17,9 @@ layout: default
   <p><a href="https://www.youtube.com/watch?v={{ page.youtube_video_id | url_encode }}">Watch the music video on YouTube</a></p>
   {% endif %}
 
-  {% if page.lyrics_status == "not_archived" %}
+  {% if page.lyrics_status == "instrumental" %}
+    <p class="signal-status">Instrumental — no lyrics.</p>
+  {% elsif page.lyrics_status == "not_archived" %}
     <p class="signal-status">Lyrics not archived.</p>
   {% else %}
     <div class="signal-lyrics">{{ content }}</div>

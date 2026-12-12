@@ -2,7 +2,7 @@
   "schema_version": 1,
   "phase": "H6",
   "base_revision": "130ac1561a1e0ff687274302707a9d16cd2effd8",
-  "state": "proposal_only_not_applied",
+  "state": "approved_applied_review_branch",
   "automatic_apply": false,
   "source_fields": [
     {
@@ -13,8 +13,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/aiphadoc-vial-1-dr-schmidt",
       "record_key": "signal:dr-schmidt",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/meatseeker.md",
@@ -24,8 +25,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/meatseeker-wav-1",
       "record_key": "signal:meatseeker",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/ice-man.md",
@@ -35,8 +37,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/ice_man-wav",
       "record_key": "signal:ice-man",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/t-r-t.md",
@@ -46,8 +49,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/t-r-t-wav",
       "record_key": "signal:t-r-t",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/t-r-t.md",
@@ -57,8 +61,9 @@
       "proposed_value": "https://open.spotify.com/track/2VjmYfwRoJWT8TooBK22QS",
       "record_key": "signal:t-r-t",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/t-r-t.md",
@@ -68,8 +73,9 @@
       "proposed_value": "https://music.apple.com/fi/song/t-r-t/6792442389",
       "record_key": "signal:t-r-t",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/sugar-cane.md",
@@ -79,8 +85,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/sugar-cane",
       "record_key": "signal:sugar-cane",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/sugar-cane.md",
@@ -90,8 +97,9 @@
       "proposed_value": "https://open.spotify.com/track/32ZRomAYIfPDpjAmnQ34Il",
       "record_key": "signal:sugar-cane",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/sugar-cane.md",
@@ -101,8 +109,9 @@
       "proposed_value": "https://music.apple.com/fi/song/sugar-cane/6783307673",
       "record_key": "signal:sugar-cane",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/wasted-time.md",
@@ -112,8 +121,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-wasted-time",
       "record_key": "signal:wasted-time",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/wasted-time.md",
@@ -123,8 +133,9 @@
       "proposed_value": "https://open.spotify.com/track/6aEorlJ1hRFDakcBMjSJt3",
       "record_key": "signal:wasted-time",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/wasted-time.md",
@@ -134,8 +145,9 @@
       "proposed_value": "https://music.apple.com/fi/song/wasted-time/6794596297",
       "record_key": "signal:wasted-time",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/fatal-split.md",
@@ -145,8 +157,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-fatal-split",
       "record_key": "signal:fatal-split",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/heat-without-heirs.md",
@@ -156,8 +169,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/heat-without-heirs",
       "record_key": "signal:heat-without-heirs",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/heat-without-heirs.md",
@@ -167,8 +181,9 @@
       "proposed_value": "https://open.spotify.com/track/3lsNW93TpSpx4hAyPyHaoi",
       "record_key": "signal:heat-without-heirs",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/heat-without-heirs.md",
@@ -178,8 +193,9 @@
       "proposed_value": "https://music.apple.com/fi/song/heat-without-heirs/6786156138",
       "record_key": "signal:heat-without-heirs",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/mammal-revolution.md",
@@ -189,8 +205,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/mammal-revolution",
       "record_key": "signal:mammal-revolution",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/anicracy.md",
@@ -200,8 +217,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-anicracy",
       "record_key": "signal:anicracy",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/aiphad0c.md",
@@ -211,8 +229,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-aiphad0c",
       "record_key": "signal:aiphad0c",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/aiphad0c.md",
@@ -222,8 +241,9 @@
       "proposed_value": "https://open.spotify.com/track/0IXBi0oqKDhNrArmqvm8qu",
       "record_key": "signal:aiphad0c",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/aiphad0c.md",
@@ -233,8 +253,9 @@
       "proposed_value": "https://music.apple.com/fi/song/dummy-matter/6784344573",
       "record_key": "signal:aiphad0c",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/t-0.md",
@@ -244,8 +265,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-t-0",
       "record_key": "signal:t-0",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/t-0.md",
@@ -255,8 +277,9 @@
       "proposed_value": "https://open.spotify.com/track/52CWSlVWU1fWQQ8MeiSXzJ",
       "record_key": "signal:t-0",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/t-0.md",
@@ -266,8 +289,9 @@
       "proposed_value": "https://music.apple.com/fi/song/t-0/6777230647",
       "record_key": "signal:t-0",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/no-r053-black.md",
@@ -277,8 +301,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-no-r053-black",
       "record_key": "signal:no-r053-black",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/free-zed-horizon.md",
@@ -288,8 +313,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3",
       "record_key": "signal:free-zed-horizon",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/t-to-0.md",
@@ -299,8 +325,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/t-0",
       "record_key": "signal:t-to-0",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/t-to-0.md",
@@ -310,8 +337,9 @@
       "proposed_value": "https://open.spotify.com/track/53p2GuDHfUqoSRDjt2gbvv",
       "record_key": "signal:t-to-0",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/t-to-0.md",
@@ -321,8 +349,9 @@
       "proposed_value": "https://music.apple.com/fi/song/t-0/6790744989",
       "record_key": "signal:t-to-0",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/ctrl-alt-man.md",
@@ -332,8 +361,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/ctrl-alt-man",
       "record_key": "signal:ctrl-alt-man",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/ctrl-alt-man.md",
@@ -343,8 +373,9 @@
       "proposed_value": "https://open.spotify.com/track/6xOmWD9RqLG7zVuKCrjYWr",
       "record_key": "signal:ctrl-alt-man",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/ctrl-alt-man.md",
@@ -354,8 +385,9 @@
       "proposed_value": "https://music.apple.com/fi/song/ctrl-alt-man/6794613016",
       "record_key": "signal:ctrl-alt-man",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/vestigial-mind.md",
@@ -365,8 +397,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/vestigial-mind",
       "record_key": "signal:vestigial-mind",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/vestigial-mind.md",
@@ -376,8 +409,9 @@
       "proposed_value": "https://open.spotify.com/track/1cMx2bggU21xDfbtUHDggv",
       "record_key": "signal:vestigial-mind",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/vestigial-mind.md",
@@ -387,8 +421,9 @@
       "proposed_value": "https://music.apple.com/fi/song/vestigial-mind/6794613019",
       "record_key": "signal:vestigial-mind",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/qbit.md",
@@ -398,8 +433,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/qbit",
       "record_key": "signal:qbit",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/qbit.md",
@@ -409,8 +445,9 @@
       "proposed_value": "https://open.spotify.com/track/7lo3OGEZFZ5ksqxnK8tzXa",
       "record_key": "signal:qbit",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/qbit.md",
@@ -420,8 +457,9 @@
       "proposed_value": "https://music.apple.com/fi/song/qbit/6794613020",
       "record_key": "signal:qbit",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/system-aware.md",
@@ -431,8 +469,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/system-aware",
       "record_key": "signal:system-aware",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/system-aware.md",
@@ -442,8 +481,9 @@
       "proposed_value": "https://open.spotify.com/track/3eQykQOnVlaU6eg1Z5CaA1",
       "record_key": "signal:system-aware",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/system-aware.md",
@@ -453,8 +493,9 @@
       "proposed_value": "https://music.apple.com/fi/song/system-aware/6794613021",
       "record_key": "signal:system-aware",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/3rd-rock.md",
@@ -464,8 +505,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/3rd-rock",
       "record_key": "signal:3rd-rock",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/3rd-rock.md",
@@ -475,8 +517,9 @@
       "proposed_value": "https://open.spotify.com/track/3rqar8qdTU708akWFiGLNo",
       "record_key": "signal:3rd-rock",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/3rd-rock.md",
@@ -486,8 +529,9 @@
       "proposed_value": "https://music.apple.com/fi/song/3rd-rock/6794613232",
       "record_key": "signal:3rd-rock",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/d0p-a-mine.md",
@@ -497,8 +541,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/d0p-a-mine",
       "record_key": "signal:d0p-a-mine",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/d0p-a-mine.md",
@@ -508,8 +553,9 @@
       "proposed_value": "https://open.spotify.com/track/3Z4sAjZb0Pp5zmL8zdnjOu",
       "record_key": "signal:d0p-a-mine",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/d0p-a-mine.md",
@@ -519,8 +565,9 @@
       "proposed_value": "https://music.apple.com/fi/song/d0p-a-mine/6794613233",
       "record_key": "signal:d0p-a-mine",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/artefact.md",
@@ -530,8 +577,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/artefact",
       "record_key": "signal:artefact",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/artefact.md",
@@ -541,8 +589,9 @@
       "proposed_value": "https://open.spotify.com/track/47z1Jp4Vh0OcyFG7AKBvuN",
       "record_key": "signal:artefact",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/artefact.md",
@@ -552,8 +601,9 @@
       "proposed_value": "https://music.apple.com/fi/song/artefact/6809206636",
       "record_key": "signal:artefact",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/beyond-the-evidence.md",
@@ -563,8 +613,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/beyond-the-evidence",
       "record_key": "signal:beyond-the-evidence",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/beyond-the-evidence.md",
@@ -574,8 +625,9 @@
       "proposed_value": "https://open.spotify.com/track/2oyh28nHvj4eKqoQLScry0",
       "record_key": "signal:beyond-the-evidence",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/beyond-the-evidence.md",
@@ -585,8 +637,9 @@
       "proposed_value": "https://music.apple.com/fi/song/beyond-the-evidence/6809206637",
       "record_key": "signal:beyond-the-evidence",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/cxc.md",
@@ -596,8 +649,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/cxc",
       "record_key": "signal:cxc",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/cxc.md",
@@ -607,8 +661,9 @@
       "proposed_value": "https://open.spotify.com/track/4sitY0GGXRAY7Xmn5VCnEn",
       "record_key": "signal:cxc",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/cxc.md",
@@ -618,8 +673,9 @@
       "proposed_value": "https://music.apple.com/fi/song/cxc/6809206638",
       "record_key": "signal:cxc",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/r2far.md",
@@ -629,8 +685,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/r2far-2",
       "record_key": "signal:r2far",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/r2far.md",
@@ -640,8 +697,9 @@
       "proposed_value": "https://open.spotify.com/track/3Ou2MLfuhwXoRCovnb92AH",
       "record_key": "signal:r2far",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/r2far.md",
@@ -651,8 +709,9 @@
       "proposed_value": "https://music.apple.com/fi/song/r2far/6809206639",
       "record_key": "signal:r2far",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/end-trophy-optimized-obligated.md",
@@ -662,8 +721,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/end-trophy-optimized-obligated",
       "record_key": "signal:end-trophy-optimized-obligated",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/end-trophy-optimized-obligated.md",
@@ -673,8 +733,9 @@
       "proposed_value": "https://open.spotify.com/track/7ulxHtU5rY085dJkkATb74",
       "record_key": "signal:end-trophy-optimized-obligated",
       "evidence_source": "H4",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/end-trophy-optimized-obligated.md",
@@ -684,8 +745,9 @@
       "proposed_value": "https://music.apple.com/fi/song/end-trophy-optimized-obligated/6809206640",
       "record_key": "signal:end-trophy-optimized-obligated",
       "evidence_source": "H5",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/micropenem.md",
@@ -695,8 +757,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/micropenem-wav",
       "record_key": "signal:micropenem",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/bustard.md",
@@ -706,8 +769,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/bustard",
       "record_key": "signal:bustard",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/50me-again.md",
@@ -717,8 +781,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/50me-again",
       "record_key": "signal:50me-again",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/riff-rough.md",
@@ -728,8 +793,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/riff-rough",
       "record_key": "signal:riff-rough",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/watch.md",
@@ -739,8 +805,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/wtch-1",
       "record_key": "signal:watch",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/heat.md",
@@ -750,8 +817,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/he-2",
       "record_key": "signal:heat",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/obdiction.md",
@@ -761,8 +829,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/obdiction",
       "record_key": "signal:obdiction",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_signals/muscle-fatness.md",
@@ -772,8 +841,9 @@
       "proposed_value": "https://soundcloud.com/aipha-d0c/m-f",
       "record_key": "signal:muscle-fatness",
       "evidence_source": "H3",
-      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     }
   ],
   "external_text_fixes": [
@@ -783,8 +853,11 @@
       "field": "description",
       "match": "Original lyrics: https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/",
       "replacement": "Signal archive: https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/",
-      "reason": "Canonical lyrics_status is not_archived. Inspect live description before a separate approved write.",
-      "state": "proposed_not_applied"
+      "reason": "Artefact is an instrumental with no lyrics, explicitly confirmed by Carbon. Retain the canonical archive destination.",
+      "state": "applied_verified_public",
+      "applied": true,
+      "verified_on": "2026-12-12",
+      "verification": "Saved track description; public expanded Details shows Signal archive with unchanged canonical destination."
     }
   ],
   "other_proposals": [
@@ -793,16 +866,23 @@
       "change": "Add the observed Spotify album and SoundCloud PETA_FAB playlist as edition listening links, alongside the existing Apple album. Preserve original signal links and distinct recording IDs.",
       "spotify_album_url": "https://open.spotify.com/album/59hxatOVrOzn6sfArw3WWx",
       "soundcloud_playlist_url": "https://soundcloud.com/aipha-d0c/sets/aiphad0ctrine-peta_fab",
-      "state": "requires_Carbon_review",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     },
     {
       "source_path": "_data/vials.yml",
       "field": "VIAL.1 soundcloud_url",
       "proposed_value": "https://soundcloud.com/aipha-d0c/sets/aipha-d0ctrine-vial-1",
       "change": "Remove sharing/tracking query parameters only; preserve playlist identity.",
-      "state": "requires_Carbon_review",
-      "applied": false
+      "state": "approved_applied_review_branch",
+      "applied": true,
+      "applied_scope": "review_branch_not_main"
     }
-  ]
+  ],
+  "approval": {
+    "actor": "Carbon",
+    "observed_on": "2026-12-12",
+    "scope": "Accepted H6 proposal; confirmed Artefact and t<0 have no words. Source changes prepared in PR, not published or merged."
+  }
 }

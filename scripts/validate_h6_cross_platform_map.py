@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline H6 proposal validation. Does not apply changes or contact providers."""
+"""Offline H6 catalogue and approved change validation. Does not apply changes or contact providers."""
 from __future__ import annotations
 
 import argparse
@@ -47,8 +47,9 @@ def validate(data: dict, patches: dict, source: Path) -> list[str]:
     need(bool(re.fullmatch(r'[0-9a-f]{40}', data['base_revision'])), 'base revision')
     need(data['base_revision'] == patches['base_revision'], 'base revision mismatch')
     need(data['observed_on'] == '2026-12-12', 'observation date')
-    need(data['state'] == 'prepared_for_review_not_applied', 'map state')
-    need(patches['state'] == 'proposal_only_not_applied', 'patch state')
+    need(data['state'] == 'approved_applied_review_branch', 'map state')
+    need(patches['state'] == 'approved_applied_review_branch', 'patch state')
+    need(data['approval']['actor'] == patches['approval']['actor'] == 'Carbon', 'Carbon acceptance required')
     need(patches['automatic_apply'] is False, 'automatic apply is forbidden')
     need(data['contracts']['automated_apply'] is False, 'automatic map consumption forbidden')
     need(data['contracts']['scheduled_video_ids_included'] is False, 'scheduled identifiers forbidden')
@@ -74,8 +75,10 @@ def validate(data: dict, patches: dict, source: Path) -> list[str]:
     canonical = [r for r in records if r['kind'] == 'canonical_signal']
     need(len(canonical) == 34, '34 canonical signals required')
     need(sum({'spotify', 'apple_music'} <= set(r['platforms']) for r in canonical) == 18, '18 commercial original associations required')
-    need(sum(r['lyrics_status'] == 'not_archived' for r in canonical) == 1, 'lyric archive status')
-    need(bykey['signal:artefact']['lyrics_status'] == 'not_archived', 'Artefact lyrics must remain absent')
+    need(sum(r['lyrics_status'] == 'instrumental' for r in canonical) == 1, 'instrumental signal status')
+    need(bykey['signal:artefact']['lyrics_status'] == 'instrumental', 'Artefact must be instrumental')
+    need(bykey['peta_fab:t-before-zero']['lyrics_status'] == 'instrumental', 't<0 must be instrumental')
+    need(all(bykey[k]['lyrical_content'] == 'instrumental_no_lyrics' for k in ['signal:artefact','peta_fab:t-before-zero']), 'confirmed instrumentals have no lyrics')
     need(bykey['signal:artefact']['lyric_link_label'] == 'Signal archive', 'Artefact must use truthful link label')
     scheduled_ids = set()
     scheduled_count = 0
@@ -149,19 +152,25 @@ def validate(data: dict, patches: dict, source: Path) -> list[str]:
         need(pair not in seen, 'duplicate proposed field')
         seen.add(pair)
         need(patch['field'] in FIELDS, 'unsupported proposed field')
-        need(patch['applied'] is False and patch['expected_current_value'] is None, 'proposal must remain unapplied')
-        need(patch['state'] == 'requires_Carbon_review_of_recording_and_current_lyrics', 'recording review gate removed')
+        need(patch['applied'] is True and patch['expected_current_value'] is None, 'approved field must be applied from absent baseline')
+        need(patch['state'] == 'approved_applied_review_branch' and patch['applied_scope'] == 'review_branch_not_main', 'review-branch application scope')
         r = bykey[patch['record_key']]
-        need(patch['source_path'] == r['source_path'] and patch['expected_blob_sha'] == r['source_blob_sha'], 'patch source pin')
+        need(patch['source_path'] == r['source_path'] and patch['expected_blob_sha'] == r['baseline_blob_sha'], 'patch baseline source pin')
         need(patch['proposed_value'] == r['platforms'][FIELDS[patch['field']]]['url'], 'patch value differs from observed target')
         path = source / patch['source_path']
         if path.is_file():
             fm = path.read_text().split('---', 2)[1]
-            need(not re.search(r'^'+patch['field']+r':', fm, re.M), 'patch field already exists; review required')
+            need(patch['field']+': '+json.dumps(patch['proposed_value']) in fm, 'approved link field missing or changed')
     fixes = patches['external_text_fixes']
     need(len(fixes) == 1 and fixes[0]['replacement'].startswith('Signal archive: '), 'Artefact correction')
-    need(fixes[0]['state'] == 'proposed_not_applied', 'external correction must remain proposed')
-    need(all(p['applied'] is False for p in patches['other_proposals']), 'additional proposals must remain unapplied')
+    need(fixes[0]['state'] == 'applied_verified_public' and fixes[0]['applied'] is True, 'external correction completion record')
+    need(all(p['applied'] is True and p['applied_scope'] == 'review_branch_not_main' for p in patches['other_proposals']), 'additional links applied only in review branch')
+    peta_links = patches['other_proposals'][0]
+    if peta_source.is_file():
+        for field in ['spotify_album_url', 'soundcloud_playlist_url']:
+            need(peta_links[field] in peta_source.read_text(), 'PETA_FAB approved listening link missing')
+    vials = source / '_data/vials.yml'
+    need(vials.is_file() and patches['other_proposals'][1]['proposed_value'] in vials.read_text(), 'VIAL.1 clean playlist link missing')
     return errors
 
 
@@ -180,7 +189,7 @@ def main():
         print('ERROR:', error)
     if errors:
         raise SystemExit(1)
-    print('PASS: 44 distinct entries; SC 44 / Spotify 28 / Apple 28; 11 release pairs; 70 unapplied fields; Dummy matter alias and G4 preserved')
+    print('PASS: 44 distinct entries; SC 44 / Spotify 28 / Apple 28; 70 approved branch fields; two instrumentals; Dummy matter alias and G4 preserved')
 
 
 if __name__ == '__main__':

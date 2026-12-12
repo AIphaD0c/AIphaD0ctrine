@@ -57,6 +57,14 @@ class CatalogTests(unittest.TestCase):
         *_, problems = source_catalog(self.root)
         self.assertEqual(problems, [])
 
+    def test_instrumental_has_no_lyric_body(self) -> None:
+        self.write_signal("first", 1, "", status="instrumental")
+        *_, problems = source_catalog(self.root)
+        self.assertEqual(problems, [])
+        self.write_signal("first", 1, "Invented words", status="instrumental")
+        *_, problems = source_catalog(self.root)
+        self.assertTrue(any("lyrics_status" in p for p in problems))
+
     def test_unverified_insecure_music_links_rejected(self) -> None:
         self.write_signal("first", 1, "The pattern stayed.",
                           extra='spotify_url: "http://example.invalid/track"\n')

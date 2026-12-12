@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "phase": "H6",
-  "state": "prepared_for_review_not_applied",
+  "state": "approved_applied_review_branch",
   "observed_on": "2026-12-12",
   "base_revision": "130ac1561a1e0ff687274302707a9d16cd2effd8",
   "actor": "AIphaC0d",
@@ -42,7 +42,7 @@
     {
       "slug": "dr-schmidt",
       "source_path": "_signals/dr-schmidt.md",
-      "source_blob_sha": "344ba703e4a4693ecdc82014c38650173e603993",
+      "source_blob_sha": "756493f5f7e633266135ac28a0d3c76617453ebe",
       "title": "Dr. Schmidt",
       "vial": 1,
       "order": 1,
@@ -64,12 +64,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "344ba703e4a4693ecdc82014c38650173e603993"
     },
     {
       "slug": "meatseeker",
       "source_path": "_signals/meatseeker.md",
-      "source_blob_sha": "29b958168fdd17034ae8ae34bc54d52ab6ea4d31",
+      "source_blob_sha": "0dd572469eabca38932a41ae3634ef3fe25cda11",
       "title": "Meatseeker",
       "vial": 1,
       "order": 2,
@@ -91,12 +92,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "29b958168fdd17034ae8ae34bc54d52ab6ea4d31"
     },
     {
       "slug": "ice-man",
       "source_path": "_signals/ice-man.md",
-      "source_blob_sha": "67a4c44ad54707871b8d61ee3855a117cb6b0046",
+      "source_blob_sha": "dc78845cbec931ef56db122757e2f51a085d0e1b",
       "title": "ICE_man",
       "vial": 1,
       "order": 3,
@@ -118,12 +120,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "67a4c44ad54707871b8d61ee3855a117cb6b0046"
     },
     {
       "slug": "t-r-t",
       "source_path": "_signals/t-r-t.md",
-      "source_blob_sha": "e6b5cc994883c6d0da2e47b64480b312e4272113",
+      "source_blob_sha": "a33512d4b3a22cec845fed6caad471e4e2c7f31f",
       "title": "T.R.T.",
       "vial": 1,
       "order": 4,
@@ -162,12 +165,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "e6b5cc994883c6d0da2e47b64480b312e4272113"
     },
     {
       "slug": "sugar-cane",
       "source_path": "_signals/sugar-cane.md",
-      "source_blob_sha": "74b10d35cee88e34002aed0fa58984878fd0a94a",
+      "source_blob_sha": "be2673066edbec8c7a94bf9d3f40ef8168921f8e",
       "title": "Sugar cane",
       "vial": 1,
       "order": 5,
@@ -206,12 +210,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "74b10d35cee88e34002aed0fa58984878fd0a94a"
     },
     {
       "slug": "wasted-time",
       "source_path": "_signals/wasted-time.md",
-      "source_blob_sha": "bb668b0391677235bd51fa8c2ae980ecc9b17dc3",
+      "source_blob_sha": "7ff9d208fb2aa0d3ad5f83602645dea1c3392097",
       "title": "Wasted time",
       "vial": 2,
       "order": 1,
@@ -250,12 +255,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "bb668b0391677235bd51fa8c2ae980ecc9b17dc3"
     },
     {
       "slug": "fatal-split",
       "source_path": "_signals/fatal-split.md",
-      "source_blob_sha": "b38a9f554947849126b3c2a2d311330bc0cf4632",
+      "source_blob_sha": "32363d69173f0fe3c99aeed2c213452afed734c2",
       "title": "Fatal split",
       "vial": 2,
       "order": 2,
@@ -277,12 +283,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "b38a9f554947849126b3c2a2d311330bc0cf4632"
     },
     {
       "slug": "heat-without-heirs",
       "source_path": "_signals/heat-without-heirs.md",
-      "source_blob_sha": "890fbafe517cca163c3f1474d88be14aeee50e88",
+      "source_blob_sha": "eaeed89429f1642b08d9a21b819a3708b8ec3f86",
       "title": "Heat without heirs",
       "vial": 2,
       "order": 3,
@@ -321,12 +328,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "890fbafe517cca163c3f1474d88be14aeee50e88"
     },
     {
       "slug": "mammal-revolution",
       "source_path": "_signals/mammal-revolution.md",
-      "source_blob_sha": "b71f2ad0c377b44feac0e085b6fcfd259ab8c8e8",
+      "source_blob_sha": "1b810bb475d966e480f2d414e62bdc6adf18e489",
       "title": "Mammal revolution",
       "vial": 2,
       "order": 4,
@@ -348,12 +356,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "b71f2ad0c377b44feac0e085b6fcfd259ab8c8e8"
     },
     {
       "slug": "anicracy",
       "source_path": "_signals/anicracy.md",
-      "source_blob_sha": "96c2cff373ac4b87e798ff9328cec893dbe0b163",
+      "source_blob_sha": "a0f0d92bef1b9b2f6e0c6ee7b0a7281f02302975",
       "title": "Anicracy",
       "vial": 2,
       "order": 5,
@@ -375,12 +384,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "96c2cff373ac4b87e798ff9328cec893dbe0b163"
     },
     {
       "slug": "aiphad0c",
       "source_path": "_signals/aiphad0c.md",
-      "source_blob_sha": "c751975d8d01cb49a71ba36ca65afb5c393629ef",
+      "source_blob_sha": "a422fd2ff858c487e84383ce0edbeea5223b391e",
       "title": "AIphaD0c",
       "vial": 3,
       "order": 1,
@@ -423,12 +433,13 @@
       "distribution_aliases": [
         "Dummy matter"
       ],
-      "work_relation_evidence": "carbon_attested_work_alias"
+      "work_relation_evidence": "carbon_attested_work_alias",
+      "baseline_blob_sha": "c751975d8d01cb49a71ba36ca65afb5c393629ef"
     },
     {
       "slug": "t-0",
       "source_path": "_signals/t-0.md",
-      "source_blob_sha": "c2d057fc0609260f119b930dfa8d3b48e655d6c8",
+      "source_blob_sha": "ce3271a4cd46085cb76cf217189213b5a6b76c10",
       "title": "t=0",
       "vial": 3,
       "order": 2,
@@ -467,12 +478,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "c2d057fc0609260f119b930dfa8d3b48e655d6c8"
     },
     {
       "slug": "no-r053-black",
       "source_path": "_signals/no-r053-black.md",
-      "source_blob_sha": "b61b67c32f37f721c9e520ad4cebdba913e18f8b",
+      "source_blob_sha": "48fbd990eef8251bc4ef72891f322057220916ec",
       "title": "No-R053://black",
       "vial": 3,
       "order": 3,
@@ -494,12 +506,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "b61b67c32f37f721c9e520ad4cebdba913e18f8b"
     },
     {
       "slug": "free-zed-horizon",
       "source_path": "_signals/free-zed-horizon.md",
-      "source_blob_sha": "81414b9a24291fe6d706e3703cca8a7e040add3d",
+      "source_blob_sha": "e4119a1cf9922bde49d9ca7ec2c3c73189b39466",
       "title": "FREE_ZED_HORIZON",
       "vial": 3,
       "order": 4,
@@ -521,12 +534,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "81414b9a24291fe6d706e3703cca8a7e040add3d"
     },
     {
       "slug": "t-to-0",
       "source_path": "_signals/t-to-0.md",
-      "source_blob_sha": "c81162b87e19997f395deaa27142f0ecde996a01",
+      "source_blob_sha": "d8815a07aeefe4cab2c46da4beae1022d7ad01a4",
       "title": "T → 0",
       "vial": 3,
       "order": 5,
@@ -565,12 +579,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "c81162b87e19997f395deaa27142f0ecde996a01"
     },
     {
       "slug": "ctrl-alt-man",
       "source_path": "_signals/ctrl-alt-man.md",
-      "source_blob_sha": "c61200268123fdc3c0848869bcf9b1f628ccf18b",
+      "source_blob_sha": "9277eb6b63f29161b576051e006834ec653e8fc0",
       "title": "Ctrl + Alt + Man",
       "vial": 4,
       "order": 1,
@@ -609,12 +624,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "c61200268123fdc3c0848869bcf9b1f628ccf18b"
     },
     {
       "slug": "vestigial-mind",
       "source_path": "_signals/vestigial-mind.md",
-      "source_blob_sha": "35c0536293e6c4a71cdff9d9dc5a52aa69776ced",
+      "source_blob_sha": "6794dd42c0731be873524a1f7343ae5a4e698ae1",
       "title": "Vestigial mind",
       "vial": 4,
       "order": 2,
@@ -653,12 +669,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "35c0536293e6c4a71cdff9d9dc5a52aa69776ced"
     },
     {
       "slug": "qbit",
       "source_path": "_signals/qbit.md",
-      "source_blob_sha": "16946fd9cd22c428281a0d97c376d03fc5a62d72",
+      "source_blob_sha": "27982e57491d9b20673adb63bb01cf2f38423d8e",
       "title": "Qbit",
       "vial": 4,
       "order": 3,
@@ -697,12 +714,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "16946fd9cd22c428281a0d97c376d03fc5a62d72"
     },
     {
       "slug": "system-aware",
       "source_path": "_signals/system-aware.md",
-      "source_blob_sha": "1f330ee276f2f937279599fe2ce22b12a08a8919",
+      "source_blob_sha": "6289988adfa5b9bcaec3de279da8fb4401947bc1",
       "title": "System aware",
       "vial": 4,
       "order": 4,
@@ -741,12 +759,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "1f330ee276f2f937279599fe2ce22b12a08a8919"
     },
     {
       "slug": "3rd-rock",
       "source_path": "_signals/3rd-rock.md",
-      "source_blob_sha": "7a6950607969d4e47052feee0c73e53a23a13ec8",
+      "source_blob_sha": "369b5f3e941955737442e91efbc7cc6e6ec3fb3d",
       "title": "3rd rock",
       "vial": 4,
       "order": 5,
@@ -785,12 +804,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7a6950607969d4e47052feee0c73e53a23a13ec8"
     },
     {
       "slug": "d0p-a-mine",
       "source_path": "_signals/d0p-a-mine.md",
-      "source_blob_sha": "bf13edd6db3356b62441cf15e98d44e08f0f836f",
+      "source_blob_sha": "f5118c3c8e03c8ffc469286ae77ebc2f9fac1794",
       "title": "D0p-a-mine",
       "vial": 4,
       "order": 6,
@@ -829,16 +849,17 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "bf13edd6db3356b62441cf15e98d44e08f0f836f"
     },
     {
       "slug": "artefact",
       "source_path": "_signals/artefact.md",
-      "source_blob_sha": "98c81c557903249f1803747251e32b3def708474",
+      "source_blob_sha": "a9eeaa3b019388655db1e6221445b4e3fd017406",
       "title": "Artefact",
       "vial": 5,
       "order": 1,
-      "lyrics_status": "not_archived",
+      "lyrics_status": "instrumental",
       "key": "signal:artefact",
       "kind": "canonical_signal",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/",
@@ -874,12 +895,15 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "lyric_link_label": "Signal archive"
+      "lyric_link_label": "Signal archive",
+      "baseline_blob_sha": "98c81c557903249f1803747251e32b3def708474",
+      "lyrical_content": "instrumental_no_lyrics",
+      "lyrical_content_evidence": "Carbon explicitly confirmed both signals have no words in the H6 acceptance."
     },
     {
       "slug": "beyond-the-evidence",
       "source_path": "_signals/beyond-the-evidence.md",
-      "source_blob_sha": "99e49fe811de208ff61712727e20dbb17e0defeb",
+      "source_blob_sha": "8bf38ba4a40a31f7774102fe927dda4e842833a9",
       "title": "Beyond the Evidence",
       "vial": 5,
       "order": 2,
@@ -918,12 +942,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "99e49fe811de208ff61712727e20dbb17e0defeb"
     },
     {
       "slug": "cxc",
       "source_path": "_signals/cxc.md",
-      "source_blob_sha": "9e17273c460efefeaa560e7647b10d31b02220dd",
+      "source_blob_sha": "f6ceb8cc88a5b9e2c5c4506e4e87835da7bf1885",
       "title": "CxC",
       "vial": 5,
       "order": 3,
@@ -963,12 +988,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "review_note": "Current canonical lyrics mention compute demand and It found the door; current text versus 2026-09 recording has not been checked. Do not equate catalogue association with lyric/audio identity."
+      "review_note": "Current canonical lyrics mention compute demand and It found the door; current text versus 2026-09 recording has not been checked. Do not equate catalogue association with lyric/audio identity.",
+      "baseline_blob_sha": "9e17273c460efefeaa560e7647b10d31b02220dd"
     },
     {
       "slug": "r2far",
       "source_path": "_signals/r2far.md",
-      "source_blob_sha": "d1523a48f2c9b0347c2a868791aeddab4bf86d4d",
+      "source_blob_sha": "86f395c2dcaac593957448f8c3f836dd0436991c",
       "title": "R2FAR",
       "vial": 5,
       "order": 4,
@@ -1007,12 +1033,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "d1523a48f2c9b0347c2a868791aeddab4bf86d4d"
     },
     {
       "slug": "end-trophy-optimized-obligated",
       "source_path": "_signals/end-trophy-optimized-obligated.md",
-      "source_blob_sha": "a2801d0267c2eefca30836e210c27bb411da99c4",
+      "source_blob_sha": "96c44586dfb26be5b9aaa46bee4936117e31b582",
       "title": "End Trophy (optimized, obligated)",
       "vial": 5,
       "order": 5,
@@ -1051,12 +1078,13 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "a2801d0267c2eefca30836e210c27bb411da99c4"
     },
     {
       "slug": "micropenem",
       "source_path": "_signals/micropenem.md",
-      "source_blob_sha": "2d833f1933a3b128913d3b0fa6bfc5b55117ecd7",
+      "source_blob_sha": "f4fca0a5da7450083fc76e105230567f61b0cce2",
       "title": "Micropenem",
       "vial": 6,
       "order": 1,
@@ -1078,12 +1106,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "2d833f1933a3b128913d3b0fa6bfc5b55117ecd7"
     },
     {
       "slug": "bustard",
       "source_path": "_signals/bustard.md",
-      "source_blob_sha": "3423a6de232523e6fb6d2b6037649a74b189023c",
+      "source_blob_sha": "992782a14f85b84c4da8a942ed2489f885a586cb",
       "title": "Bustard",
       "vial": 6,
       "order": 2,
@@ -1105,12 +1134,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "3423a6de232523e6fb6d2b6037649a74b189023c"
     },
     {
       "slug": "50me-again",
       "source_path": "_signals/50me-again.md",
-      "source_blob_sha": "465c0e1309be2de628046122913231270c432d03",
+      "source_blob_sha": "3d8cec46b3dafd23cadcbfec57d571af423862de",
       "title": "50me again",
       "vial": 6,
       "order": 3,
@@ -1132,12 +1162,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "465c0e1309be2de628046122913231270c432d03"
     },
     {
       "slug": "riff-rough",
       "source_path": "_signals/riff-rough.md",
-      "source_blob_sha": "6c4d8eba1189392043a155938de060bd685bcbfa",
+      "source_blob_sha": "b29b434024464096b3ac8179f1dd93b597ba1860",
       "title": "Riff Rough",
       "vial": 6,
       "order": 4,
@@ -1159,12 +1190,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "6c4d8eba1189392043a155938de060bd685bcbfa"
     },
     {
       "slug": "watch",
       "source_path": "_signals/watch.md",
-      "source_blob_sha": "a2583f24803fa2e649d9f2e5a10f6bc629fa0c64",
+      "source_blob_sha": "aef6b8e371eeb4656df463705e1dedc36bd3475e",
       "title": "Watch",
       "vial": 6,
       "order": 5,
@@ -1186,12 +1218,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "a2583f24803fa2e649d9f2e5a10f6bc629fa0c64"
     },
     {
       "slug": "heat",
       "source_path": "_signals/heat.md",
-      "source_blob_sha": "60fe27ec7c94e42ba327001807c9df666b7de660",
+      "source_blob_sha": "6294347f026cde87b24013266fe170bd4a0255cd",
       "title": "HE@T",
       "vial": 6,
       "order": 6,
@@ -1213,12 +1246,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "60fe27ec7c94e42ba327001807c9df666b7de660"
     },
     {
       "slug": "obdiction",
       "source_path": "_signals/obdiction.md",
-      "source_blob_sha": "c1d9abb76d3b3803dd675be6906e806ae6c0581a",
+      "source_blob_sha": "0054851fdc4c7b70a774d1b6006d262ff4cc0470",
       "title": "OBDICTION",
       "vial": 6,
       "order": 7,
@@ -1240,12 +1274,13 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "c1d9abb76d3b3803dd675be6906e806ae6c0581a"
     },
     {
       "slug": "muscle-fatness",
       "source_path": "_signals/muscle-fatness.md",
-      "source_blob_sha": "7122ed902b46106d169eca1cd8cee25570203e9d",
+      "source_blob_sha": "dc7c5047021dff3fb6b62c2fd52dd70f314d984f",
       "title": "Muscle & Fatness",
       "vial": 6,
       "order": 8,
@@ -1267,7 +1302,8 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "7122ed902b46106d169eca1cd8cee25570203e9d"
     },
     {
       "key": "peta_fab:t-before-zero",
@@ -1275,7 +1311,7 @@
       "title": "t<0",
       "order": 1,
       "source_path": "peta-fab.md",
-      "source_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21",
+      "source_blob_sha": "6df31f222b5f18b45128f384b09a7b730bbee528",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
       "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#work-t-before-zero",
       "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-t-before-zero",
@@ -1309,7 +1345,11 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "lyrical_content": "instrumental_no_lyrics",
+      "lyrical_content_evidence": "Carbon explicitly confirmed both signals have no words in the H6 acceptance.",
+      "lyrics_status": "instrumental",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
     },
     {
       "key": "peta_fab:t-0",
@@ -1317,7 +1357,7 @@
       "title": "t=0",
       "order": 2,
       "source_path": "peta-fab.md",
-      "source_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21",
+      "source_blob_sha": "6df31f222b5f18b45128f384b09a7b730bbee528",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
       "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-0/#work",
       "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-t-0",
@@ -1351,7 +1391,8 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
     },
     {
       "key": "peta_fab:sugar-cane",
@@ -1359,7 +1400,7 @@
       "title": "Sugar Cane",
       "order": 3,
       "source_path": "peta-fab.md",
-      "source_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21",
+      "source_blob_sha": "6df31f222b5f18b45128f384b09a7b730bbee528",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
       "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/sugar-cane/#work",
       "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-sugar-cane",
@@ -1393,7 +1434,8 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
     },
     {
       "key": "peta_fab:heat-without-heirs",
@@ -1401,7 +1443,7 @@
       "title": "Heat Without Heirs",
       "order": 4,
       "source_path": "peta-fab.md",
-      "source_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21",
+      "source_blob_sha": "6df31f222b5f18b45128f384b09a7b730bbee528",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
       "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat-without-heirs/#work",
       "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-heat-without-heirs",
@@ -1435,7 +1477,8 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
     },
     {
       "key": "peta_fab:t-to-0",
@@ -1443,7 +1486,7 @@
       "title": "T → 0",
       "order": 5,
       "source_path": "peta-fab.md",
-      "source_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21",
+      "source_blob_sha": "6df31f222b5f18b45128f384b09a7b730bbee528",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
       "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-to-0/#work",
       "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-t-to-0",
@@ -1477,7 +1520,8 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
     },
     {
       "key": "peta_fab:vestigial-mind",
@@ -1485,7 +1529,7 @@
       "title": "Vestigial Mind",
       "order": 6,
       "source_path": "peta-fab.md",
-      "source_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21",
+      "source_blob_sha": "6df31f222b5f18b45128f384b09a7b730bbee528",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
       "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/#work",
       "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-vestigial-mind",
@@ -1519,7 +1563,8 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
     },
     {
       "key": "peta_fab:cxc",
@@ -1527,7 +1572,7 @@
       "title": "CxC",
       "order": 7,
       "source_path": "peta-fab.md",
-      "source_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21",
+      "source_blob_sha": "6df31f222b5f18b45128f384b09a7b730bbee528",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
       "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/cxc/#work",
       "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-cxc",
@@ -1561,7 +1606,8 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
     },
     {
       "key": "peta_fab:wasted-time",
@@ -1569,7 +1615,7 @@
       "title": "Waisted Time",
       "order": 8,
       "source_path": "peta-fab.md",
-      "source_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21",
+      "source_blob_sha": "6df31f222b5f18b45128f384b09a7b730bbee528",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
       "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/wasted-time/#work",
       "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-wasted-time",
@@ -1603,7 +1649,8 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
     },
     {
       "key": "peta_fab:end-trophy-optimized-obligated",
@@ -1611,7 +1658,7 @@
       "title": "End Trophy",
       "order": 9,
       "source_path": "peta-fab.md",
-      "source_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21",
+      "source_blob_sha": "6df31f222b5f18b45128f384b09a7b730bbee528",
       "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
       "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/end-trophy-optimized-obligated/#work",
       "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-end-trophy-optimized-obligated",
@@ -1645,7 +1692,8 @@
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
     },
     {
       "key": "variant:cxc-auf-die-wiesn",
@@ -1997,8 +2045,8 @@
     },
     {
       "key": "artefact_lyrics",
-      "state": "not_archived",
-      "action": "Use Signal archive rather than Original lyrics for the canonical link; no lyrics invented."
+      "state": "instrumental_confirmed_by_Carbon",
+      "action": "Artefact and t<0 have no lyrics. Artefact uses the instrumental display state and a truthful archive link label."
     },
     {
       "key": "cxc_revision",
@@ -2030,5 +2078,10 @@
       "state": "saved_future_pin_public_unverified",
       "action": "PETA_FAB pin starts 2026-12-13T00:00:00+02:00; ends 2027-01-13T00:00:00+02:00. No automated verification scheduled."
     }
-  ]
+  ],
+  "approval": {
+    "actor": "Carbon",
+    "observed_on": "2026-12-12",
+    "scope": "Accepted H6 proposal; confirmed Artefact and t<0 have no words. Source changes prepared in PR, not published or merged."
+  }
 }

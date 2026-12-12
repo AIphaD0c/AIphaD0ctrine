@@ -4,6 +4,9 @@ vial: 5
 order: 4
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/r2far-2"
+spotify_url: "https://open.spotify.com/track/3Ou2MLfuhwXoRCovnb92AH"
+apple_music_url: "https://music.apple.com/fi/song/r2far/6809206639"
 ---
 
 They appear  
