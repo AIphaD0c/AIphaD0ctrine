@@ -398,11 +398,32 @@
           "evidence": "owned_original_playlist_and_version",
           "scope": "published_track_url",
           "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/0IXBi0oqKDhNrArmqvm8qu",
+          "title": "Dummy matter",
+          "release": "Dummy matter",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/dummy-matter/6784344573",
+          "title": "Dummy matter",
+          "release": "Dummy matter",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
         }
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified",
-      "published_commercial_match": "not_observed_in_H4_H5_catalogue"
+      "distribution_aliases": [
+        "Dummy matter"
+      ],
+      "work_relation_evidence": "carbon_attested_work_alias"
     },
     {
       "slug": "t-0",
@@ -1664,35 +1685,6 @@
       },
       "current_lyrics_audio_equivalence": "not_verified",
       "cross_provider_master_equivalence": "not_verified"
-    },
-    {
-      "key": "unmapped:dummy-matter",
-      "kind": "unmapped_catalogue_work",
-      "title": "Dummy matter",
-      "work_id": null,
-      "recording_id": null,
-      "platforms": {
-        "spotify": {
-          "url": "https://open.spotify.com/track/0IXBi0oqKDhNrArmqvm8qu",
-          "title": "Dummy matter",
-          "release": "Dummy matter",
-          "source": "H4",
-          "evidence": "exact_published_release_membership_and_track_id",
-          "scope": "published_track_url",
-          "relation": "edition_catalogue_association"
-        },
-        "apple_music": {
-          "url": "https://music.apple.com/fi/song/dummy-matter/6784344573",
-          "title": "Dummy matter",
-          "release": "Dummy matter",
-          "source": "H5",
-          "evidence": "exact_published_release_membership_and_track_id",
-          "scope": "published_track_url",
-          "relation": "edition_catalogue_association"
-        }
-      },
-      "current_lyrics_audio_equivalence": "not_verified",
-      "cross_provider_master_equivalence": "not_verified"
     }
   ],
   "releases": [
@@ -1920,7 +1912,7 @@
         }
       },
       "track_keys": [
-        "unmapped:dummy-matter"
+        "signal:aiphad0c"
       ]
     },
     {
@@ -1982,6 +1974,21 @@
       "watch_record_admitted": false
     }
   ],
+  "work_aliases": [
+    {
+      "canonical_slug": "aiphad0c",
+      "canonical_work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/#work",
+      "alias": "Dummy matter",
+      "platforms": [
+        "spotify",
+        "apple_music"
+      ],
+      "evidence": "carbon_attested_work_alias",
+      "observed_on": "2026-12-12",
+      "source": "Carbon clarified in the H6 session that distributors rejected the artist name as the track title; Dummy matter is the distribution name of the VIAL.3 opening signal AIphaD0c.",
+      "master_equivalence": "not_verified"
+    }
+  ],
   "gaps": [
     {
       "key": "master_equivalence",
@@ -2000,8 +2007,8 @@
     },
     {
       "key": "dummy_matter",
-      "state": "canonical_work_unmapped",
-      "action": "Do not infer alias to t=0, AIphaD0c or another signal."
+      "state": "work_alias_confirmed_by_Carbon",
+      "action": "Dummy matter is the distribution name of VIAL.3 opening signal AIphaD0c. Preserve canonical title and provider titles; master identity remains unverified."
     },
     {
       "key": "cxc_auf_die_wiesn",

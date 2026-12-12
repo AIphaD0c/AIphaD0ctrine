@@ -4,11 +4,11 @@ Prepared for Carbon review, 2026-12-12. Base `130ac1561a1e0ff687274302707a9d16cd
 
 ## Outcome
 
-The map separates 34 canonical signals, nine PETA_FAB manifestations, CxC Auf die Wiesn and the unmapped Dummy matter release. It records 44 public SoundCloud tracks and 28 published tracks on each commercial carrier, across 11 Spotify and 11 Apple releases. Provider URLs were observed in the H3–H5 sessions; they are not guessed from titles.
+The map separates 34 canonical signals, nine PETA_FAB manifestations and CxC Auf die Wiesn. Carbon confirmed that Dummy matter is the distribution name of the VIAL.3 opening signal AIphaD0c: distributors did not accept the artist name as the track title. This is an attested work-title alias; canonical and provider titles remain unchanged. The map records 44 public SoundCloud tracks and 28 published tracks on each commercial carrier, across 11 Spotify and 11 Apple releases. Provider URLs were observed in the H3–H5 sessions; they are not guessed from titles.
 
 Release membership and edition correspondence are supported by artist identity, sequence and exact track IDs. Cross-carrier master identity and correspondence between current archived lyrics and historical audio remain unverified. These are catalogue associations, not sameAs assertions. No ISRC, UPC, duration, rights or release metadata is invented.
 
-No canonical source, lyrics, rendered page, JSON-LD or provider account is changed by this PR. No consumer automatically applies either JSON file. The patch plan proposes 68 currently absent listening-link fields for explicit recording/lyric review, one truthful Artefact label correction and two additional source-link proposals. Merging this documentation does not authorize or execute them.
+No canonical source, lyrics, rendered page, JSON-LD or provider account is changed by this PR. No consumer automatically applies either JSON file. The patch plan proposes 70 currently absent listening-link fields for explicit recording/lyric review, one truthful Artefact label correction and two additional source-link proposals. Merging this documentation does not authorize or execute them.
 
 ## Evidence
 
@@ -35,7 +35,7 @@ The evidence is a dated synthesis of the same supervised browser sessions, not a
 | 2 | [Heat without heirs](https://aiphad0c.github.io/AIphaD0ctrine/signals/heat-without-heirs/) | [link](https://soundcloud.com/aipha-d0c/heat-without-heirs) | [link](https://open.spotify.com/track/3lsNW93TpSpx4hAyPyHaoi) | [link](https://music.apple.com/fi/song/heat-without-heirs/6786156138) |
 | 2 | [Mammal revolution](https://aiphad0c.github.io/AIphaD0ctrine/signals/mammal-revolution/) | [link](https://soundcloud.com/aipha-d0c/mammal-revolution) | — | — |
 | 2 | [Anicracy](https://aiphad0c.github.io/AIphaD0ctrine/signals/anicracy/) | [link](https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-anicracy) | — | — |
-| 3 | [AIphaD0c](https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/) | [link](https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-aiphad0c) | — | — |
+| 3 | [AIphaD0c](https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/) | [link](https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-aiphad0c) | [link](https://open.spotify.com/track/0IXBi0oqKDhNrArmqvm8qu) | [link](https://music.apple.com/fi/song/dummy-matter/6784344573) |
 | 3 | [t=0](https://aiphad0c.github.io/AIphaD0ctrine/signals/t-0/) | [link](https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-t-0) | [link](https://open.spotify.com/track/52CWSlVWU1fWQQ8MeiSXzJ) | [link](https://music.apple.com/fi/song/t-0/6777230647) |
 | 3 | [No-R053://black](https://aiphad0c.github.io/AIphaD0ctrine/signals/no-r053-black/) | [link](https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-no-r053-black) | — | — |
 | 3 | [FREE_ZED_HORIZON](https://aiphad0c.github.io/AIphaD0ctrine/signals/free-zed-horizon/) | [link](https://soundcloud.com/aipha-d0c/aiphad0c-vial-3) | — | — |
@@ -76,9 +76,8 @@ A dash means no corresponding published entry was observed in the H4/H5 catalogu
 | Waisted Time | wasted-time | [link](https://soundcloud.com/aipha-d0c/waisted-time-peta_fab-wav) | [link](https://open.spotify.com/track/2JQkcvRx7cdne3G4JRav0g) | [link](https://music.apple.com/fi/song/waisted-time/6818472064) |
 | End Trophy | end-trophy-optimized-obligated | [link](https://soundcloud.com/aipha-d0c/end-trophy-peta_fab) | [link](https://open.spotify.com/track/1N7YnWp5SsBUfA0QjpOqWi) | [link](https://music.apple.com/fi/song/end-trophy/6818472065) |
 | CxC Auf die Wiesn | unmapped / candidate only | [link](https://soundcloud.com/aipha-d0c/cxc-auf-die-wiesn) | [link](https://open.spotify.com/track/084b82c2WaHrosjFROGWye) | [link](https://music.apple.com/fi/song/cxc-auf-die-wiesn/6809757266) |
-| Dummy matter | unmapped / candidate only | — | [link](https://open.spotify.com/track/0IXBi0oqKDhNrArmqvm8qu) | [link](https://music.apple.com/fi/song/dummy-matter/6784344573) |
 
-PETA_FAB work references follow the existing G3 source; its recording IDs remain distinct from original recordings. The map keeps Waisted Time in PETA_FAB and Wasted time in the original catalogue. Dummy matter receives no invented canonical signal ID. CxC Auf die Wiesn does not inherit the original recording ID.
+PETA_FAB work references follow the existing G3 source; its recording IDs remain distinct from original recordings. The map keeps Waisted Time in PETA_FAB and Wasted time in the original catalogue. Dummy matter links are listed under the canonical AIphaD0c signal, using Carbon-attested alias evidence; its Spotify/Apple release and track IDs remain unchanged. CxC Auf die Wiesn does not inherit the original recording ID.
 
 ## Review plan and gaps
 

@@ -215,6 +215,28 @@
       "applied": false
     },
     {
+      "source_path": "_signals/aiphad0c.md",
+      "expected_blob_sha": "c751975d8d01cb49a71ba36ca65afb5c393629ef",
+      "field": "spotify_url",
+      "expected_current_value": null,
+      "proposed_value": "https://open.spotify.com/track/0IXBi0oqKDhNrArmqvm8qu",
+      "record_key": "signal:aiphad0c",
+      "evidence_source": "H4",
+      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
+      "applied": false
+    },
+    {
+      "source_path": "_signals/aiphad0c.md",
+      "expected_blob_sha": "c751975d8d01cb49a71ba36ca65afb5c393629ef",
+      "field": "apple_music_url",
+      "expected_current_value": null,
+      "proposed_value": "https://music.apple.com/fi/song/dummy-matter/6784344573",
+      "record_key": "signal:aiphad0c",
+      "evidence_source": "H5",
+      "state": "requires_Carbon_review_of_recording_and_current_lyrics",
+      "applied": false
+    },
+    {
       "source_path": "_signals/t-0.md",
       "expected_blob_sha": "c2d057fc0609260f119b930dfa8d3b48e655d6c8",
       "field": "soundcloud_url",

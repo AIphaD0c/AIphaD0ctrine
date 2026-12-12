@@ -55,7 +55,7 @@ def validate(data: dict, patches: dict, source: Path) -> list[str]:
     need(data['contracts']['private_recordings_included'] is False, 'private recordings forbidden')
     records = data['records']
     bykey = {r['key']: r for r in records}
-    need(len(records) == len(bykey) == 45, '45 unique recording/variant entries required')
+    need(len(records) == len(bykey) == 44, '44 unique recording/variant entries required')
     counts = Counter()
     urls = {p: set() for p in PLATFORMS}
     for r in records:
@@ -73,7 +73,7 @@ def validate(data: dict, patches: dict, source: Path) -> list[str]:
     need(dict(counts) == EXPECTED, 'platform coverage mismatch')
     canonical = [r for r in records if r['kind'] == 'canonical_signal']
     need(len(canonical) == 34, '34 canonical signals required')
-    need(sum({'spotify', 'apple_music'} <= set(r['platforms']) for r in canonical) == 17, '17 commercial original associations required')
+    need(sum({'spotify', 'apple_music'} <= set(r['platforms']) for r in canonical) == 18, '18 commercial original associations required')
     need(sum(r['lyrics_status'] == 'not_archived' for r in canonical) == 1, 'lyric archive status')
     need(bykey['signal:artefact']['lyrics_status'] == 'not_archived', 'Artefact lyrics must remain absent')
     need(bykey['signal:artefact']['lyric_link_label'] == 'Signal archive', 'Artefact must use truthful link label')
@@ -114,7 +114,15 @@ def validate(data: dict, patches: dict, source: Path) -> list[str]:
             need(r['source_blob_sha'] == blob_sha(peta_source.read_bytes()), 'PETA_FAB source pin')
             need(r['recording_id'] == HOME+'peta-fab/#recording-'+key, 'PETA_FAB distinct recording ID')
             need(r['work_id'] == (HOME+'signals/'+slug+'/#work' if slug else HOME+'peta-fab/#work-t-before-zero'), 'PETA_FAB work relation')
-    need(bykey['unmapped:dummy-matter']['work_id'] is None, 'Dummy matter may not inherit a canonical work')
+    need('unmapped:dummy-matter' not in bykey, 'Dummy matter is an attested title alias, not an unmapped work')
+    alias = data['work_aliases']
+    need(len(alias) == 1 and alias[0]['alias'] == 'Dummy matter', 'one attested Dummy matter alias required')
+    need(alias[0]['canonical_slug'] == 'aiphad0c' and alias[0]['canonical_work_id'] == HOME+'signals/aiphad0c/#work', 'Dummy matter must map to AIphaD0c, never t=0')
+    need(alias[0]['evidence'] == 'carbon_attested_work_alias' and alias[0]['master_equivalence'] == 'not_verified', 'alias evidence must not imply master identity')
+    need(bykey['signal:aiphad0c']['distribution_aliases'] == ['Dummy matter'], 'canonical distribution alias')
+    for platform in ['spotify','apple_music']:
+        item = bykey['signal:aiphad0c']['platforms'][platform]
+        need(item['title'] == item['release'] == 'Dummy matter', 'provider distribution title must be preserved')
     need(bykey['variant:cxc-auf-die-wiesn']['recording_id'] is None, 'variant may not inherit original recording identity')
     need(len(data['releases']) == 11, '11 release pairs required')
     for release in data['releases']:
@@ -134,7 +142,7 @@ def validate(data: dict, patches: dict, source: Path) -> list[str]:
     need(all(v['evidence'] == 'registered_in_canonical_source_only' for v in videos), 'video evidence must remain source-only')
 
     proposals = patches['source_fields']
-    need(len(proposals) == 68, '68 proposed fields required')
+    need(len(proposals) == 70, '70 proposed fields required')
     seen = set()
     for patch in proposals:
         pair = patch['source_path'], patch['field']
@@ -172,7 +180,7 @@ def main():
         print('ERROR:', error)
     if errors:
         raise SystemExit(1)
-    print('PASS: 45 distinct entries; SC 44 / Spotify 28 / Apple 28; 11 release pairs; 68 unapplied fields; G4 preserved')
+    print('PASS: 44 distinct entries; SC 44 / Spotify 28 / Apple 28; 11 release pairs; 70 unapplied fields; Dummy matter alias and G4 preserved')
 
 
 if __name__ == '__main__':
