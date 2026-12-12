@@ -20,7 +20,9 @@ layout: default
 <details class="signal" id="{{ signal.slug }}">
   <summary><strong>AIphaD0c – VIAL.{{ page.vial }} – {{ signal.title | escape }}</strong></summary>
   <p class="signal-open"><a href="{{ signal.url | relative_url }}">Individual signal page</a></p>
-  {% if signal.lyrics_status == "not_archived" %}
+  {% if signal.lyrics_status == "instrumental" %}
+    <p class="signal-status">Instrumental — no lyrics.</p>
+  {% elsif signal.lyrics_status == "not_archived" %}
     <p class="signal-status">Lyrics not archived.</p>
   {% else %}
     <div class="signal-lyrics">{{ signal.content | markdownify }}</div>

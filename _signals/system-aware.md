@@ -5,6 +5,9 @@ order: 4
 layout: signal
 lyrics_status: archived
 youtube_video_id: "ZewPP_gYWE0"
+soundcloud_url: "https://soundcloud.com/aipha-d0c/system-aware"
+spotify_url: "https://open.spotify.com/track/3eQykQOnVlaU6eg1Z5CaA1"
+apple_music_url: "https://music.apple.com/fi/song/system-aware/6794613021"
 ---
 
 Boot sequence initialized  

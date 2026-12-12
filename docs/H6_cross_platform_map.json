@@ -1,0 +1,2087 @@
+{
+  "schema_version": 1,
+  "phase": "H6",
+  "state": "approved_applied_review_branch",
+  "observed_on": "2026-12-12",
+  "base_revision": "130ac1561a1e0ff687274302707a9d16cd2effd8",
+  "actor": "AIphaC0d",
+  "authority": "Carbon H6 go; development proposal only",
+  "sources": {
+    "H3": {
+      "description": "Same-session owned SoundCloud playlist/version review and saved description readback",
+      "observed_on": "2026-12-12",
+      "public_identity_only": true
+    },
+    "H4": {
+      "description": "Same-session Spotify for Artists published Releases table; artist profile and PETA_FAB pick public readback",
+      "observed_on": "2026-12-12",
+      "all_track_pages_opened": false
+    },
+    "H5": {
+      "description": "Same-session public Apple Music FI album pages and all track anchors",
+      "observed_on": "2026-12-12",
+      "all_album_pages_opened": true
+    },
+    "canonical": {
+      "revision": "130ac1561a1e0ff687274302707a9d16cd2effd8",
+      "description": "34 signal front matters, G3/G4 identity contract, PETA_FAB nine-track source sequence"
+    }
+  },
+  "contracts": {
+    "cross_provider_master_equivalence": "not_verified",
+    "current_lyrics_audio_equivalence": "not_verified",
+    "release_pairing_basis": "artist identity plus exact edition, sequence and titles; never title alone across editions",
+    "provider_urls_are_observed": true,
+    "missing_platform": "not_observed_in_published_catalogue; not proof of global absence",
+    "g4_video_admission": "unchanged; no watch records admitted",
+    "scheduled_video_ids_included": false,
+    "private_recordings_included": false,
+    "automated_apply": false
+  },
+  "records": [
+    {
+      "slug": "dr-schmidt",
+      "source_path": "_signals/dr-schmidt.md",
+      "source_blob_sha": "756493f5f7e633266135ac28a0d3c76617453ebe",
+      "title": "Dr. Schmidt",
+      "vial": 1,
+      "order": 1,
+      "lyrics_status": "archived",
+      "key": "signal:dr-schmidt",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/dr-schmidt/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/dr-schmidt/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/dr-schmidt/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/aiphadoc-vial-1-dr-schmidt",
+          "title": "Dr. Schmidt",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "344ba703e4a4693ecdc82014c38650173e603993"
+    },
+    {
+      "slug": "meatseeker",
+      "source_path": "_signals/meatseeker.md",
+      "source_blob_sha": "0dd572469eabca38932a41ae3634ef3fe25cda11",
+      "title": "Meatseeker",
+      "vial": 1,
+      "order": 2,
+      "lyrics_status": "archived",
+      "key": "signal:meatseeker",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/meatseeker/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/meatseeker/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/meatseeker/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/meatseeker-wav-1",
+          "title": "Meatseeker",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "29b958168fdd17034ae8ae34bc54d52ab6ea4d31"
+    },
+    {
+      "slug": "ice-man",
+      "source_path": "_signals/ice-man.md",
+      "source_blob_sha": "dc78845cbec931ef56db122757e2f51a085d0e1b",
+      "title": "ICE_man",
+      "vial": 1,
+      "order": 3,
+      "lyrics_status": "archived",
+      "key": "signal:ice-man",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ice-man/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ice-man/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ice-man/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/ice_man-wav",
+          "title": "ICE_man",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "67a4c44ad54707871b8d61ee3855a117cb6b0046"
+    },
+    {
+      "slug": "t-r-t",
+      "source_path": "_signals/t-r-t.md",
+      "source_blob_sha": "a33512d4b3a22cec845fed6caad471e4e2c7f31f",
+      "title": "T.R.T.",
+      "vial": 1,
+      "order": 4,
+      "lyrics_status": "archived",
+      "key": "signal:t-r-t",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-r-t/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-r-t/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-r-t/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/t-r-t-wav",
+          "title": "T.R.T.",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/2VjmYfwRoJWT8TooBK22QS",
+          "title": "T.R.T.",
+          "release": "T.R.T.",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/t-r-t/6792442389",
+          "title": "T.R.T.",
+          "release": "T.R.T.",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "e6b5cc994883c6d0da2e47b64480b312e4272113"
+    },
+    {
+      "slug": "sugar-cane",
+      "source_path": "_signals/sugar-cane.md",
+      "source_blob_sha": "be2673066edbec8c7a94bf9d3f40ef8168921f8e",
+      "title": "Sugar cane",
+      "vial": 1,
+      "order": 5,
+      "lyrics_status": "archived",
+      "key": "signal:sugar-cane",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/sugar-cane/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/sugar-cane/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/sugar-cane/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/sugar-cane",
+          "title": "Sugar Cane",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/32ZRomAYIfPDpjAmnQ34Il",
+          "title": "Sugar Cane",
+          "release": "Sugar Cane",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/sugar-cane/6783307673",
+          "title": "Sugar Cane",
+          "release": "Sugar Cane",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "74b10d35cee88e34002aed0fa58984878fd0a94a"
+    },
+    {
+      "slug": "wasted-time",
+      "source_path": "_signals/wasted-time.md",
+      "source_blob_sha": "7ff9d208fb2aa0d3ad5f83602645dea1c3392097",
+      "title": "Wasted time",
+      "vial": 2,
+      "order": 1,
+      "lyrics_status": "archived",
+      "key": "signal:wasted-time",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/wasted-time/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/wasted-time/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/wasted-time/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-wasted-time",
+          "title": "Wasted time",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/6aEorlJ1hRFDakcBMjSJt3",
+          "title": "Wasted time",
+          "release": "Wasted time",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/wasted-time/6794596297",
+          "title": "Wasted time",
+          "release": "Wasted time",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "bb668b0391677235bd51fa8c2ae980ecc9b17dc3"
+    },
+    {
+      "slug": "fatal-split",
+      "source_path": "_signals/fatal-split.md",
+      "source_blob_sha": "32363d69173f0fe3c99aeed2c213452afed734c2",
+      "title": "Fatal split",
+      "vial": 2,
+      "order": 2,
+      "lyrics_status": "archived",
+      "key": "signal:fatal-split",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/fatal-split/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/fatal-split/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/fatal-split/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-fatal-split",
+          "title": "Fatal Split",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "b38a9f554947849126b3c2a2d311330bc0cf4632"
+    },
+    {
+      "slug": "heat-without-heirs",
+      "source_path": "_signals/heat-without-heirs.md",
+      "source_blob_sha": "eaeed89429f1642b08d9a21b819a3708b8ec3f86",
+      "title": "Heat without heirs",
+      "vial": 2,
+      "order": 3,
+      "lyrics_status": "archived",
+      "key": "signal:heat-without-heirs",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat-without-heirs/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat-without-heirs/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat-without-heirs/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/heat-without-heirs",
+          "title": "Heat Without Heirs",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/3lsNW93TpSpx4hAyPyHaoi",
+          "title": "Heat Without Heirs",
+          "release": "Heat Without Heirs",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/heat-without-heirs/6786156138",
+          "title": "Heat Without Heirs",
+          "release": "Heat Without Heirs",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "890fbafe517cca163c3f1474d88be14aeee50e88"
+    },
+    {
+      "slug": "mammal-revolution",
+      "source_path": "_signals/mammal-revolution.md",
+      "source_blob_sha": "1b810bb475d966e480f2d414e62bdc6adf18e489",
+      "title": "Mammal revolution",
+      "vial": 2,
+      "order": 4,
+      "lyrics_status": "archived",
+      "key": "signal:mammal-revolution",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/mammal-revolution/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/mammal-revolution/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/mammal-revolution/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/mammal-revolution",
+          "title": "Mammal revolution",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "b71f2ad0c377b44feac0e085b6fcfd259ab8c8e8"
+    },
+    {
+      "slug": "anicracy",
+      "source_path": "_signals/anicracy.md",
+      "source_blob_sha": "a0f0d92bef1b9b2f6e0c6ee7b0a7281f02302975",
+      "title": "Anicracy",
+      "vial": 2,
+      "order": 5,
+      "lyrics_status": "archived",
+      "key": "signal:anicracy",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/anicracy/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/anicracy/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/anicracy/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-anicracy",
+          "title": "Anicracy",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "96c2cff373ac4b87e798ff9328cec893dbe0b163"
+    },
+    {
+      "slug": "aiphad0c",
+      "source_path": "_signals/aiphad0c.md",
+      "source_blob_sha": "a422fd2ff858c487e84383ce0edbeea5223b391e",
+      "title": "AIphaD0c",
+      "vial": 3,
+      "order": 1,
+      "lyrics_status": "archived",
+      "key": "signal:aiphad0c",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-aiphad0c",
+          "title": "AIphaD0c",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/0IXBi0oqKDhNrArmqvm8qu",
+          "title": "Dummy matter",
+          "release": "Dummy matter",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/dummy-matter/6784344573",
+          "title": "Dummy matter",
+          "release": "Dummy matter",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "distribution_aliases": [
+        "Dummy matter"
+      ],
+      "work_relation_evidence": "carbon_attested_work_alias",
+      "baseline_blob_sha": "c751975d8d01cb49a71ba36ca65afb5c393629ef"
+    },
+    {
+      "slug": "t-0",
+      "source_path": "_signals/t-0.md",
+      "source_blob_sha": "ce3271a4cd46085cb76cf217189213b5a6b76c10",
+      "title": "t=0",
+      "vial": 3,
+      "order": 2,
+      "lyrics_status": "archived",
+      "key": "signal:t-0",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-0/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-0/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-0/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-t-0",
+          "title": "t=0",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/52CWSlVWU1fWQQ8MeiSXzJ",
+          "title": "t=0",
+          "release": "t=0",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/t-0/6777230647",
+          "title": "t=0",
+          "release": "t=0",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "c2d057fc0609260f119b930dfa8d3b48e655d6c8"
+    },
+    {
+      "slug": "no-r053-black",
+      "source_path": "_signals/no-r053-black.md",
+      "source_blob_sha": "48fbd990eef8251bc4ef72891f322057220916ec",
+      "title": "No-R053://black",
+      "vial": 3,
+      "order": 3,
+      "lyrics_status": "archived",
+      "key": "signal:no-r053-black",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/no-r053-black/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/no-r053-black/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/no-r053-black/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-no-r053-black",
+          "title": "No-R053://black",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "b61b67c32f37f721c9e520ad4cebdba913e18f8b"
+    },
+    {
+      "slug": "free-zed-horizon",
+      "source_path": "_signals/free-zed-horizon.md",
+      "source_blob_sha": "e4119a1cf9922bde49d9ca7ec2c3c73189b39466",
+      "title": "FREE_ZED_HORIZON",
+      "vial": 3,
+      "order": 4,
+      "lyrics_status": "archived",
+      "key": "signal:free-zed-horizon",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/free-zed-horizon/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/free-zed-horizon/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/free-zed-horizon/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3",
+          "title": "FREE_ZED_HORIZON",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "81414b9a24291fe6d706e3703cca8a7e040add3d"
+    },
+    {
+      "slug": "t-to-0",
+      "source_path": "_signals/t-to-0.md",
+      "source_blob_sha": "d8815a07aeefe4cab2c46da4beae1022d7ad01a4",
+      "title": "T → 0",
+      "vial": 3,
+      "order": 5,
+      "lyrics_status": "archived",
+      "key": "signal:t-to-0",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-to-0/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-to-0/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-to-0/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/t-0",
+          "title": "T → 0",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/53p2GuDHfUqoSRDjt2gbvv",
+          "title": "T → 0",
+          "release": "T → 0",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/t-0/6790744989",
+          "title": "T → 0",
+          "release": "T → 0",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "c81162b87e19997f395deaa27142f0ecde996a01"
+    },
+    {
+      "slug": "ctrl-alt-man",
+      "source_path": "_signals/ctrl-alt-man.md",
+      "source_blob_sha": "9277eb6b63f29161b576051e006834ec653e8fc0",
+      "title": "Ctrl + Alt + Man",
+      "vial": 4,
+      "order": 1,
+      "lyrics_status": "archived",
+      "key": "signal:ctrl-alt-man",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ctrl-alt-man/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ctrl-alt-man/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/ctrl-alt-man/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/ctrl-alt-man",
+          "title": "Ctrl + Alt + Man",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/6xOmWD9RqLG7zVuKCrjYWr",
+          "title": "Ctrl + Alt + Man",
+          "release": "Vial.4",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/ctrl-alt-man/6794613016",
+          "title": "Ctrl + Alt + Man",
+          "release": "Vial.4",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "c61200268123fdc3c0848869bcf9b1f628ccf18b"
+    },
+    {
+      "slug": "vestigial-mind",
+      "source_path": "_signals/vestigial-mind.md",
+      "source_blob_sha": "6794dd42c0731be873524a1f7343ae5a4e698ae1",
+      "title": "Vestigial mind",
+      "vial": 4,
+      "order": 2,
+      "lyrics_status": "archived",
+      "key": "signal:vestigial-mind",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/vestigial-mind",
+          "title": "Vestigial Mind",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/1cMx2bggU21xDfbtUHDggv",
+          "title": "Vestigial Mind",
+          "release": "Vial.4",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/vestigial-mind/6794613019",
+          "title": "Vestigial Mind",
+          "release": "Vial.4",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "35c0536293e6c4a71cdff9d9dc5a52aa69776ced"
+    },
+    {
+      "slug": "qbit",
+      "source_path": "_signals/qbit.md",
+      "source_blob_sha": "27982e57491d9b20673adb63bb01cf2f38423d8e",
+      "title": "Qbit",
+      "vial": 4,
+      "order": 3,
+      "lyrics_status": "archived",
+      "key": "signal:qbit",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/qbit/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/qbit/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/qbit/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/qbit",
+          "title": "Qbit",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/7lo3OGEZFZ5ksqxnK8tzXa",
+          "title": "Qbit",
+          "release": "Vial.4",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/qbit/6794613020",
+          "title": "Qbit",
+          "release": "Vial.4",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "16946fd9cd22c428281a0d97c376d03fc5a62d72"
+    },
+    {
+      "slug": "system-aware",
+      "source_path": "_signals/system-aware.md",
+      "source_blob_sha": "6289988adfa5b9bcaec3de279da8fb4401947bc1",
+      "title": "System aware",
+      "vial": 4,
+      "order": 4,
+      "lyrics_status": "archived",
+      "key": "signal:system-aware",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/system-aware/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/system-aware/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/system-aware/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/system-aware",
+          "title": "System aware",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/3eQykQOnVlaU6eg1Z5CaA1",
+          "title": "System aware",
+          "release": "Vial.4",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/system-aware/6794613021",
+          "title": "System aware",
+          "release": "Vial.4",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "1f330ee276f2f937279599fe2ce22b12a08a8919"
+    },
+    {
+      "slug": "3rd-rock",
+      "source_path": "_signals/3rd-rock.md",
+      "source_blob_sha": "369b5f3e941955737442e91efbc7cc6e6ec3fb3d",
+      "title": "3rd rock",
+      "vial": 4,
+      "order": 5,
+      "lyrics_status": "archived",
+      "key": "signal:3rd-rock",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/3rd-rock/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/3rd-rock/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/3rd-rock/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/3rd-rock",
+          "title": "3rd rock",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/3rqar8qdTU708akWFiGLNo",
+          "title": "3rd rock",
+          "release": "Vial.4",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/3rd-rock/6794613232",
+          "title": "3rd rock",
+          "release": "Vial.4",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7a6950607969d4e47052feee0c73e53a23a13ec8"
+    },
+    {
+      "slug": "d0p-a-mine",
+      "source_path": "_signals/d0p-a-mine.md",
+      "source_blob_sha": "f5118c3c8e03c8ffc469286ae77ebc2f9fac1794",
+      "title": "D0p-a-mine",
+      "vial": 4,
+      "order": 6,
+      "lyrics_status": "archived",
+      "key": "signal:d0p-a-mine",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/d0p-a-mine/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/d0p-a-mine/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/d0p-a-mine/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/d0p-a-mine",
+          "title": "D0p-a-mine",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/3Z4sAjZb0Pp5zmL8zdnjOu",
+          "title": "D0p-a-mine",
+          "release": "Vial.4",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/d0p-a-mine/6794613233",
+          "title": "D0p-a-mine",
+          "release": "Vial.4",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "bf13edd6db3356b62441cf15e98d44e08f0f836f"
+    },
+    {
+      "slug": "artefact",
+      "source_path": "_signals/artefact.md",
+      "source_blob_sha": "a9eeaa3b019388655db1e6221445b4e3fd017406",
+      "title": "Artefact",
+      "vial": 5,
+      "order": 1,
+      "lyrics_status": "instrumental",
+      "key": "signal:artefact",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/artefact/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/artefact",
+          "title": "Artefact",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/47z1Jp4Vh0OcyFG7AKBvuN",
+          "title": "Artefact",
+          "release": "Vial.5",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/artefact/6809206636",
+          "title": "Artefact",
+          "release": "Vial.5",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "lyric_link_label": "Signal archive",
+      "baseline_blob_sha": "98c81c557903249f1803747251e32b3def708474",
+      "lyrical_content": "instrumental_no_lyrics",
+      "lyrical_content_evidence": "Carbon explicitly confirmed both signals have no words in the H6 acceptance."
+    },
+    {
+      "slug": "beyond-the-evidence",
+      "source_path": "_signals/beyond-the-evidence.md",
+      "source_blob_sha": "8bf38ba4a40a31f7774102fe927dda4e842833a9",
+      "title": "Beyond the Evidence",
+      "vial": 5,
+      "order": 2,
+      "lyrics_status": "archived",
+      "key": "signal:beyond-the-evidence",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/beyond-the-evidence/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/beyond-the-evidence/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/beyond-the-evidence/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/beyond-the-evidence",
+          "title": "Beyond the Evidence",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/2oyh28nHvj4eKqoQLScry0",
+          "title": "Beyond the Evidence",
+          "release": "Vial.5",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/beyond-the-evidence/6809206637",
+          "title": "Beyond the Evidence",
+          "release": "Vial.5",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "99e49fe811de208ff61712727e20dbb17e0defeb"
+    },
+    {
+      "slug": "cxc",
+      "source_path": "_signals/cxc.md",
+      "source_blob_sha": "f6ceb8cc88a5b9e2c5c4506e4e87835da7bf1885",
+      "title": "CxC",
+      "vial": 5,
+      "order": 3,
+      "lyrics_status": "archived",
+      "key": "signal:cxc",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/cxc/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/cxc/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/cxc/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/cxc",
+          "title": "CxC",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/4sitY0GGXRAY7Xmn5VCnEn",
+          "title": "CxC",
+          "release": "Vial.5",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/cxc/6809206638",
+          "title": "CxC",
+          "release": "Vial.5",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "review_note": "Current canonical lyrics mention compute demand and It found the door; current text versus 2026-09 recording has not been checked. Do not equate catalogue association with lyric/audio identity.",
+      "baseline_blob_sha": "9e17273c460efefeaa560e7647b10d31b02220dd"
+    },
+    {
+      "slug": "r2far",
+      "source_path": "_signals/r2far.md",
+      "source_blob_sha": "86f395c2dcaac593957448f8c3f836dd0436991c",
+      "title": "R2FAR",
+      "vial": 5,
+      "order": 4,
+      "lyrics_status": "archived",
+      "key": "signal:r2far",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/r2far/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/r2far/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/r2far/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/r2far-2",
+          "title": "R2FAR",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/3Ou2MLfuhwXoRCovnb92AH",
+          "title": "R2FAR",
+          "release": "Vial.5",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/r2far/6809206639",
+          "title": "R2FAR",
+          "release": "Vial.5",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "d1523a48f2c9b0347c2a868791aeddab4bf86d4d"
+    },
+    {
+      "slug": "end-trophy-optimized-obligated",
+      "source_path": "_signals/end-trophy-optimized-obligated.md",
+      "source_blob_sha": "96c44586dfb26be5b9aaa46bee4936117e31b582",
+      "title": "End Trophy (optimized, obligated)",
+      "vial": 5,
+      "order": 5,
+      "lyrics_status": "archived",
+      "key": "signal:end-trophy-optimized-obligated",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/end-trophy-optimized-obligated/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/end-trophy-optimized-obligated/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/end-trophy-optimized-obligated/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/end-trophy-optimized-obligated",
+          "title": "End trophy (optimized, obligated)",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/7ulxHtU5rY085dJkkATb74",
+          "title": "End trophy (optimized, obligated)",
+          "release": "Vial.5",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/end-trophy-optimized-obligated/6809206640",
+          "title": "End trophy (optimized, obligated)",
+          "release": "Vial.5",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "a2801d0267c2eefca30836e210c27bb411da99c4"
+    },
+    {
+      "slug": "micropenem",
+      "source_path": "_signals/micropenem.md",
+      "source_blob_sha": "f4fca0a5da7450083fc76e105230567f61b0cce2",
+      "title": "Micropenem",
+      "vial": 6,
+      "order": 1,
+      "lyrics_status": "archived",
+      "key": "signal:micropenem",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/micropenem/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/micropenem/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/micropenem/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/micropenem-wav",
+          "title": "Micropenem",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "2d833f1933a3b128913d3b0fa6bfc5b55117ecd7"
+    },
+    {
+      "slug": "bustard",
+      "source_path": "_signals/bustard.md",
+      "source_blob_sha": "992782a14f85b84c4da8a942ed2489f885a586cb",
+      "title": "Bustard",
+      "vial": 6,
+      "order": 2,
+      "lyrics_status": "archived",
+      "key": "signal:bustard",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/bustard/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/bustard/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/bustard/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/bustard",
+          "title": "Bustard",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "3423a6de232523e6fb6d2b6037649a74b189023c"
+    },
+    {
+      "slug": "50me-again",
+      "source_path": "_signals/50me-again.md",
+      "source_blob_sha": "3d8cec46b3dafd23cadcbfec57d571af423862de",
+      "title": "50me again",
+      "vial": 6,
+      "order": 3,
+      "lyrics_status": "archived",
+      "key": "signal:50me-again",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/50me-again/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/50me-again/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/50me-again/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/50me-again",
+          "title": "50me again",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "465c0e1309be2de628046122913231270c432d03"
+    },
+    {
+      "slug": "riff-rough",
+      "source_path": "_signals/riff-rough.md",
+      "source_blob_sha": "b29b434024464096b3ac8179f1dd93b597ba1860",
+      "title": "Riff Rough",
+      "vial": 6,
+      "order": 4,
+      "lyrics_status": "archived",
+      "key": "signal:riff-rough",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/riff-rough/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/riff-rough/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/riff-rough/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/riff-rough",
+          "title": "Riff Rough",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "6c4d8eba1189392043a155938de060bd685bcbfa"
+    },
+    {
+      "slug": "watch",
+      "source_path": "_signals/watch.md",
+      "source_blob_sha": "aef6b8e371eeb4656df463705e1dedc36bd3475e",
+      "title": "Watch",
+      "vial": 6,
+      "order": 5,
+      "lyrics_status": "archived",
+      "key": "signal:watch",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/watch/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/watch/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/watch/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/wtch-1",
+          "title": "Watch",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "a2583f24803fa2e649d9f2e5a10f6bc629fa0c64"
+    },
+    {
+      "slug": "heat",
+      "source_path": "_signals/heat.md",
+      "source_blob_sha": "6294347f026cde87b24013266fe170bd4a0255cd",
+      "title": "HE@T",
+      "vial": 6,
+      "order": 6,
+      "lyrics_status": "archived",
+      "key": "signal:heat",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/he-2",
+          "title": "He@",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "60fe27ec7c94e42ba327001807c9df666b7de660"
+    },
+    {
+      "slug": "obdiction",
+      "source_path": "_signals/obdiction.md",
+      "source_blob_sha": "0054851fdc4c7b70a774d1b6006d262ff4cc0470",
+      "title": "OBDICTION",
+      "vial": 6,
+      "order": 7,
+      "lyrics_status": "archived",
+      "key": "signal:obdiction",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/obdiction/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/obdiction",
+          "title": "Obdiction",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "c1d9abb76d3b3803dd675be6906e806ae6c0581a"
+    },
+    {
+      "slug": "muscle-fatness",
+      "source_path": "_signals/muscle-fatness.md",
+      "source_blob_sha": "dc7c5047021dff3fb6b62c2fd52dd70f314d984f",
+      "title": "Muscle & Fatness",
+      "vial": 6,
+      "order": 8,
+      "lyrics_status": "archived",
+      "key": "signal:muscle-fatness",
+      "kind": "canonical_signal",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/muscle-fatness/#recording",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/m-f",
+          "title": "Muscle & Fatness",
+          "source": "H3",
+          "evidence": "owned_original_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "original_recording_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "published_commercial_match": "not_observed_in_H4_H5_catalogue",
+      "baseline_blob_sha": "7122ed902b46106d169eca1cd8cee25570203e9d"
+    },
+    {
+      "key": "peta_fab:t-before-zero",
+      "kind": "peta_fab_manifestation",
+      "title": "t<0",
+      "order": 1,
+      "source_path": "peta-fab.md",
+      "source_blob_sha": "a212cc3b4ea15c14f898d29516fba4f13e7c4fbe",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#work-t-before-zero",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-t-before-zero",
+      "original_slug": null,
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/t-0-peta_fab-wav",
+          "title": "t<0 PETA_FAB",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/2PTBbvKoKDursSn9EFyfTB",
+          "title": "t<0",
+          "release": "PETA_FAB",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/t-0/6818471815",
+          "title": "t<0",
+          "release": "PETA_FAB",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "lyrical_content": "instrumental_no_lyrics",
+      "lyrical_content_evidence": "Carbon explicitly confirmed both signals have no words in the H6 acceptance.",
+      "lyrics_status": "instrumental",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
+    },
+    {
+      "key": "peta_fab:t-0",
+      "kind": "peta_fab_manifestation",
+      "title": "t=0",
+      "order": 2,
+      "source_path": "peta-fab.md",
+      "source_blob_sha": "a212cc3b4ea15c14f898d29516fba4f13e7c4fbe",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-0/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-t-0",
+      "original_slug": "t-0",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/t-0-peta_fab-1",
+          "title": "t=0 PETA_FAB",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/01D6SUX6qlSMBFVRZ97qHz",
+          "title": "t=0",
+          "release": "PETA_FAB",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/t-0/6818472057",
+          "title": "t=0",
+          "release": "PETA_FAB",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
+    },
+    {
+      "key": "peta_fab:sugar-cane",
+      "kind": "peta_fab_manifestation",
+      "title": "Sugar Cane",
+      "order": 3,
+      "source_path": "peta-fab.md",
+      "source_blob_sha": "a212cc3b4ea15c14f898d29516fba4f13e7c4fbe",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/sugar-cane/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-sugar-cane",
+      "original_slug": "sugar-cane",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/sugar-cane-peta_fab-wav",
+          "title": "Sugar Cane PETA_FAB",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/0vZebTM4ZaiBLkmc6MWhN2",
+          "title": "Sugar Cane",
+          "release": "PETA_FAB",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/sugar-cane/6818472059",
+          "title": "Sugar Cane",
+          "release": "PETA_FAB",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
+    },
+    {
+      "key": "peta_fab:heat-without-heirs",
+      "kind": "peta_fab_manifestation",
+      "title": "Heat Without Heirs",
+      "order": 4,
+      "source_path": "peta-fab.md",
+      "source_blob_sha": "a212cc3b4ea15c14f898d29516fba4f13e7c4fbe",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/heat-without-heirs/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-heat-without-heirs",
+      "original_slug": "heat-without-heirs",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/heat-without-heirs-peta_fab",
+          "title": "Heat Without Heirs PETA_FAB",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/1UW0dkxTlNxQ5HD4xqstMU",
+          "title": "Heat Without Heirs",
+          "release": "PETA_FAB",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/heat-without-heirs/6818472060",
+          "title": "Heat Without Heirs",
+          "release": "PETA_FAB",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
+    },
+    {
+      "key": "peta_fab:t-to-0",
+      "kind": "peta_fab_manifestation",
+      "title": "T → 0",
+      "order": 5,
+      "source_path": "peta-fab.md",
+      "source_blob_sha": "a212cc3b4ea15c14f898d29516fba4f13e7c4fbe",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/t-to-0/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-t-to-0",
+      "original_slug": "t-to-0",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/t-0-peta_fab",
+          "title": "T → 0 PETA_FAB",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/1PdGouZrEO6vEs4gTBaSkZ",
+          "title": "T → 0",
+          "release": "PETA_FAB",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/t-0/6818472061",
+          "title": "T → 0",
+          "release": "PETA_FAB",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
+    },
+    {
+      "key": "peta_fab:vestigial-mind",
+      "kind": "peta_fab_manifestation",
+      "title": "Vestigial Mind",
+      "order": 6,
+      "source_path": "peta-fab.md",
+      "source_blob_sha": "a212cc3b4ea15c14f898d29516fba4f13e7c4fbe",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/vestigial-mind/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-vestigial-mind",
+      "original_slug": "vestigial-mind",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/vestigial-mind-peta_fab",
+          "title": "Vestigial Mind PETA_FAB",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/4x94lVGpBwRu4637IccboP",
+          "title": "Vestigial Mind",
+          "release": "PETA_FAB",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/vestigial-mind/6818472062",
+          "title": "Vestigial Mind",
+          "release": "PETA_FAB",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
+    },
+    {
+      "key": "peta_fab:cxc",
+      "kind": "peta_fab_manifestation",
+      "title": "CxC",
+      "order": 7,
+      "source_path": "peta-fab.md",
+      "source_blob_sha": "a212cc3b4ea15c14f898d29516fba4f13e7c4fbe",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/cxc/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-cxc",
+      "original_slug": "cxc",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/cxc-peta_fab",
+          "title": "CxC PETA_FAB",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/1tTg2Q3ZfXyL5IjXd6Iztt",
+          "title": "CxC",
+          "release": "PETA_FAB",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/cxc/6818472063",
+          "title": "CxC",
+          "release": "PETA_FAB",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
+    },
+    {
+      "key": "peta_fab:wasted-time",
+      "kind": "peta_fab_manifestation",
+      "title": "Waisted Time",
+      "order": 8,
+      "source_path": "peta-fab.md",
+      "source_blob_sha": "a212cc3b4ea15c14f898d29516fba4f13e7c4fbe",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/wasted-time/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-wasted-time",
+      "original_slug": "wasted-time",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/waisted-time-peta_fab-wav",
+          "title": "Waisted Time PETA_FAB",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/2JQkcvRx7cdne3G4JRav0g",
+          "title": "Waisted Time",
+          "release": "PETA_FAB",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/waisted-time/6818472064",
+          "title": "Waisted Time",
+          "release": "PETA_FAB",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
+    },
+    {
+      "key": "peta_fab:end-trophy-optimized-obligated",
+      "kind": "peta_fab_manifestation",
+      "title": "End Trophy",
+      "order": 9,
+      "source_path": "peta-fab.md",
+      "source_blob_sha": "a212cc3b4ea15c14f898d29516fba4f13e7c4fbe",
+      "page_url": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/",
+      "work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/end-trophy-optimized-obligated/#work",
+      "recording_id": "https://aiphad0c.github.io/AIphaD0ctrine/peta-fab/#recording-end-trophy-optimized-obligated",
+      "original_slug": "end-trophy-optimized-obligated",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/end-trophy-peta_fab",
+          "title": "End Trophy PETA_FAB",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/1N7YnWp5SsBUfA0QjpOqWi",
+          "title": "End Trophy",
+          "release": "PETA_FAB",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/end-trophy/6818472065",
+          "title": "End Trophy",
+          "release": "PETA_FAB",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified",
+      "baseline_blob_sha": "7cc14410d001d03df3ad95523e40356481706b21"
+    },
+    {
+      "key": "variant:cxc-auf-die-wiesn",
+      "kind": "separate_catalogue_variant",
+      "title": "CxC Auf die Wiesn",
+      "work_id": null,
+      "recording_id": null,
+      "canonical_work_candidate": "https://aiphad0c.github.io/AIphaD0ctrine/signals/cxc/#work",
+      "candidate_relation": "unverified; do not reuse original recording identity",
+      "platforms": {
+        "soundcloud": {
+          "url": "https://soundcloud.com/aipha-d0c/cxc-auf-die-wiesn",
+          "title": "CxC (Auf die Wiesn)",
+          "source": "H3",
+          "evidence": "edition_specific_playlist_and_version",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "spotify": {
+          "url": "https://open.spotify.com/track/084b82c2WaHrosjFROGWye",
+          "title": "CxC Auf die Wiesn",
+          "release": "CxC Auf die Wiesn",
+          "source": "H4",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/song/cxc-auf-die-wiesn/6809757266",
+          "title": "CxC Auf die Wiesn",
+          "release": "CxC Auf die Wiesn",
+          "source": "H5",
+          "evidence": "exact_published_release_membership_and_track_id",
+          "scope": "published_track_url",
+          "relation": "edition_catalogue_association"
+        }
+      },
+      "current_lyrics_audio_equivalence": "not_verified",
+      "cross_provider_master_equivalence": "not_verified"
+    }
+  ],
+  "releases": [
+    {
+      "name": "PETA_FAB",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/59hxatOVrOzn6sfArw3WWx",
+          "type": "Album",
+          "track_count": 9,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/peta-fab/6818471812",
+          "title": "PETA_FAB",
+          "release_date_display": "9.10.2026",
+          "track_count": 9,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "peta_fab:t-before-zero",
+        "peta_fab:t-0",
+        "peta_fab:sugar-cane",
+        "peta_fab:heat-without-heirs",
+        "peta_fab:t-to-0",
+        "peta_fab:vestigial-mind",
+        "peta_fab:cxc",
+        "peta_fab:wasted-time",
+        "peta_fab:end-trophy-optimized-obligated"
+      ]
+    },
+    {
+      "name": "Vial.5",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/6CZNHDtkogNC9qR82YNV7m",
+          "type": "EP",
+          "track_count": 5,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/vial-5-ep/6809206635",
+          "title": "Vial.5 - EP",
+          "release_date_display": "25.9.2026",
+          "track_count": 5,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "signal:artefact",
+        "signal:beyond-the-evidence",
+        "signal:cxc",
+        "signal:r2far",
+        "signal:end-trophy-optimized-obligated"
+      ]
+    },
+    {
+      "name": "CxC Auf die Wiesn",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/0QULGMPvso70B5ZA7nhTnq",
+          "type": "Single",
+          "track_count": 1,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/cxc-auf-die-wiesn-single/6809757265",
+          "title": "CxC Auf die Wiesn - Single",
+          "release_date_display": "19.9.2026",
+          "track_count": 1,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "variant:cxc-auf-die-wiesn"
+      ]
+    },
+    {
+      "name": "Vial.4",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/77vLcRJEbQecaxU1OHb8fa",
+          "type": "EP",
+          "track_count": 6,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/vial-4/6794613015",
+          "title": "Vial.4",
+          "release_date_display": "20.8.2026",
+          "track_count": 6,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "signal:ctrl-alt-man",
+        "signal:vestigial-mind",
+        "signal:qbit",
+        "signal:system-aware",
+        "signal:3rd-rock",
+        "signal:d0p-a-mine"
+      ]
+    },
+    {
+      "name": "Wasted time",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/44xKKh3UH3eIbFFmcHiPFj",
+          "type": "Single",
+          "track_count": 1,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/wasted-time-single/6794596294",
+          "title": "Wasted time - Single",
+          "release_date_display": "13.8.2026",
+          "track_count": 1,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "signal:wasted-time"
+      ]
+    },
+    {
+      "name": "T.R.T.",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/4zKE3EHMENDqcM2LuY7pbW",
+          "type": "Single",
+          "track_count": 1,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/t-r-t-single/6792442388",
+          "title": "T.R.T. - Single",
+          "release_date_display": "7.8.2026",
+          "track_count": 1,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "signal:t-r-t"
+      ]
+    },
+    {
+      "name": "T → 0",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/3WCEglAbHDKJmjLJaUnU6z",
+          "type": "Single",
+          "track_count": 1,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/t-0-single/6790744987",
+          "title": "T → 0 - Single",
+          "release_date_display": "24.7.2026",
+          "track_count": 1,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "signal:t-to-0"
+      ]
+    },
+    {
+      "name": "Heat Without Heirs",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/6KMpzoa7H7e0sgzOqbj3Bs",
+          "type": "Single",
+          "track_count": 1,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/heat-without-heirs-single/6786156137",
+          "title": "Heat Without Heirs - Single",
+          "release_date_display": "17.7.2026",
+          "track_count": 1,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "signal:heat-without-heirs"
+      ]
+    },
+    {
+      "name": "Sugar Cane",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/0DygLJpg69lP4hpzxgYPhU",
+          "type": "Single",
+          "track_count": 1,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/sugar-cane-single/6783307672",
+          "title": "Sugar Cane - Single",
+          "release_date_display": "10.7.2026",
+          "track_count": 1,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "signal:sugar-cane"
+      ]
+    },
+    {
+      "name": "Dummy matter",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/4elO0WkHG2Z54KNBqnO92f",
+          "type": "Single",
+          "track_count": 1,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/dummy-matter-single/6784344571",
+          "title": "Dummy matter - Single",
+          "release_date_display": "12.6.2026",
+          "track_count": 1,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "signal:aiphad0c"
+      ]
+    },
+    {
+      "name": "t=0",
+      "platforms": {
+        "spotify": {
+          "url": "https://open.spotify.com/album/5h9AHpFmfKNWLFKyAoGOjg",
+          "type": "Single",
+          "track_count": 1,
+          "source": "H4"
+        },
+        "apple_music": {
+          "url": "https://music.apple.com/fi/album/t-0-single/6777230646",
+          "title": "t=0 - Single",
+          "release_date_display": "5.6.2026",
+          "track_count": 1,
+          "source": "H5"
+        }
+      },
+      "track_keys": [
+        "signal:t-0"
+      ]
+    }
+  ],
+  "registered_video_links": [
+    {
+      "record_key": "signal:qbit",
+      "url": "https://www.youtube.com/watch?v=mSGvcUKulP4",
+      "evidence": "registered_in_canonical_source_only",
+      "public_playback_verified": false,
+      "watch_record_admitted": false
+    },
+    {
+      "record_key": "signal:system-aware",
+      "url": "https://www.youtube.com/watch?v=ZewPP_gYWE0",
+      "evidence": "registered_in_canonical_source_only",
+      "public_playback_verified": false,
+      "watch_record_admitted": false
+    },
+    {
+      "record_key": "signal:vestigial-mind",
+      "url": "https://www.youtube.com/watch?v=uQvqLIznN5U",
+      "evidence": "registered_in_canonical_source_only",
+      "public_playback_verified": false,
+      "watch_record_admitted": false
+    },
+    {
+      "record_key": "peta_fab:film",
+      "url": "https://youtu.be/EaEXF8k1bgE",
+      "evidence": "registered_in_canonical_source_only",
+      "public_playback_verified": false,
+      "watch_record_admitted": false
+    },
+    {
+      "record_key": "peta_fab:t-before-zero",
+      "url": "https://youtu.be/AftiRNltZ4c",
+      "evidence": "registered_in_canonical_source_only",
+      "public_playback_verified": false,
+      "watch_record_admitted": false
+    }
+  ],
+  "work_aliases": [
+    {
+      "canonical_slug": "aiphad0c",
+      "canonical_work_id": "https://aiphad0c.github.io/AIphaD0ctrine/signals/aiphad0c/#work",
+      "alias": "Dummy matter",
+      "platforms": [
+        "spotify",
+        "apple_music"
+      ],
+      "evidence": "carbon_attested_work_alias",
+      "observed_on": "2026-12-12",
+      "source": "Carbon clarified in the H6 session that distributors rejected the artist name as the track title; Dummy matter is the distribution name of the VIAL.3 opening signal AIphaD0c.",
+      "master_equivalence": "not_verified"
+    }
+  ],
+  "gaps": [
+    {
+      "key": "master_equivalence",
+      "state": "not_verified",
+      "action": "Independent master/ISRC or audio verification before asserting same recording across carriers."
+    },
+    {
+      "key": "artefact_lyrics",
+      "state": "instrumental_confirmed_by_Carbon",
+      "action": "Artefact and t<0 have no lyrics. Artefact uses the instrumental display state and a truthful archive link label."
+    },
+    {
+      "key": "cxc_revision",
+      "state": "lyrics_audio_not_checked",
+      "action": "Review current canonical CxC text against the distributed original and PETA_FAB editions."
+    },
+    {
+      "key": "dummy_matter",
+      "state": "work_alias_confirmed_by_Carbon",
+      "action": "Dummy matter is the distribution name of VIAL.3 opening signal AIphaD0c. Preserve canonical title and provider titles; master identity remains unverified."
+    },
+    {
+      "key": "cxc_auf_die_wiesn",
+      "state": "separate_variant",
+      "action": "Keep own provider IDs; original work relationship remains a candidate."
+    },
+    {
+      "key": "vial4_type",
+      "state": "platform_classification_difference",
+      "action": "Apple album versus Spotify EP; six tracks on each. No distributor correction without separate error evidence."
+    },
+    {
+      "key": "future_videos",
+      "state": "G4_blocked",
+      "action": "No scheduled IDs or watch records in this map; release alone does not admit a video."
+    },
+    {
+      "key": "apple_spotlight",
+      "state": "saved_future_pin_public_unverified",
+      "action": "PETA_FAB pin starts 2026-12-13T00:00:00+02:00; ends 2027-01-13T00:00:00+02:00. No automated verification scheduled."
+    }
+  ],
+  "approval": {
+    "actor": "Carbon",
+    "observed_on": "2026-12-12",
+    "scope": "Accepted H6 proposal; confirmed Artefact and t<0 have no words. Source changes prepared in PR, not published or merged."
+  }
+}

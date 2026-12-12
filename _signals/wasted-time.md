@@ -4,6 +4,9 @@ vial: 2
 order: 1
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-wasted-time"
+spotify_url: "https://open.spotify.com/track/6aEorlJ1hRFDakcBMjSJt3"
+apple_music_url: "https://music.apple.com/fi/song/wasted-time/6794596297"
 ---
 
 JUST WASTING TIME  

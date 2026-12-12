@@ -4,6 +4,9 @@ vial: 1
 order: 4
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/t-r-t-wav"
+spotify_url: "https://open.spotify.com/track/2VjmYfwRoJWT8TooBK22QS"
+apple_music_url: "https://music.apple.com/fi/song/t-r-t/6792442389"
 ---
 
 Oi, oi, oi, oi  

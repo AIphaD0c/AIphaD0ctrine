@@ -4,6 +4,7 @@ vial: 1
 order: 3
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/ice_man-wav"
 ---
 
 Puck in net, I hit the ice  

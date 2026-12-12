@@ -4,6 +4,9 @@ vial: 5
 order: 5
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/end-trophy-optimized-obligated"
+spotify_url: "https://open.spotify.com/track/7ulxHtU5rY085dJkkATb74"
+apple_music_url: "https://music.apple.com/fi/song/end-trophy-optimized-obligated/6809206640"
 ---
 
 From nothing with no name  

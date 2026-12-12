@@ -5,6 +5,9 @@ order: 2
 layout: signal
 lyrics_status: archived
 youtube_video_id: "uQvqLIznN5U"
+soundcloud_url: "https://soundcloud.com/aipha-d0c/vestigial-mind"
+spotify_url: "https://open.spotify.com/track/1cMx2bggU21xDfbtUHDggv"
+apple_music_url: "https://music.apple.com/fi/song/vestigial-mind/6794613019"
 ---
 
 The switch was thrown  

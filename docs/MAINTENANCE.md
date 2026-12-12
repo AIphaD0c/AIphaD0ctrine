@@ -49,7 +49,9 @@ Each `_signals/<slug>.md` entry contains a single canonical copy of the
 original lyrics and metadata: `title`, `vial` (number), `order` (1-based),
 `layout: signal`, and `lyrics_status: archived`. If lyrics were absent in
 the original archive, use `lyrics_status: not_archived` and leave the body
-empty. Artefact in VIAL.5 is intentionally empty.
+empty. For a confirmed instrumental use `lyrics_status: instrumental` and
+leave the body empty. Artefact in VIAL.5 is instrumental; t<0 is already
+identified as the instrumental PETA_FAB introduction.
 
 VIAL-specific image and verified SoundCloud album playlist URLs are in
 `_data/vials.yml`. A new VIAL needs one small `vialN.md` wrapper containing

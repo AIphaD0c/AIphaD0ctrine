@@ -4,6 +4,7 @@ vial: 3
 order: 3
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-no-r053-black"
 ---
 
 From nothing…  

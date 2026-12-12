@@ -5,6 +5,9 @@ order: 3
 layout: signal
 lyrics_status: archived
 youtube_video_id: "mSGvcUKulP4"
+soundcloud_url: "https://soundcloud.com/aipha-d0c/qbit"
+spotify_url: "https://open.spotify.com/track/7lo3OGEZFZ5ksqxnK8tzXa"
+apple_music_url: "https://music.apple.com/fi/song/qbit/6794613020"
 ---
 
 Whoa, yeah!  

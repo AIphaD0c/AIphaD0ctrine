@@ -17,7 +17,7 @@ const signals = [
   { title: "t=0", vial: 3, order: 2, lyrics_status: "archived",
     url: "/AIphaD0ctrine/signals/t-0/",
     lyrics: "From Planck time, t = 0." },
-  { title: "Artefact", vial: 5, order: 1, lyrics_status: "not_archived",
+  { title: "Artefact", vial: 5, order: 1, lyrics_status: "instrumental",
     url: "/AIphaD0ctrine/signals/artefact/", lyrics: "" },
 ];
 
@@ -60,7 +60,7 @@ test("empty query returns all records, newest VIAL first", () => {
 });
 
 test("does not invent missing lyrics", () => {
-  assert.equal(search.excerpt(signals[4], "Artefact"), "Lyrics not archived.");
+  assert.equal(search.excerpt(signals[4], "Artefact"), "Instrumental — no lyrics.");
   assert.equal(search.search(signals, "Artefact").length, 1);
   assert.equal(search.search(signals, "Not present in the lyrics").length, 0);
 });

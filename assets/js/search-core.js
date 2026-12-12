@@ -69,6 +69,7 @@
   }
 
   function excerpt(item, query, width) {
+    if (item.lyrics_status === "instrumental") return "Instrumental — no lyrics.";
     if (item.lyrics_status === "not_archived") return "Lyrics not archived.";
     var full = String(item.lyrics || "").replace(/\s+/g, " ").trim();
     if (!full) return "Lyrics not archived.";

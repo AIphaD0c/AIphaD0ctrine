@@ -4,6 +4,7 @@ vial: 1
 order: 1
 layout: signal
 lyrics_status: archived
+soundcloud_url: "https://soundcloud.com/aipha-d0c/aiphadoc-vial-1-dr-schmidt"
 ---
 
 Dr. Schmidt, what went on in your head?  

@@ -6,6 +6,7 @@ layout: signal
 lyrics_status: archived
 youtube_video_id: "JeK1ufaXeSc"
 youtube_publish_at: "2026-12-18T10:00:00Z"
+soundcloud_url: "https://soundcloud.com/aipha-d0c/50me-again"
 ---
 
 Red ones stacked beside the door  
