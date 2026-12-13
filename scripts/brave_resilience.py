@@ -41,6 +41,8 @@ def classify(row):
     A generic 429 is rate limiting, not a credit-balance reading.
     """
     code, status = row.get("api_error_code"), row.get("http_status")
+    code = code if isinstance(code, str) else None
+    status = status if type(status) is int else None
     if code in AUTH_CODES or status in {401, 403}:
         return "credential_rejected"
     if status == 402:
@@ -53,11 +55,13 @@ def classify(row):
         return "service_unavailable"
     if code == "VALIDATION" or (type(status) is int and 300 <= status <= 499):
         return "request_rejected"
-    if row.get("error_type") in {"URLError", "TimeoutError", "ConnectionError",
+    error_type = row.get("error_type")
+    error_type = error_type if isinstance(error_type, str) else None
+    if error_type in {"URLError", "TimeoutError", "ConnectionError",
                                  "ConnectionResetError", "OSError", "gaierror",
                                  "SSLError", "RemoteDisconnected"}:
         return "network_unavailable"
-    if row.get("error_type") in {"ValueError", "JSONDecodeError", "UnicodeError",
+    if error_type in {"ValueError", "JSONDecodeError", "UnicodeError",
                                  "UnicodeDecodeError", "TypeError", "KeyError"}:
         return "invalid_response"
     return "unexpected_failure"
