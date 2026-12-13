@@ -40,6 +40,9 @@ WRITE_JOBS = {
     ("c4-loop.yml", "draft-pr"): {"contents", "pull-requests"},
     ("codeql.yml", "codeql"): {"security-events"},
 }
+I3_KEY_EXPRESSION = "${{ steps.budget.outputs.reserved == 'true' && steps.reservation.outputs.artifact-id != '' && secrets.BRAVE_SEARCH_API_KEY || '' }}"
+I3_RECEIPT_EXPRESSION = "${{ steps.reservation.outputs.artifact-id }}"
+I3_GH_EXPRESSION = "${{ github.token }}"
 SECRET_JOBS = {
     ("c3-external-signals.yml", "observe"): ("BRAVE_SEARCH_API_KEY", "python scripts/observe_external_signals.py"),
     ("c4-proposals.yml", "propose"): ("OPENAI_API_KEY", "python scripts/propose_maintenance.py --live"),
@@ -81,10 +84,40 @@ def d3_guard_valid(key, spec, steps):
             and operation.get("continue-on-error", "false") == "false")
 
 
+def i3_guard_valid(workflow, spec, steps):
+    """I3 narrows the existing C3 secret scope; no new write authority."""
+    if spec.get("if") != MAIN or workflow.get("concurrency") != {
+            "group": "c3-external-signals-" + "$" + "{{ github.ref }}",
+            "cancel-in-progress": "false"}:
+        return False
+    target = D3_TARGETS[("c3-external-signals.yml", "observe")]
+    indices = [i for i, step in enumerate(steps)
+               if isinstance(step, dict) and step.get("run") == target]
+    if len(indices) != 1 or indices[0] < 3:
+        return False
+    i = indices[0]
+    prepare, retain, gate, collect = steps[i-3:i+1]
+    return (prepare == {"name": "Prepare Brave budget reservation", "id": "budget",
+                       "env": {"GH_TOKEN": I3_GH_EXPRESSION},
+                       "run": "python scripts/brave_budget.py"}
+            and retain == {"name": "Retain Brave reservation before requests",
+                           "id": "reservation", "if": "steps.budget.outputs.reserved == 'true'",
+                           "continue-on-error": "true",
+                           "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+                           "with": {"name": "c3-brave-reservation-${{ github.run_id }}",
+                                    "path": "c3-budget/reservation.json",
+                                    "if-no-files-found": "error", "retention-days": "35"}}
+            and gate == d3_gate(("c3-external-signals.yml", "observe"))
+            and collect == {"name": "Collect source observations", "run": target,
+                            "env": {"GH_TOKEN": I3_GH_EXPRESSION,
+                                    "I3_RESERVATION_ARTIFACT_ID": I3_RECEIPT_EXPRESSION,
+                                    "BRAVE_SEARCH_API_KEY": I3_KEY_EXPRESSION}})
+
+
 SENSITIVE_NAMES = re.compile(
     r"(?:^|/)(?:\.env(?:\.[^/]+)?|\.netrc|id_(?:rsa|ed25519|ecdsa|dsa)|"
     r"credentials\.json|service-account\.json|[^/]+\.(?:pem|p12|pfx|key))$", re.I)
-REPORT_DIRS = {"c1-report", "c1-offline", "c2-report", "c3-report", "c3-offline",
+REPORT_DIRS = {"c1-report", "c1-offline", "c2-report", "c3-report", "c3-offline", "c3-budget",
                "c4-input", "c4-report", "c42-input", "c42-report", "c43-input", "c43-report",
                "c44-report", "c45-report", "d1-report"}
 SECRET_PATTERNS = (
@@ -174,6 +207,8 @@ def inspect_workflow(path, raw):
             key = (filename, job)
             if key in D3_TARGETS and not d3_guard_valid(key, spec, steps):
                 add("missing_or_unsafe_d3_guard", job)
+            if key == ("c3-external-signals.yml", "observe") and not i3_guard_valid(workflow, spec, steps):
+                add("missing_or_unsafe_i3_reservation_guard", job)
             for step in steps:
                 if not isinstance(step, dict):
                     add("invalid_step", job)
@@ -193,8 +228,10 @@ def inspect_workflow(path, raw):
                     expected = SECRET_JOBS.get((filename, job))
                     env = step.get("env", {})
                     other = {k: v for k, v in step.items() if k != "env"}
+                    expected_expression = (I3_KEY_EXPRESSION if key == ("c3-external-signals.yml", "observe")
+                                           else "${{ secrets." + expected[0] + " }}" if expected else None)
                     if (not expected or spec.get("if") != MAIN or not isinstance(env, dict)
-                            or env.get(expected[0]) != "${{ secrets." + expected[0] + " }}"
+                            or env.get(expected[0]) != expected_expression
                             or not step.get("run", "").startswith(expected[1])
                             or contains_secret(other)
                             or contains_secret({k:v for k,v in env.items() if k != expected[0]})):

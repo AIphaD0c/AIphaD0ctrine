@@ -14,6 +14,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from collect_maintenance_evidence import artifact_bytes, json_api, select_runs
 from diagnose_maintenance import load_json, timestamp
+from brave_efficiency import execution_record
 import governance_policy
 
 MODEL = "gpt-6-luna"
@@ -232,30 +233,39 @@ def prepare(report, provenance, now):
             else:
                 for field in ("signals", "catalog_urls"):
                     data[field] = counter(row[field])
-                paused = "brave_execution" in row
-                if paused:
-                    # No false zero discovery claims in the sanitized model input.
-                    execution = row["brave_execution"]
+                execution = None
+                if "brave_execution" in row:
                     item = row["providers"]["brave"]
-                    if (execution["state"] != "skipped_policy"
-                            or execution["reason"] not in {"push_catalog_only", "awaiting_budget_guard"}
-                            or counter(execution["attempts"]) != 0
-                            or not 1 <= counter(execution["planned"]) <= 25
-                            or counter(item["skipped_policy"]) != counter(item["total"])
-                            or counter(item["total"]) != counter(execution["planned"])
-                            or any(counter(item[k]) for k in ("ok", "unavailable", "not_configured"))
-                            or counter(row["brave_matches"]) or counter(row["brave_candidates"])):
-                        raise ProposalError("invalid_brave_pause")
-                    data["brave_measurement_state"] = "not_measured_policy"
-                else:
+                    try:
+                        execution = execution_record(row["brave_execution"], counter(item["total"]))
+                    except (ValueError, KeyError, TypeError):
+                        raise ProposalError("invalid_brave_execution") from None
+                    ok = counter(item["ok"])
+                    failed = counter(item["unavailable"])
+                    unconfigured = counter(item["not_configured"])
+                    skipped = counter(item.get("skipped_policy", 0))
+                    if (ok+failed != execution["attempts"]
+                            or ok+failed+unconfigured+skipped != execution["planned"]
+                            or (execution["state"] == "skipped_policy" and skipped != execution["planned"])
+                            or (execution["state"] == "budgeted" and execution["attempts"] + unconfigured >
+                                min(execution["reserved"], execution["unique_planned"]))
+                            or (not ok and (counter(row["brave_matches"]) or counter(row["brave_candidates"])))):
+                        raise ProposalError("invalid_brave_execution")
+                    data["brave_measurement_state"] = (
+                        "measured_budgeted" if ok else "not_measured_policy"
+                        if execution["state"] == "skipped_policy" else "not_measured_no_success")
+                    data["brave_attempts"] = execution["attempts"]
+                    if execution["state"] == "budgeted":
+                        data["brave_reserved"] = execution["reserved"]
+                if execution is None or row["providers"]["brave"]["ok"]:
                     for field in ("brave_matches", "brave_candidates"):
                         data[field] = counter(row[field])
                 data["providers"] = {}
                 for p in sorted(PROVIDERS):
                     item = row["providers"][p]
                     data["providers"][p] = {k: counter(item[k]) for k in ("ok", "total", "unavailable", "not_configured")}
-                    if paused and p == "brave":
-                        data["providers"][p]["skipped_policy"] = counter(item["skipped_policy"])
+                    if execution and p == "brave":
+                        data["providers"][p]["skipped_policy"] = counter(item.get("skipped_policy", 0))
                     # Only allowlisted numeric status classes; not provider text or URLs.
                     data["providers"][p]["http"] = {k: counter(v) for k, v in item["http"].items()
                                                     if isinstance(k, str) and re.fullmatch(r"[1-5][0-9]{2}", k)}

@@ -6,17 +6,19 @@ import argparse
 import json
 import os
 import re
+import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError
 
 import yaml
 from validate_catalog import FM_RE, OPTIONAL_LINKS, source_catalog
 from brave_efficiency import (ENDPOINT, RESULT_COUNT, request_params, deduplicated_plan,
                               pause_reason, execution_record, last_complete_observation)
+import brave_budget
 
 ARTIST = "AIphaD0c"
 PROJECT = "AIphaD0ctrine"
@@ -107,10 +109,16 @@ def catalog(root):
     return rows, own - {None}
 
 
+class NoBraveRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def get_json(base, params, headers=None):
     req = Request(base + "?" + urlencode(params),
                   headers={"User-Agent": UA, "Accept": "application/json", **(headers or {})})
-    with urlopen(req, timeout=18) as response:
+    open_request = build_opener(NoBraveRedirect()).open if base == ENDPOINT else urlopen
+    with open_request(req, timeout=18) as response:
         body = response.read(MAX_BODY + 1)
     if len(body) > MAX_BODY:
         raise ValueError("response exceeds size limit")
@@ -262,13 +270,21 @@ def brave(query, target, rows, own, key, language="en"):
     return results
 
 
-def query_plan(rows, now):
-    """Stable UTC-day rotation: 3 broad, up to 17 tracks, 5 languages."""
+def query_plan(rows, now, budgeted=False):
+    """Stable plan; budgeted prefix rotates tracks and prioritizes VIAL.6."""
     keys = sorted(rows)
     day = now.date().toordinal()
-    start = (day * BRAVE_TRACK_BATCH) % max(1, len(keys))
-    selected = [keys[(start + i) % len(keys)]
-                for i in range(min(BRAVE_TRACK_BATCH, len(keys)))]
+    start = (day if budgeted else day * BRAVE_TRACK_BATCH) % max(1, len(keys))
+    ordered = keys[start:] + keys[:start]
+    if budgeted and now.date().isoformat() in {
+            "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21",
+            "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"}:
+        priority = [k for k in keys if rows[k].get("vial") == 6]
+        if priority and now.date().isoformat() != "2026-12-18":
+            pivot = day % len(priority)
+            priority = priority[pivot:] + priority[:pivot]
+        ordered = priority + [k for k in ordered if k not in priority]
+    selected = ordered[:min(BRAVE_TRACK_BATCH, len(keys))]
     plan = [(ARTIST, '"' + ARTIST + '"', "en"),
             (PROJECT, '"' + PROJECT + '"', "en"),
             ("PETA_FAB", '"' + ARTIST + '" "PETA_FAB"', "en")]
@@ -300,10 +316,15 @@ def safe_http_diagnostic(exc, provider):
     return result
 
 
-def collect(rows, own, now, key=None, offline=False, event=None):
-    """I2 catalogue-only mode. No caller/secret/event can enable Brave before I3."""
+def collect(rows, own, now, key=None, offline=False, event=None, permit=None, clock=None):
+    """I3: catalogues remain independent; only a verified permit allows Brave."""
     coverage, observations = [], []
     brave_observations = []
+    clock = clock or (lambda: datetime.now(timezone.utc))
+    if offline or event not in {"schedule", "workflow_dispatch"}:
+        permit = None
+    if permit is not None and not isinstance(permit, brave_budget.Permit):
+        raise ValueError("invalid budget permit")
 
     def run(name, target, fn, language=None):
         entry = {"provider": name, "target": target}
@@ -331,11 +352,46 @@ def collect(rows, own, now, key=None, offline=False, event=None):
     for country in ("fi", "us"):
         run("apple-" + country, ARTIST, lambda country=country: apple(rows, country))
     run("musicbrainz", ARTIST, lambda: musicbrainz(rows))
-    for target, _, language, duplicate in deduplicated_plan(query_plan(rows, now)):
+    stopped, eligible_index, last_start = False, 0, None
+    plan = list(deduplicated_plan(query_plan(rows, now, budgeted=permit is not None)))
+    release_valid = True
+    if permit is not None and now.date() == brave_budget.RELEASE_AT.date():
+        vial6 = {k for k, row in rows.items() if row.get("vial") == 6}
+        release_valid = (len(vial6) == 8 and len(plan) >= 11
+                         and {r[0] for r in plan[3:11]} == vial6
+                         and not any(r[3] for r in plan[:11]))
+    for target, query, language, duplicate in plan:
         entry = {"provider": "brave", "target": target, "country": "ALL",
                  "search_lang": language, "status": "offline" if offline else "skipped_policy"}
-        if not offline:
-            entry.update(skip_reason=pause_reason(event), duplicate=duplicate)
+        if offline:
+            coverage.append(entry)
+            continue
+        entry["duplicate"] = duplicate
+        if permit is None:
+            entry["skip_reason"] = pause_reason(event)
+        elif duplicate:
+            entry["skip_reason"] = "duplicate_query"
+        else:
+            eligible_index += 1
+            if eligible_index > permit.limit:
+                entry["skip_reason"] = "reserved_limit"
+            elif not release_valid:
+                entry["skip_reason"] = "release_catalog_mismatch"
+            elif not key:
+                entry["status"] = "not_configured"
+            elif stopped:
+                entry["skip_reason"] = "provider_stop"
+            else:
+                if last_start is not None:
+                    time.sleep(max(0.0, 1.0-(time.monotonic()-last_start)))
+                # Debit before invocation; never retry or refund, even on failure.
+                if permit.take(clock()):
+                    last_start = time.monotonic()
+                    run("brave", target, lambda: brave(query, target, rows, own, key, language), language)
+                    coverage[-1]["duplicate"] = False
+                    stopped = coverage[-1]["status"] != "ok"
+                    continue
+                entry["skip_reason"] = "reservation_expired"
         coverage.append(entry)
     # Retain only aggregate, non-reconstructable operational counts from Brave.
     # No URL, snippet, date, track attribution or hash of a result is persisted.
@@ -361,7 +417,7 @@ def merge_observations(values, previous, stamp):
     return sorted(fresh.values(), key=lambda x: x["url"]), ledger
 
 
-def report(rows, coverage, observations, previous, now, previous_report=None):
+def report(rows, coverage, observations, previous, now, previous_report=None, permit=None):
     stamp = now.isoformat(timespec="seconds")
     brave_values = [e for e in observations if e["provider"] == "brave"]
     catalog_values = [e for e in observations if e["provider"] != "brave"]
@@ -393,7 +449,21 @@ def report(rows, coverage, observations, previous, now, previous_report=None):
                             "Absent results and unavailable sources do not imply absence.",
                             "Brave observations are transient; aggregate counts only, no historical Brave URL ledger."]}
     planned = [r for r in coverage if r["provider"] == "brave"]
-    if planned and all(r["status"] == "skipped_policy" for r in planned):
+    if permit is not None:
+        duplicates = sum(r.get("duplicate") is True for r in planned)
+        result["brave_execution"] = execution_record({
+            "state": "budgeted", "reason": "authorized_slot", "planned": len(planned),
+            "unique_planned": len(planned)-duplicates, "duplicates": duplicates,
+            "reserved": permit.limit, "attempts": permit.attempts}, len(planned))
+        if permit.attempts != sum(r["status"] in {"ok", "unavailable"} for r in planned):
+            raise ValueError("attempt evidence disagrees with permit")
+        result["last_brave_observation"] = last_complete_observation(previous_report, now)
+        result["brave_budget"] = {
+            k: permit.reservation[k] for k in ("period", "day", "run_id", "reserved",
+                "prior_reserved", "allocated", "monthly_ceiling", "baseline_attempts", "additional_ceiling")}
+        result["brave_budget"]["state"] = "reserved"
+        result["limitations"].append("Reserved capacity is conservatively debited, not provider billing.")
+    elif planned and all(r["status"] == "skipped_policy" for r in planned):
         if brave_values:
             raise ValueError("Brave results in a policy-paused run")
         duplicates = sum(r["duplicate"] for r in planned)
@@ -424,9 +494,18 @@ def render(result):
              ]
     execution = result.get("brave_execution")
     if execution:
-        lines.append(f"- Brave: skipped by policy ({execution['reason']}); "
-                     f"{execution['planned']} planned, {execution['unique_planned']} unique, 0 attempted. "
-                     "Current matches/candidates: not measured.")
+        if execution["state"] == "skipped_policy":
+            lines.append(f"- Brave: skipped by policy ({execution['reason']}); "
+                         f"{execution['planned']} planned, {execution['unique_planned']} unique, 0 attempted. "
+                         "Current matches/candidates: not measured.")
+        else:
+            lines.append(f"- Brave: {execution['reserved']} reserved; {execution['attempts']} attempted; "
+                         f"{brave_coverage.get('ok', 0)} successful; {execution['planned']} planned.")
+            if brave_coverage.get("ok", 0):
+                lines.append(f"- Current budgeted sample: {result['brave_summary']['unique_matched_urls']} matches; "
+                             f"{result['brave_summary']['candidate_urls']} unverified candidates.")
+            else:
+                lines.append("- Current matches/candidates: not measured.")
         last = result.get("last_brave_observation")
         if last:
             lines.append(f"- Last complete Brave observation (historical): {last['checked_at_utc']}; "
@@ -442,6 +521,9 @@ def render(result):
              + ", ".join(f"{k}: {v}" for k, v in
                          result["brave_summary"].get("class_counts", {}).items()),
                  ]
+    budget = result.get("brave_budget")
+    if budget:
+        lines.append("- I3 budget state: " + budget["state"] + "; provider billing unverified.")
     lines += [
              "- Verified organic mentions: not automatically determined.", "",
              "No result is not proof of absence. See JSON for coverage and non-Brave catalog evidence.",
@@ -476,9 +558,20 @@ def main():
         except (OSError, ValueError, AttributeError):
             pass
     now = datetime.now(timezone.utc)
-    coverage, observations = collect(rows, own, now, offline=args.offline,
-                                     event=os.getenv("GITHUB_EVENT_NAME"))
-    result = report(rows, coverage, observations, previous, now, previous_report)
+    event = os.getenv("GITHUB_EVENT_NAME")
+    permit = None if args.offline else brave_budget.claim(args.source, now=now)
+    # No key passed to collect unless a durable reservation has been claimed.
+    key = os.getenv("BRAVE_SEARCH_API_KEY") if permit is not None else None
+    coverage, observations = collect(rows, own, now, key=key, offline=args.offline,
+                                     event=event, permit=permit)
+    result = report(rows, coverage, observations, previous, now, previous_report, permit)
+    if not args.offline and permit is None:
+        try:
+            decision = brave_budget.read_json(args.source/brave_budget.DIR/"decision.json")
+            state = "disabled" if decision.get("state") == "disabled" else "blocked"
+        except (OSError, ValueError, TypeError, AttributeError):
+            state = "blocked"
+        result["brave_budget"] = {"state": state, "attempts": 0}
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "observations.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
                                                    encoding="utf-8")

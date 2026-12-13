@@ -96,6 +96,26 @@ class DiagnosticTests(unittest.TestCase):
         self.assertEqual(self.run_reports({"c1": c1_report(), "c2": c2_report(), "c3": c})
                          ["sources"]["c3"]["state"], "invalid")
 
+    def test_i3_budgeted_sample_is_not_outage(self):
+        c = c3_report()
+        rows = [r for r in c["coverage"] if r["provider"] == "brave"]
+        for i, row in enumerate(rows):
+            row["duplicate"] = False
+            if i >= 4:
+                row.update(status="skipped_policy", skip_reason="reserved_limit")
+        c["brave_execution"] = {"state": "budgeted", "reason": "authorized_slot",
+                               "planned": 25, "unique_planned": 25, "duplicates": 0,
+                               "reserved": 4, "attempts": 4}
+        c["last_brave_observation"] = None
+        r = self.run_reports({"c1": c1_report(), "c2": c2_report(), "c3": c}, target=SHA)
+        self.assertEqual(r["sources"]["c3"]["state"], "available")
+        self.assertFalse(any(f["id"].startswith("c3.brave.") for f in r["findings"]))
+        self.assertEqual(r["discoverability"]["sources"]["c3"]["metrics"]["brave_execution"]["attempts"], 4)
+        self.assertIn("4 reserved", c4.render(r))
+        c["brave_execution"]["reserved"] = 3
+        self.assertEqual(self.run_reports({"c1": c1_report(), "c2": c2_report(), "c3": c})
+                         ["sources"]["c3"]["state"], "invalid")
+
     def test_i2_untyped_skip_is_rejected(self):
         c = c3_report()
         c["coverage"][-1].update(status="skipped_policy", skip_reason="untrusted", duplicate=False)

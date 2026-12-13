@@ -27,6 +27,7 @@ exclude:
   - c2-report/
   - c3-report/
   - c3-offline/
+  - c3-budget/
   - c3-previous.json
   - c3-previous.zip
   - c4-input/

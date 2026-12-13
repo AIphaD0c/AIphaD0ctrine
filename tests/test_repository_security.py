@@ -126,6 +126,27 @@ class PolicyTests(unittest.TestCase):
                     findings = policy.inspect_workflow(filename, policy.yaml.safe_dump(altered))
                     self.assertIn(("missing_or_unsafe_d3_guard", filename, job), findings)
 
+    def test_i3_reservation_scope_tampering_blocks(self):
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/c3-external-signals.yml"
+        workflow = policy.yaml.load(path.read_text(), Loader=policy.StrictLoader)
+        spec = workflow["jobs"]["observe"]
+        self.assertTrue(policy.i3_guard_valid(workflow, spec, spec["steps"]))
+        for mutation in ("remove_receipt", "unconditional_secret", "wrong_path", "parallel"):
+            altered = copy.deepcopy(workflow)
+            changed = altered["jobs"]["observe"]
+            steps = changed["steps"]
+            i = next(i for i, s in enumerate(steps) if s.get("id") == "reservation")
+            if mutation == "remove_receipt":
+                steps.pop(i)
+            elif mutation == "unconditional_secret":
+                steps[i+2]["env"]["BRAVE_SEARCH_API_KEY"] = "$" + "{{ secrets.BRAVE_SEARCH_API_KEY }}"
+            elif mutation == "wrong_path":
+                steps[i]["with"]["path"] = "c3-report/"
+            else:
+                altered["concurrency"]["cancel-in-progress"] = "true"
+            self.assertIn("missing_or_unsafe_i3_reservation_guard",
+                          self.rules(policy.yaml.safe_dump(altered), path.name))
+
     def test_tracked_credentials_and_reports(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

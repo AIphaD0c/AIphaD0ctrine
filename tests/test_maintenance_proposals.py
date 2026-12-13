@@ -61,6 +61,22 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(result["proposals"], [])
         model.assert_not_called()
 
+    def test_i3_model_input_distinguishes_budgeted_partial_sample(self):
+        report, provenance = fixture()
+        row = report["sources"]["c3"]
+        row.update(brave_matches=2, brave_candidates=0,
+                   brave_execution={"state": "budgeted", "reason": "authorized_slot",
+                                    "planned": 25, "unique_planned": 25, "duplicates": 0,
+                                    "reserved": 4, "attempts": 4})
+        row["providers"]["brave"].update(ok=4, total=25, unavailable=0, not_configured=0,
+                                         skipped_policy=21, http={})
+        safe, _, _ = p.prepare(report, provenance, NOW)
+        observed = safe["sources"]["c3"]
+        self.assertEqual(observed["brave_measurement_state"], "measured_budgeted")
+        self.assertEqual(observed["brave_attempts"], 4)
+        self.assertEqual(observed["brave_reserved"], 4)
+        self.assertEqual(observed["brave_matches"], 2)
+
     def test_i2_model_input_distinguishes_policy_skip(self):
         report, provenance = fixture()
         row = report["sources"]["c3"]
