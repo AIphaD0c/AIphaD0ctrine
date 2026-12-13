@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from brave_efficiency import execution_record, historical_record, REASONS
+from brave_efficiency import execution_record, historical_record, REASONS, ACTIVE_SKIP_REASONS
 
 SOURCES = ("c1", "c2", "c3")
 PRIORITY = {"P1": 1, "P2": 2, "P3": 3, "INFO": 4}
@@ -227,15 +227,27 @@ def discoverability_snapshot(sources, now, target=None):
                 if "brave_execution" in row:
                     execution = execution_record(row["brave_execution"], metrics["brave_queries_total"])
                     p = mapping(providers["brave"])
-                    if (count(p["skipped_policy"]) != execution["planned"]
-                            or any(count(p[k]) for k in ("ok", "unavailable", "not_configured"))
-                            or metrics["brave_matches"] or metrics["brave_candidates"]
-                            or any(metrics.get("brave_class_counts", {}).values())):
-                        raise ValueError("inconsistent Brave policy evidence")
+                    ok = count(p["ok"])
+                    failed = count(p["unavailable"])
+                    unconfigured = count(p["not_configured"])
+                    skipped = count(p.get("skipped_policy", 0))
+                    if (ok + failed + unconfigured + skipped != execution["planned"]
+                            or ok + failed != execution["attempts"]):
+                        raise ValueError("inconsistent Brave coverage")
+                    if execution["state"] == "skipped_policy":
+                        if skipped != execution["planned"]:
+                            raise ValueError("invalid policy pause")
+                    elif execution["attempts"] + unconfigured > min(
+                            execution["reserved"], execution["unique_planned"]):
+                        raise ValueError("budgeted coverage exceeds reservation")
+                    if not ok and (metrics["brave_matches"] or metrics["brave_candidates"]
+                                   or any(metrics.get("brave_class_counts", {}).values())):
+                        raise ValueError("matches without a successful query")
                     metrics["brave_execution"] = execution
-                    metrics["brave_matches"] = None
-                    metrics["brave_candidates"] = None
-                    metrics.pop("brave_class_counts", None)
+                    if not ok:
+                        metrics["brave_matches"] = None
+                        metrics["brave_candidates"] = None
+                        metrics.pop("brave_class_counts", None)
                     last = row.get("last_brave_observation")
                     metrics["last_brave_observation"] = (
                         historical_record(last, checked) if last is not None else None)
@@ -296,11 +308,21 @@ def render_discoverability(snapshot):
             classes = m.get("brave_class_counts", {})
             execution = m.get("brave_execution")
             if execution:
-                lines.append(f"- {label}: {m['queries_ok']}/{m['queries_total'] - execution['planned']} "
-                             f"non-Brave queries; {m['catalog_urls']} catalogue URLs ({m['new_catalog_urls']} new); "
-                             f"Brave skipped by policy ({execution['reason']}), "
-                             f"{execution['planned']} planned, {execution['unique_planned']} unique, 0 attempted; "
-                             "current matches/candidates not measured.")
+                if execution["state"] == "skipped_policy":
+                    lines.append(f"- {label}: {m['queries_ok']}/{m['queries_total'] - execution['planned']} "
+                                 f"non-Brave queries; {m['catalog_urls']} catalogue URLs ({m['new_catalog_urls']} new); "
+                                 f"Brave skipped by policy ({execution['reason']}), "
+                                 f"{execution['planned']} planned, {execution['unique_planned']} unique, 0 attempted; "
+                                 "current matches/candidates not measured.")
+                else:
+                    lines.append(f"- {label}: Brave {execution['reserved']} reserved, "
+                                 f"{execution['attempts']} attempted, {m['brave_queries_ok']} successful; "
+                                 f"{execution['planned']} planned; {m['catalog_urls']} catalogue URLs.")
+                    if m["brave_queries_ok"]:
+                        lines.append(f"  - Budgeted sample: {m['brave_matches']} Brave matches, "
+                                     f"{m['brave_candidates']} unverified candidates.")
+                    else:
+                        lines.append("  - Current matches/candidates not measured.")
                 last = m.get("last_brave_observation")
                 if last:
                     age = max(0, int((timestamp(row["checked_at_utc"]) -
@@ -395,7 +417,7 @@ def normalize(source, report):
                     or (status == "skipped_policy" and provider != "brave")):
                 raise ValueError("invalid live C3 coverage")
             if status == "skipped_policy" and (row.get("http_status") is not None
-                    or row.get("api_error_code") is not None or row.get("skip_reason") not in REASONS
+                    or row.get("api_error_code") is not None or row.get("skip_reason") not in REASONS | ACTIVE_SKIP_REASONS
                     or type(row.get("duplicate")) is not bool):
                 raise ValueError("invalid skipped Brave entry")
             status_code = row.get("http_status")
@@ -438,11 +460,26 @@ def normalize(source, report):
         if skipped or "brave_execution" in report or "last_brave_observation" in report:
             execution = execution_record(report["brave_execution"], len(provider_rows["brave"]))
             skipped_rows = [r for r in rows if r["status"] == "skipped_policy"]
-            if (skipped != execution["planned"] or data["brave_matches"] or data["brave_candidates"]
-                    or any(data.get("g6_classes", {}).values())
-                    or any(r["skip_reason"] != execution["reason"] for r in skipped_rows)
-                    or sum(r["duplicate"] for r in skipped_rows) != execution["duplicates"]):
-                raise ValueError("inconsistent Brave pause report")
+            provider = data["providers"]["brave"]
+            if provider["ok"] + provider["unavailable"] != execution["attempts"]:
+                raise ValueError("inconsistent attempted count")
+            if execution["state"] == "skipped_policy":
+                if (skipped != execution["planned"] or data["brave_matches"] or data["brave_candidates"]
+                        or any(data.get("g6_classes", {}).values())
+                        or any(r["skip_reason"] != execution["reason"] for r in skipped_rows)
+                        or sum(r["duplicate"] for r in skipped_rows) != execution["duplicates"]):
+                    raise ValueError("inconsistent Brave pause report")
+            else:
+                brave_rows = [r for r in rows if r["provider"] == "brave"]
+                if (execution["attempts"] + provider["not_configured"] >
+                        min(execution["reserved"], execution["unique_planned"])
+                        or any(type(r.get("duplicate")) is not bool for r in brave_rows)
+                        or any(r["duplicate"] and r["status"] != "skipped_policy" for r in brave_rows)
+                        or any(r["skip_reason"] not in ACTIVE_SKIP_REASONS or
+                               r["duplicate"] != (r["skip_reason"] == "duplicate_query") for r in skipped_rows)
+                        or sum(r["duplicate"] for r in brave_rows) != execution["duplicates"]
+                        or data["brave_matches"] > 20 * provider["ok"]):
+                    raise ValueError("inconsistent budgeted Brave evidence")
             data["brave_execution"] = execution
             last = report.get("last_brave_observation")
             data["last_brave_observation"] = (
@@ -524,13 +561,17 @@ def diagnose(manifest, directory, now, target_revision=None):
             prior = next((d for i, d, t, con in valid if i == 1 and con == "success"
                           and timedelta(0) < timestamp(current["checked_at_utc"]) - t <= timedelta(days=7)), None)
             for provider, p in current["providers"].items():
-                if p["ok"] == p["total"] or (
-                        provider == "brave" and current.get("brave_execution")
-                        and p.get("skipped_policy") == p["total"]):
+                execution = current.get("brave_execution") if provider == "brave" else None
+                if p["ok"] == p["total"]:
                     continue
-                if p["not_configured"] == p["total"]:
+                if execution and execution["state"] == "skipped_policy":
+                    continue
+                if p["not_configured"] == p["total"] or (execution and p["not_configured"]):
                     add("P2", "c3." + provider + ".config", "c3", provider + ": not configured.",
                         "Verify configuration without exposing or rotating secrets automatically.")
+                    continue
+                if execution and not p["unavailable"]:
+                    # Intentional partial coverage or expired reservation is not a provider outage.
                     continue
                 old = prior["providers"][provider] if prior else None
                 repeated = bool(old and old["ok"] == 0 and old["unavailable"] > 0
@@ -538,7 +579,8 @@ def diagnose(manifest, directory, now, target_revision=None):
                 auth = any(k in p["api_codes"] for k in ERROR_CODES if k.startswith("SUBSCRIPTION_TOKEN_"))
                 auth = auth or any(k in p["http"] for k in ("401", "403"))
                 priority = "P2" if repeated or auth or (provider == "brave" and p["ok"] == 0) else "P3"
-                detail = f"{provider}: {p['ok']}/{p['total']} successful queries."
+                denominator = execution["attempts"] if execution else p["total"]
+                detail = f"{provider}: {p['ok']}/{denominator} successful attempted queries."
                 if repeated:
                     detail += " Full outage also present in previous distinct run."
                 if auth:
@@ -620,16 +662,23 @@ def render(report):
     if c3["state"] == "available":
         for provider, p in c3["providers"].items():
             if provider == "brave" and c3.get("brave_execution"):
-                lines.append(f"- C3 Brave: {p['skipped_policy']} skipped by policy; "
-                             "0 attempted; current matches/candidates not measured.")
+                ex = c3["brave_execution"]
+                if ex["state"] == "skipped_policy":
+                    lines.append(f"- C3 Brave: {p['skipped_policy']} skipped by policy; "
+                                 "0 attempted; current matches/candidates not measured.")
+                else:
+                    lines.append(f"- C3 Brave: {ex['reserved']} reserved; {ex['attempts']} attempted; "
+                                 f"{p['ok']} successful; {p.get('skipped_policy', 0)} skipped.")
             else:
                 lines.append(f"- C3 {provider}: {p['ok']}/{p['total']} successful queries; "
                              f"{p['unavailable']} unavailable; {p['not_configured']} unconfigured.")
         lines.append(f"- C3: {c3['catalog_urls']} catalog URLs; "
                      f"{c3['new_catalog_urls']} new relative to the retained baseline.")
-        if not c3.get("brave_execution"):
+        if not c3.get("brave_execution") or c3["providers"]["brave"]["ok"]:
             lines.append(f"- C3: {c3['brave_matches']} Brave matched URLs; "
                          f"{c3['brave_candidates']} unverified candidates (this run only).")
+        elif c3["brave_execution"]["state"] == "budgeted":
+            lines.append("- C3 Brave: current matches/candidates not measured.")
     if "discoverability" in report:
         lines += render_discoverability(report["discoverability"])
     lines += ["", "## Prioritized findings", ""]
