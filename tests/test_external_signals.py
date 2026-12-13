@@ -75,7 +75,7 @@ class ExternalSignals(unittest.TestCase):
         coverage, found = c3.collect(rows(), set(), NOW)
         self.assertEqual(found, [])
         self.assertEqual(sum(r["status"] == "unavailable" for r in coverage), 3)
-        self.assertTrue(any(r["status"] == "not_configured" for r in coverage))
+        self.assertTrue(any(r["status"] == "skipped_policy" for r in coverage))
         self.assertNotIn("secret", str(coverage))
 
     @patch.object(c3, "get_json")
@@ -132,6 +132,56 @@ class ExternalSignals(unittest.TestCase):
         self.assertEqual(sum(x["provider"] == "brave" for x in coverage), 25)
         self.assertTrue(all(x["country"] == "ALL" for x in coverage
                             if x["provider"] == "brave"))
+
+    @patch.object(c3, "brave")
+    @patch.object(c3, "get_json")
+    def test_i2_no_brave_even_with_key_or_any_event(self, get, brave):
+        get.return_value = {"results": [], "recordings": []}
+        for event in ("push", "schedule", "workflow_dispatch", None):
+            with self.subTest(event=event):
+                coverage, found = c3.collect(rows(), set(), NOW, "fake", event=event)
+                brave.assert_not_called()
+                self.assertEqual(len([r for r in coverage if r["provider"] != "brave"]), 3)
+                self.assertTrue(all(r["status"] == "skipped_policy"
+                                    for r in coverage if r["provider"] == "brave"))
+                result = c3.report(rows(), coverage, found, [], NOW)
+                self.assertEqual(result["brave_execution"]["attempts"], 0)
+                self.assertEqual(result["brave_execution"]["reason"],
+                                 "push_catalog_only" if event == "push" else "awaiting_budget_guard")
+                self.assertIn("Current matches/candidates: not measured", c3.render(result))
+                self.assertNotIn("Brave unique matched URLs (this run only)", c3.render(result))
+        self.assertEqual(get.call_count, 12)
+
+    def test_i2_deduplicate_actual_parameters_not_language(self):
+        plan = [("a", '"same"', "en"), ("b", '"same"', "en"),
+                ("c", '"same"', "fi"), ("d", '"different"', "en")]
+        self.assertEqual([x[-1] for x in c3.deduplicated_plan(plan)],
+                         [False, True, False, False])
+
+    @patch.object(c3, "get_json", return_value={"results": [], "recordings": []})
+    def test_i2_history_preserves_original_time_and_never_copies_payload(self, get):
+        from brave_efficiency import last_complete_observation
+        previous = {"schema_version": 2, "checked_at_utc": (NOW-timedelta(days=1)).isoformat(),
+                    "signals": rows(),
+                    "coverage": [{"provider": "brave", "status": "ok"} for _ in range(10)],
+                    "brave_summary": {"individual_results_retained": False,
+                                      "unique_matched_urls": 2, "candidate_urls": 1,
+                                      "class_counts": {"owned_discovery": 1, "platform_discovery": 0,
+                                                       "independent_candidate": 1, "playlist_candidate": 0},
+                                      "untrusted": "https://example.com/secret"}}
+        coverage, found = c3.collect(rows(), set(), NOW, event="push")
+        first = c3.report(rows(), coverage, found, [], NOW, previous)
+        self.assertEqual(first["last_brave_observation"]["queries_ok"], 10)
+        self.assertNotIn("secret", str(first["last_brave_observation"]))
+        later = c3.report(rows(), coverage, found, [], NOW+timedelta(days=1), first)
+        self.assertEqual(later["last_brave_observation"], first["last_brave_observation"])
+        previous["coverage"][0]["status"] = "unavailable"
+        self.assertIsNone(last_complete_observation(previous, NOW))
+        previous["coverage"][0]["status"] = "ok"
+        previous["checked_at_utc"] = NOW.isoformat()
+        self.assertIsNone(last_complete_observation(previous, NOW))
+        first["last_brave_observation"]["queries_ok"] = 26
+        self.assertIsNone(last_complete_observation(first, NOW+timedelta(days=1)))
 
     def test_dedup_and_baseline_survive_empty_run(self):
         ev = c3.evidence("https://example.com/a?utm_source=x", "brave",

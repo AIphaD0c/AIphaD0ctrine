@@ -14,6 +14,8 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from brave_efficiency import execution_record, historical_record, REASONS
+
 SOURCES = ("c1", "c2", "c3")
 PRIORITY = {"P1": 1, "P2": 2, "P3": 3, "INFO": 4}
 PROVIDERS = {"apple-fi", "apple-us", "musicbrainz", "brave"}
@@ -222,6 +224,22 @@ def discoverability_snapshot(sources, now, target=None):
                 if extra is not None:
                     metrics["brave_class_counts"] = class_metrics(
                         extra, metrics["brave_matches"], metrics["brave_candidates"])
+                if "brave_execution" in row:
+                    execution = execution_record(row["brave_execution"], metrics["brave_queries_total"])
+                    p = mapping(providers["brave"])
+                    if (count(p["skipped_policy"]) != execution["planned"]
+                            or any(count(p[k]) for k in ("ok", "unavailable", "not_configured"))
+                            or metrics["brave_matches"] or metrics["brave_candidates"]
+                            or any(metrics.get("brave_class_counts", {}).values())):
+                        raise ValueError("inconsistent Brave policy evidence")
+                    metrics["brave_execution"] = execution
+                    metrics["brave_matches"] = None
+                    metrics["brave_candidates"] = None
+                    metrics.pop("brave_class_counts", None)
+                    last = row.get("last_brave_observation")
+                    metrics["last_brave_observation"] = (
+                        historical_record(last, checked) if last is not None else None)
+                    extra = execution
             out["metrics"] = metrics
             out["metrics_state"] = ("legacy_partial" if extra is None else
                                     "unavailable" if key == "c2" and metrics["graph"]["status"] == "unavailable"
@@ -276,12 +294,31 @@ def render_discoverability(snapshot):
                          f"approved watch pages {g.get('approved_watch_pages', 'unknown')}.")
         else:
             classes = m.get("brave_class_counts", {})
-            lines.append(f"- {label}: {m['queries_ok']}/{m['queries_total']} queries; "
-                         f"{m['catalog_urls']} catalogue URLs ({m['new_catalog_urls']} new); "
-                         f"{m['brave_matches']} Brave matches, {m['brave_candidates']} unverified candidates; "
-                         f"owned/platform/independent/playlist class counts "
-                         + "/".join(str(classes.get(k, "unknown")) for k in G6_CLASS_KEYS)
-                         + " (may overlap).")
+            execution = m.get("brave_execution")
+            if execution:
+                lines.append(f"- {label}: {m['queries_ok']}/{m['queries_total'] - execution['planned']} "
+                             f"non-Brave queries; {m['catalog_urls']} catalogue URLs ({m['new_catalog_urls']} new); "
+                             f"Brave skipped by policy ({execution['reason']}), "
+                             f"{execution['planned']} planned, {execution['unique_planned']} unique, 0 attempted; "
+                             "current matches/candidates not measured.")
+                last = m.get("last_brave_observation")
+                if last:
+                    age = max(0, int((timestamp(row["checked_at_utc"]) -
+                                      timestamp(last["checked_at_utc"])).total_seconds() // 3600))
+                    lines.append(f"  - Last complete Brave observation (historical, "
+                                 f"{age}h before source report): {last['checked_at_utc']}; "
+                                 f"{last['queries_ok']} successful queries; "
+                                 f"{last['unique_matched_urls']} matches, "
+                                 f"{last['candidate_urls']} unverified candidates.")
+                else:
+                    lines.append("  - Last complete Brave observation: unavailable.")
+            else:
+                lines.append(f"- {label}: {m['queries_ok']}/{m['queries_total']} queries; "
+                             f"{m['catalog_urls']} catalogue URLs ({m['new_catalog_urls']} new); "
+                             f"{m['brave_matches']} Brave matches, {m['brave_candidates']} unverified candidates; "
+                             f"owned/platform/independent/playlist class counts "
+                             + "/".join(str(classes.get(k, "unknown")) for k in G6_CLASS_KEYS)
+                             + " (may overlap).")
     lines += ["", "Technical readiness, public link reachability and external discovery are different.",
               "Actual indexation, playback, audience and verified organic mentions are not established here.",
               "Outside probe scope and unavailable evidence are not missing releases.", ""]
@@ -353,8 +390,14 @@ def normalize(source, report):
         for row in rows:
             row = mapping(row)
             provider, status = row["provider"], row["status"]
-            if provider not in PROVIDERS or status not in {"ok", "unavailable", "not_configured"}:
+            if (provider not in PROVIDERS
+                    or status not in {"ok", "unavailable", "not_configured", "skipped_policy"}
+                    or (status == "skipped_policy" and provider != "brave")):
                 raise ValueError("invalid live C3 coverage")
+            if status == "skipped_policy" and (row.get("http_status") is not None
+                    or row.get("api_error_code") is not None or row.get("skip_reason") not in REASONS
+                    or type(row.get("duplicate")) is not bool):
+                raise ValueError("invalid skipped Brave entry")
             status_code = row.get("http_status")
             if status_code is not None and (type(status_code) is not int or not 100 <= status_code <= 599):
                 raise ValueError("invalid HTTP status")
@@ -377,6 +420,8 @@ def normalize(source, report):
                 "total": len(entries), "ok": statuses["ok"],
                 "unavailable": statuses["unavailable"], "not_configured": statuses["not_configured"],
                 "http": dict(http), "api_codes": dict(codes)}
+            if statuses["skipped_policy"]:
+                data["providers"][provider]["skipped_policy"] = statuses["skipped_policy"]
         brave = mapping(report["brave_summary"])
         if brave.get("individual_results_retained") is not False:
             raise ValueError("Brave retention policy mismatch")
@@ -389,6 +434,19 @@ def normalize(source, report):
         if "class_counts" in brave:
             data["g6_classes"] = class_metrics(brave["class_counts"],
                                                data["brave_matches"], data["brave_candidates"])
+        skipped = data["providers"]["brave"].get("skipped_policy", 0)
+        if skipped or "brave_execution" in report or "last_brave_observation" in report:
+            execution = execution_record(report["brave_execution"], len(provider_rows["brave"]))
+            skipped_rows = [r for r in rows if r["status"] == "skipped_policy"]
+            if (skipped != execution["planned"] or data["brave_matches"] or data["brave_candidates"]
+                    or any(data.get("g6_classes", {}).values())
+                    or any(r["skip_reason"] != execution["reason"] for r in skipped_rows)
+                    or sum(r["duplicate"] for r in skipped_rows) != execution["duplicates"]):
+                raise ValueError("inconsistent Brave pause report")
+            data["brave_execution"] = execution
+            last = report.get("last_brave_observation")
+            data["last_brave_observation"] = (
+                historical_record(last, checked) if last is not None else None)
         observations = sequence(report["observations"])
         data["catalog_urls"] = len(observations)
         data["new_catalog_urls"] = sum(mapping(x).get("new") is True for x in observations)
@@ -466,7 +524,9 @@ def diagnose(manifest, directory, now, target_revision=None):
             prior = next((d for i, d, t, con in valid if i == 1 and con == "success"
                           and timedelta(0) < timestamp(current["checked_at_utc"]) - t <= timedelta(days=7)), None)
             for provider, p in current["providers"].items():
-                if p["ok"] == p["total"]:
+                if p["ok"] == p["total"] or (
+                        provider == "brave" and current.get("brave_execution")
+                        and p.get("skipped_policy") == p["total"]):
                     continue
                 if p["not_configured"] == p["total"]:
                     add("P2", "c3." + provider + ".config", "c3", provider + ": not configured.",
@@ -559,12 +619,17 @@ def render(report):
                      f"{c2['errors']} errors; {c2['warnings']} warnings.")
     if c3["state"] == "available":
         for provider, p in c3["providers"].items():
-            lines.append(f"- C3 {provider}: {p['ok']}/{p['total']} successful queries; "
-                         f"{p['unavailable']} unavailable; {p['not_configured']} unconfigured.")
+            if provider == "brave" and c3.get("brave_execution"):
+                lines.append(f"- C3 Brave: {p['skipped_policy']} skipped by policy; "
+                             "0 attempted; current matches/candidates not measured.")
+            else:
+                lines.append(f"- C3 {provider}: {p['ok']}/{p['total']} successful queries; "
+                             f"{p['unavailable']} unavailable; {p['not_configured']} unconfigured.")
         lines.append(f"- C3: {c3['catalog_urls']} catalog URLs; "
-                     f"{c3['new_catalog_urls']} new relative to the retained baseline; "
-                     f"{c3['brave_matches']} Brave matched URLs; "
-                     f"{c3['brave_candidates']} unverified candidates (this run only).")
+                     f"{c3['new_catalog_urls']} new relative to the retained baseline.")
+        if not c3.get("brave_execution"):
+            lines.append(f"- C3: {c3['brave_matches']} Brave matched URLs; "
+                         f"{c3['brave_candidates']} unverified candidates (this run only).")
     if "discoverability" in report:
         lines += render_discoverability(report["discoverability"])
     lines += ["", "## Prioritized findings", ""]
