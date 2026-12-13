@@ -1,0 +1,551 @@
+{
+  "schema_version": 1,
+  "phase": "I1",
+  "state": "audit_complete_billing_unverified",
+  "observed_on": "2026-12-13",
+  "audited_revision": "c0e5ef18feb621e21b3fcd680f5bd6e726003b53",
+  "scope": {
+    "month": "2026-12",
+    "timezone": "UTC",
+    "latest_repository_run_created_at": "2026-12-12T20:45:16Z",
+    "latest_c3_run_id": 49017728736,
+    "github_listed_runs": 805,
+    "unique_runs": 805,
+    "pages_read": 9,
+    "c3_runs": 68,
+    "all_run_attempts": 1,
+    "observe_jobs_reviewed": 36,
+    "observe_logs_reviewed": 36,
+    "pr_jobs_reviewed": 32,
+    "pr_observe_skipped": 32,
+    "pr_offline_success": 32,
+    "artifact_listing_c3_count": 36,
+    "provider_account_billing": "not_accessed",
+    "other_repositories_or_local_api_usage": "not_audited"
+  },
+  "method": "Per-run source/config and sanitized job coverage counts; 33 successful 25-query runs, one unconfigured 11-query plan, one explicit 25 HTTP 422 errors, one legacy aggregate total with 25 configured Brave attempts inferred from pinned code and 28 total entries (2 ok, 26 unavailable). No raw Brave results, queries, snippets, keys, or billing records retained.",
+  "runs": [
+    {
+      "run_id": 46827458271,
+      "job_id": 143276044827,
+      "utc_day": "2026-12-02",
+      "event": "push",
+      "application_attempts": 0,
+      "confirmed_ok_min": 0,
+      "not_configured": 11,
+      "status": "not_configured"
+    },
+    {
+      "run_id": 47035685028,
+      "job_id": 144011263817,
+      "utc_day": "2026-12-03",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 0,
+      "not_configured": 0,
+      "status": "legacy_aggregate_2_ok_26_unavailable"
+    },
+    {
+      "run_id": 47036449347,
+      "job_id": 144013822870,
+      "utc_day": "2026-12-03",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 0,
+      "not_configured": 0,
+      "status": "25_http_422_subscription_token_invalid"
+    },
+    {
+      "run_id": 47037911689,
+      "job_id": 144018741542,
+      "utc_day": "2026-12-03",
+      "event": "workflow_dispatch",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47272570886,
+      "job_id": 144838532914,
+      "utc_day": "2026-12-04",
+      "event": "schedule",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47378481689,
+      "job_id": 145200009374,
+      "utc_day": "2026-12-04",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47378861463,
+      "job_id": 145201341938,
+      "utc_day": "2026-12-04",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47379832220,
+      "job_id": 145204771255,
+      "utc_day": "2026-12-04",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47406268140,
+      "job_id": 145297679181,
+      "utc_day": "2026-12-04",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47472472460,
+      "job_id": 145524123916,
+      "utc_day": "2026-12-05",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47524828357,
+      "job_id": 145688957833,
+      "utc_day": "2026-12-05",
+      "event": "schedule",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47655683524,
+      "job_id": 146101464121,
+      "utc_day": "2026-12-06",
+      "event": "schedule",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47674429642,
+      "job_id": 146160874999,
+      "utc_day": "2026-12-06",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47687025422,
+      "job_id": 146200821742,
+      "utc_day": "2026-12-06",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47748233662,
+      "job_id": 146394937314,
+      "utc_day": "2026-12-07",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47764875235,
+      "job_id": 146447746005,
+      "utc_day": "2026-12-07",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47778677725,
+      "job_id": 146492144588,
+      "utc_day": "2026-12-07",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47784631129,
+      "job_id": 146511785318,
+      "utc_day": "2026-12-07",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47791062028,
+      "job_id": 146533206081,
+      "utc_day": "2026-12-07",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47808748593,
+      "job_id": 146593487015,
+      "utc_day": "2026-12-07",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47820616587,
+      "job_id": 146633988629,
+      "utc_day": "2026-12-07",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 47854348706,
+      "job_id": 146751313658,
+      "utc_day": "2026-12-07",
+      "event": "schedule",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48077258435,
+      "job_id": 147515538323,
+      "utc_day": "2026-12-08",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48094780557,
+      "job_id": 147578023214,
+      "utc_day": "2026-12-08",
+      "event": "schedule",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48130314758,
+      "job_id": 147704652552,
+      "utc_day": "2026-12-08",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48318355820,
+      "job_id": 148353922699,
+      "utc_day": "2026-12-09",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48325873042,
+      "job_id": 148380865859,
+      "utc_day": "2026-12-09",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48329981277,
+      "job_id": 148395634469,
+      "utc_day": "2026-12-09",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48333451342,
+      "job_id": 148408094887,
+      "utc_day": "2026-12-09",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48338708924,
+      "job_id": 148427003144,
+      "utc_day": "2026-12-09",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48367792323,
+      "job_id": 148531724316,
+      "utc_day": "2026-12-09",
+      "event": "schedule",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48618739110,
+      "job_id": 149410994361,
+      "utc_day": "2026-12-10",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48631801972,
+      "job_id": 149457547960,
+      "utc_day": "2026-12-10",
+      "event": "schedule",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 48874131380,
+      "job_id": 150298396698,
+      "utc_day": "2026-12-11",
+      "event": "schedule",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 49010959548,
+      "job_id": 150749887528,
+      "utc_day": "2026-12-12",
+      "event": "push",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    },
+    {
+      "run_id": 49017728736,
+      "job_id": 150771773984,
+      "utc_day": "2026-12-12",
+      "event": "schedule",
+      "application_attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0,
+      "status": "ok"
+    }
+  ],
+  "offline_pull_request_run_ids": [
+    49010172633,
+    49010011975,
+    48618479673,
+    48336019545,
+    48331164623,
+    48326862765,
+    48322488863,
+    48314700686,
+    48124341364,
+    48073758388,
+    47819779100,
+    47807827408,
+    47790834837,
+    47784418937,
+    47778146986,
+    47763216706,
+    47748060618,
+    47686860098,
+    47670612064,
+    47472256258,
+    47403904512,
+    47379026904,
+    47378925978,
+    47378617406,
+    47378254522,
+    47359800428,
+    47177230801,
+    47177101142,
+    47162980603,
+    47036018038,
+    47035562232,
+    46827062453
+  ],
+  "groups": {
+    "push": {
+      "runs": 26,
+      "attempts": 625,
+      "confirmed_ok_min": 575,
+      "not_configured": 11
+    },
+    "schedule": {
+      "runs": 9,
+      "attempts": 225,
+      "confirmed_ok_min": 225,
+      "not_configured": 0
+    },
+    "workflow_dispatch": {
+      "runs": 1,
+      "attempts": 25,
+      "confirmed_ok_min": 25,
+      "not_configured": 0
+    }
+  },
+  "days": {
+    "2026-12-02": {
+      "runs": 1,
+      "attempts": 0,
+      "confirmed_ok_min": 0
+    },
+    "2026-12-03": {
+      "runs": 3,
+      "attempts": 75,
+      "confirmed_ok_min": 25
+    },
+    "2026-12-04": {
+      "runs": 5,
+      "attempts": 125,
+      "confirmed_ok_min": 125
+    },
+    "2026-12-05": {
+      "runs": 2,
+      "attempts": 50,
+      "confirmed_ok_min": 50
+    },
+    "2026-12-06": {
+      "runs": 3,
+      "attempts": 75,
+      "confirmed_ok_min": 75
+    },
+    "2026-12-07": {
+      "runs": 8,
+      "attempts": 200,
+      "confirmed_ok_min": 200
+    },
+    "2026-12-08": {
+      "runs": 3,
+      "attempts": 75,
+      "confirmed_ok_min": 75
+    },
+    "2026-12-09": {
+      "runs": 6,
+      "attempts": 150,
+      "confirmed_ok_min": 150
+    },
+    "2026-12-10": {
+      "runs": 2,
+      "attempts": 50,
+      "confirmed_ok_min": 50
+    },
+    "2026-12-11": {
+      "runs": 1,
+      "attempts": 25,
+      "confirmed_ok_min": 25
+    },
+    "2026-12-12": {
+      "runs": 2,
+      "attempts": 50,
+      "confirmed_ok_min": 50
+    }
+  },
+  "totals": {
+    "application_attempts": 875,
+    "confirmed_ok_min": 825,
+    "confirmed_ok_max": 827,
+    "not_configured": 11,
+    "other_attempts": 50,
+    "confirmed_http_422": 25,
+    "legacy_attempts": 25,
+    "legacy_ok_unknown_range": [
+      0,
+      2
+    ]
+  },
+  "pricing": {
+    "source": "https://api-dashboard.search.brave.com/documentation/pricing",
+    "list_price_usd_per_1000": 5,
+    "monthly_free_credits_usd": 5,
+    "modeled_monthly_limit": 1000,
+    "account_limit_verified": false,
+    "estimated_cost_all_attempts_usd": 4.375,
+    "estimated_cost_confirmed_successes_usd": 4.125,
+    "conservative_modeled_remaining_attempts": 125,
+    "remaining_if_only_confirmed_successes_counted": 175,
+    "actual_charge": "unknown"
+  },
+  "design": {
+    "current_schedule": "04:20 UTC daily; actual start can be delayed",
+    "per_full_run": 25,
+    "per_run_breakdown": {
+      "broad": 3,
+      "track_rotation": 17,
+      "language_rotation": 5
+    },
+    "successful_days": 10,
+    "successful_full_runs": 33,
+    "additional_successful_full_runs_same_utc_day": 23,
+    "additional_successful_attempts_vs_one_full_success_per_day": 575,
+    "identical_query_params_each_historical_run": "not proven for every revision; day rotation and observed repeated runs establish opportunity",
+    "december_example": {
+      "conditional_on_fresh_reconciliation": true,
+      "pre_release_days": "2026-12-13..17",
+      "daily_pre_release": 4,
+      "release_day_after_publication": 11,
+      "days_19_to_25_daily": 6,
+      "days_26_to_31_daily": 4,
+      "total": 97,
+      "buffer_if_125_available": 28,
+      "not_yet_authorized_as_runtime_configuration": true
+    },
+    "provider_calls_made_for_audit": 0
+  }
+}
