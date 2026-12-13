@@ -230,12 +230,32 @@ def prepare(report, provenance, now):
                 for field in ("signals", "audited_pages", "indexable_expected", "errors", "warnings"):
                     data[field] = counter(row[field])
             else:
-                for field in ("signals", "catalog_urls", "brave_matches", "brave_candidates"):
+                for field in ("signals", "catalog_urls"):
                     data[field] = counter(row[field])
+                paused = "brave_execution" in row
+                if paused:
+                    # No false zero discovery claims in the sanitized model input.
+                    execution = row["brave_execution"]
+                    item = row["providers"]["brave"]
+                    if (execution["state"] != "skipped_policy"
+                            or execution["reason"] not in {"push_catalog_only", "awaiting_budget_guard"}
+                            or counter(execution["attempts"]) != 0
+                            or not 1 <= counter(execution["planned"]) <= 25
+                            or counter(item["skipped_policy"]) != counter(item["total"])
+                            or counter(item["total"]) != counter(execution["planned"])
+                            or any(counter(item[k]) for k in ("ok", "unavailable", "not_configured"))
+                            or counter(row["brave_matches"]) or counter(row["brave_candidates"])):
+                        raise ProposalError("invalid_brave_pause")
+                    data["brave_measurement_state"] = "not_measured_policy"
+                else:
+                    for field in ("brave_matches", "brave_candidates"):
+                        data[field] = counter(row[field])
                 data["providers"] = {}
                 for p in sorted(PROVIDERS):
                     item = row["providers"][p]
                     data["providers"][p] = {k: counter(item[k]) for k in ("ok", "total", "unavailable", "not_configured")}
+                    if paused and p == "brave":
+                        data["providers"][p]["skipped_policy"] = counter(item["skipped_policy"])
                     # Only allowlisted numeric status classes; not provider text or URLs.
                     data["providers"][p]["http"] = {k: counter(v) for k, v in item["http"].items()
                                                     if isinstance(k, str) and re.fullmatch(r"[1-5][0-9]{2}", k)}

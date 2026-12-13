@@ -6,7 +6,6 @@ import argparse
 import json
 import os
 import re
-import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +15,8 @@ from urllib.error import HTTPError
 
 import yaml
 from validate_catalog import FM_RE, OPTIONAL_LINKS, source_catalog
+from brave_efficiency import (ENDPOINT, RESULT_COUNT, request_params, deduplicated_plan,
+                              pause_reason, execution_record, last_complete_observation)
 
 ARTIST = "AIphaD0c"
 PROJECT = "AIphaD0ctrine"
@@ -24,7 +25,7 @@ TRACKING = {"si", "fbclid", "gclid", "igshid"}
 MAX_BODY = 4_000_000
 BRAVE_TRACK_BATCH = 17
 BRAVE_LANGUAGE_BATCH = 5
-BRAVE_RESULT_COUNT = 20
+BRAVE_RESULT_COUNT = RESULT_COUNT
 BRAVE_LANGUAGES = ("fi", "de", "es", "fr", "pt-br", "it", "sv", "nl", "pl",
                    "jp", "ko", "zh-hans", "hi", "ar", "tr")
 
@@ -238,11 +239,7 @@ def classify_web(url, title, description, own):
 
 
 def brave(query, target, rows, own, key, language="en"):
-    data = get_json("https://api.search.brave.com/res/v1/web/search",
-                    {"q": query, "count": BRAVE_RESULT_COUNT, "country": "ALL",
-                     "search_lang": language, "spellcheck": "false",
-                     "text_decorations": "false", "result_filter": "web",
-                     "extra_snippets": "false"},
+    data = get_json(ENDPOINT, request_params(query, language),
                     {"X-Subscription-Token": key})
     web = data.get("web", {})
     if not isinstance(web, dict) or not isinstance(web.get("results", []), list):
@@ -303,10 +300,10 @@ def safe_http_diagnostic(exc, provider):
     return result
 
 
-def collect(rows, own, now, key=None, offline=False):
+def collect(rows, own, now, key=None, offline=False, event=None):
+    """I2 catalogue-only mode. No caller/secret/event can enable Brave before I3."""
     coverage, observations = [], []
     brave_observations = []
-    last_brave_start = None
 
     def run(name, target, fn, language=None):
         entry = {"provider": name, "target": target}
@@ -334,19 +331,12 @@ def collect(rows, own, now, key=None, offline=False):
     for country in ("fi", "us"):
         run("apple-" + country, ARTIST, lambda country=country: apple(rows, country))
     run("musicbrainz", ARTIST, lambda: musicbrainz(rows))
-    for target, query, language in query_plan(rows, now):
-        if not key:
-            coverage.append({"provider": "brave", "target": target,
-                             "country": "ALL", "search_lang": language,
-                             "status": "offline" if offline else "not_configured"})
-        else:
-            if not offline:
-                # Stay below two requests/sec; no automatic retries.
-                if last_brave_start is not None:
-                    time.sleep(max(0.0, 1.0 - (time.monotonic() - last_brave_start)))
-                last_brave_start = time.monotonic()
-            run("brave", target, lambda: brave(query, target, rows, own, key, language),
-                language)
+    for target, _, language, duplicate in deduplicated_plan(query_plan(rows, now)):
+        entry = {"provider": "brave", "target": target, "country": "ALL",
+                 "search_lang": language, "status": "offline" if offline else "skipped_policy"}
+        if not offline:
+            entry.update(skip_reason=pause_reason(event), duplicate=duplicate)
+        coverage.append(entry)
     # Retain only aggregate, non-reconstructable operational counts from Brave.
     # No URL, snippet, date, track attribution or hash of a result is persisted.
     return coverage, observations + brave_observations
@@ -371,7 +361,7 @@ def merge_observations(values, previous, stamp):
     return sorted(fresh.values(), key=lambda x: x["url"]), ledger
 
 
-def report(rows, coverage, observations, previous, now):
+def report(rows, coverage, observations, previous, now, previous_report=None):
     stamp = now.isoformat(timespec="seconds")
     brave_values = [e for e in observations if e["provider"] == "brave"]
     catalog_values = [e for e in observations if e["provider"] != "brave"]
@@ -392,7 +382,7 @@ def report(rows, coverage, observations, previous, now):
         row["independent_detection"] = ("candidate_requires_review" if any(e["kind"] in {
             "independent_candidate", "playlist_candidate"} for e in relevant)
             else "not_verified")
-    return {"schema_version": 2, "checked_at_utc": stamp, "coverage": coverage,
+    result = {"schema_version": 2, "checked_at_utc": stamp, "coverage": coverage,
             "brave_summary": {"unique_matched_urls": len(brave_urls),
                               "candidate_urls": len(brave_candidates),
                               "individual_results_retained": False,
@@ -402,6 +392,18 @@ def report(rows, coverage, observations, previous, now):
                             "Candidates are not verified organic mentions.",
                             "Absent results and unavailable sources do not imply absence.",
                             "Brave observations are transient; aggregate counts only, no historical Brave URL ledger."]}
+    planned = [r for r in coverage if r["provider"] == "brave"]
+    if planned and all(r["status"] == "skipped_policy" for r in planned):
+        if brave_values:
+            raise ValueError("Brave results in a policy-paused run")
+        duplicates = sum(r["duplicate"] for r in planned)
+        result["brave_execution"] = execution_record({
+            "state": "skipped_policy", "reason": planned[0]["skip_reason"],
+            "planned": len(planned), "unique_planned": len(planned) - duplicates,
+            "duplicates": duplicates, "attempts": 0}, len(planned))
+        result["last_brave_observation"] = last_complete_observation(previous_report, now)
+        result["limitations"].append("Brave was not queried; current discovery counts are unmeasured.")
+    return result
 
 
 def render(result):
@@ -419,11 +421,28 @@ def render(result):
                for (provider, status, code), count in sorted(http_errors.items())],
              f"- Catalog URLs observed: {len(observations)}",
              f"- New URLs relative to retained baseline: {sum(x['new'] for x in observations)}",
+             ]
+    execution = result.get("brave_execution")
+    if execution:
+        lines.append(f"- Brave: skipped by policy ({execution['reason']}); "
+                     f"{execution['planned']} planned, {execution['unique_planned']} unique, 0 attempted. "
+                     "Current matches/candidates: not measured.")
+        last = result.get("last_brave_observation")
+        if last:
+            lines.append(f"- Last complete Brave observation (historical): {last['checked_at_utc']}; "
+                         f"{last['queries_ok']} successful queries; {last['unique_matched_urls']} matches; "
+                         f"{last['candidate_urls']} unverified candidates.")
+        else:
+            lines.append("- Last complete Brave observation: unavailable.")
+    else:
+        lines += [
              f"- Brave unique matched URLs (this run only): {result['brave_summary']['unique_matched_urls']}",
              f"- Brave independent/playlist candidate URLs (unverified, this run only): {result['brave_summary']['candidate_urls']}",
              "- Brave classified URL counts (this run only; categories may overlap): "
              + ", ".join(f"{k}: {v}" for k, v in
                          result["brave_summary"].get("class_counts", {}).items()),
+                 ]
+    lines += [
              "- Verified organic mentions: not automatically determined.", "",
              "No result is not proof of absence. See JSON for coverage and non-Brave catalog evidence.",
              "Brave Search results (including URLs) are not retained or rendered. Search powered by Brave.", ""]
@@ -439,9 +458,11 @@ def main():
     args = parser.parse_args()
     rows, own = catalog(args.source)
     previous = []
+    previous_report = None
     if args.previous and args.previous.is_file():
         try:
             data = json.loads(args.previous.read_text(encoding="utf-8"))
+            previous_report = data
             if isinstance(data.get("ledger"), list):
                 if data.get("schema_version") == 2:
                     previous = data["ledger"]
@@ -455,8 +476,9 @@ def main():
         except (OSError, ValueError, AttributeError):
             pass
     now = datetime.now(timezone.utc)
-    coverage, observations = collect(rows, own, now, os.getenv("BRAVE_SEARCH_API_KEY"), args.offline)
-    result = report(rows, coverage, observations, previous, now)
+    coverage, observations = collect(rows, own, now, offline=args.offline,
+                                     event=os.getenv("GITHUB_EVENT_NAME"))
+    result = report(rows, coverage, observations, previous, now, previous_report)
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "observations.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
                                                    encoding="utf-8")

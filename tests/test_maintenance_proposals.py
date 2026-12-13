@@ -61,6 +61,21 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(result["proposals"], [])
         model.assert_not_called()
 
+    def test_i2_model_input_distinguishes_policy_skip(self):
+        report, provenance = fixture()
+        row = report["sources"]["c3"]
+        row.update(brave_matches=0, brave_candidates=0,
+                   brave_execution={"state": "skipped_policy", "reason": "awaiting_budget_guard",
+                                    "planned": 25, "unique_planned": 25, "duplicates": 0, "attempts": 0})
+        row["providers"]["brave"].update(ok=0, total=25, unavailable=0, not_configured=0,
+                                         skipped_policy=25, http={})
+        safe, _, _ = p.prepare(report, provenance, NOW)
+        observed = safe["sources"]["c3"]
+        self.assertEqual(observed["brave_measurement_state"], "not_measured_policy")
+        self.assertNotIn("brave_matches", observed)
+        self.assertNotIn("brave_candidates", observed)
+        self.assertEqual(observed["providers"]["brave"]["skipped_policy"], 25)
+
     def test_sanitized_input_and_budget(self):
         report, provenance = fixture()
         safe, _, _ = p.prepare(report, provenance, NOW)

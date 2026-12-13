@@ -75,6 +75,33 @@ class DiagnosticTests(unittest.TestCase):
                 (directory / "c3-1.json").write_text(json.dumps(previous))
             return c4.diagnose(manifest, directory, NOW, target)
 
+    def test_i2_pause_is_not_outage_or_current_zero(self):
+        c = c3_report()
+        for row in c["coverage"]:
+            if row["provider"] == "brave":
+                row.update(status="skipped_policy", skip_reason="push_catalog_only", duplicate=False)
+        c["brave_execution"] = {"state": "skipped_policy", "reason": "push_catalog_only",
+                               "planned": 25, "unique_planned": 25, "duplicates": 0, "attempts": 0}
+        c["last_brave_observation"] = {"checked_at_utc": stamp(25), "queries_ok": 25,
+                                       "unique_matched_urls": 4, "candidate_urls": 1}
+        result = self.run_reports({"c1": c1_report(), "c2": c2_report(), "c3": c}, target=SHA)
+        self.assertEqual(result["sources"]["c3"]["state"], "available")
+        self.assertFalse(any(f["id"].startswith("c3.brave.") for f in result["findings"]))
+        m = result["discoverability"]["sources"]["c3"]["metrics"]
+        self.assertIsNone(m["brave_matches"])
+        self.assertEqual(m["last_brave_observation"]["unique_matched_urls"], 4)
+        self.assertIn("not measured", c4.render(result))
+        self.assertIn("historical", c4.render(result))
+        c["brave_execution"]["attempts"] = 1
+        self.assertEqual(self.run_reports({"c1": c1_report(), "c2": c2_report(), "c3": c})
+                         ["sources"]["c3"]["state"], "invalid")
+
+    def test_i2_untyped_skip_is_rejected(self):
+        c = c3_report()
+        c["coverage"][-1].update(status="skipped_policy", skip_reason="untrusted", duplicate=False)
+        self.assertEqual(self.run_reports({"c1": c1_report(), "c2": c2_report(), "c3": c})
+                         ["sources"]["c3"]["state"], "invalid")
+
     def test_g6_typed_metrics_and_revision_relation(self):
         c1, c2, c3 = c1_report(), c2_report(), c3_report()
         c1["coverage"].update(registered_artist_profiles=5, monitored_artist_profiles=0,

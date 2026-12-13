@@ -9,6 +9,7 @@ on:
       - '_data/**'
       - '_signals/**'
       - 'scripts/observe_external_signals.py'
+      - 'scripts/brave_efficiency.py'
       - 'scripts/validate_catalog.py'
       - 'tests/test_external_signals.py'
       - 'requirements-site.txt'
@@ -19,6 +20,7 @@ on:
       - '_data/**'
       - '_signals/**'
       - 'scripts/observe_external_signals.py'
+      - 'scripts/brave_efficiency.py'
       - 'scripts/validate_catalog.py'
       - 'tests/test_external_signals.py'
       - 'requirements-site.txt'
@@ -83,9 +85,8 @@ jobs:
         env:
           D3_AUTOMATION_ENABLE: ${{ secrets.D3_AUTOMATION_ENABLE }}
         run: python scripts/continuity_guard.py
+      # I2: no Brave credential or requests until I3's reviewed budget guard.
       - name: Collect source observations
-        env:
-          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
         run: python scripts/observe_external_signals.py --previous c3-previous.json --output c3-report
       - name: Retain C3 evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
