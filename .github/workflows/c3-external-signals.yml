@@ -4,12 +4,21 @@ on:
   schedule:
     - cron: '20 4 * * *'  # 04:20 UTC, ahead of the daily monitoring digest
   workflow_dispatch:
+    inputs:
+      release_verified:
+        description: 'Carbon confirms VIAL.6 public release; only the approved release-day slot is eligible'
+        required: false
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '_data/**'
       - '_signals/**'
       - 'scripts/observe_external_signals.py'
       - 'scripts/brave_efficiency.py'
+      - 'scripts/brave_budget.py'
+      - 'docs/I3_brave_budget.json'
+      - 'tests/test_brave_budget.py'
       - 'scripts/validate_catalog.py'
       - 'tests/test_external_signals.py'
       - 'requirements-site.txt'
@@ -21,6 +30,9 @@ on:
       - '_signals/**'
       - 'scripts/observe_external_signals.py'
       - 'scripts/brave_efficiency.py'
+      - 'scripts/brave_budget.py'
+      - 'docs/I3_brave_budget.json'
+      - 'tests/test_brave_budget.py'
       - 'scripts/validate_catalog.py'
       - 'tests/test_external_signals.py'
       - 'requirements-site.txt'
@@ -48,6 +60,7 @@ jobs:
           cache-dependency-path: requirements-site.txt
       - run: python -m pip install -r requirements-site.txt
       - run: python -m unittest discover -s tests -p test_external_signals.py -v
+      - run: python -m unittest discover -s tests -p test_brave_budget.py -v
       - run: python scripts/observe_external_signals.py --offline --output c3-offline
 
   observe:
@@ -81,12 +94,30 @@ jobs:
               unzip -p c3-previous.zip observations.json > c3-previous.json || rm -f c3-previous.json
             fi
           fi
+      - name: Prepare Brave budget reservation
+        id: budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/brave_budget.py
+      - name: Retain Brave reservation before requests
+        id: reservation
+        if: steps.budget.outputs.reserved == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c3-brave-reservation-${{ github.run_id }}
+          path: c3-budget/reservation.json
+          if-no-files-found: error
+          retention-days: 35
       - name: D3 continuity stop gate
         env:
           D3_AUTOMATION_ENABLE: ${{ secrets.D3_AUTOMATION_ENABLE }}
         run: python scripts/continuity_guard.py
-      # I2: no Brave credential or requests until I3's reviewed budget guard.
       - name: Collect source observations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          I3_RESERVATION_ARTIFACT_ID: ${{ steps.reservation.outputs.artifact-id }}
+          BRAVE_SEARCH_API_KEY: ${{ steps.budget.outputs.reserved == 'true' && steps.reservation.outputs.artifact-id != '' && secrets.BRAVE_SEARCH_API_KEY || '' }}
         run: python scripts/observe_external_signals.py --previous c3-previous.json --output c3-report
       - name: Retain C3 evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

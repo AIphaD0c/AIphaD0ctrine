@@ -41,6 +41,7 @@ id_dsa
 credentials.json
 service-account.json
 c3-offline/
+c3-budget/
 c3-report/
 c3-previous.json
 c3-previous.zip
