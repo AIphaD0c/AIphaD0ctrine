@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "state": "disabled",
+  "monthly_ceiling": 1000,
+  "reason": "unreconciled_balance"
+}
