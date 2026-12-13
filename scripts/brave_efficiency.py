@@ -5,6 +5,7 @@ ENDPOINT = "https://api.search.brave.com/res/v1/web/search"
 MAX_PLAN = 25
 RESULT_COUNT = 20
 REASONS = {"push_catalog_only", "awaiting_budget_guard"}
+ACTIVE_SKIP_REASONS = {"reserved_limit", "duplicate_query", "reservation_expired", "provider_stop"}
 CLASS_KEYS = ("owned_discovery", "platform_discovery",
               "independent_candidate", "playlist_candidate")
 
@@ -47,19 +48,30 @@ def _timestamp(value):
 
 
 def execution_record(raw, total):
-    """Validate the closed I2 pause contract; never authorize execution."""
+    """Validate typed skip/budget evidence; never authorize execution."""
     if not isinstance(raw, dict):
         raise ValueError("invalid Brave execution record")
-    if raw.get("state") != "skipped_policy" or raw.get("reason") not in REASONS:
-        raise ValueError("invalid Brave policy state")
+    state, reason = raw.get("state"), raw.get("reason")
+    if not ((state == "skipped_policy" and reason in REASONS)
+            or (state == "budgeted" and reason == "authorized_slot")):
+        raise ValueError("invalid Brave execution state")
     planned = _counter(raw["planned"], MAX_PLAN)
     unique = _counter(raw["unique_planned"], MAX_PLAN)
     duplicates = _counter(raw["duplicates"], MAX_PLAN)
     attempts = _counter(raw["attempts"], MAX_PLAN)
-    if not 1 <= planned == total or unique < 1 or unique + duplicates != planned or attempts:
-        raise ValueError("inconsistent Brave pause counters")
-    return {"state": "skipped_policy", "reason": raw["reason"], "planned": planned,
-            "unique_planned": unique, "duplicates": duplicates, "attempts": 0}
+    if not 1 <= planned == total or unique < 1 or unique + duplicates != planned:
+        raise ValueError("inconsistent Brave plan counters")
+    result = {"state": state, "reason": reason, "planned": planned,
+              "unique_planned": unique, "duplicates": duplicates, "attempts": attempts}
+    if state == "skipped_policy":
+        if attempts:
+            raise ValueError("inconsistent Brave pause counters")
+    else:
+        reserved = _counter(raw["reserved"], MAX_PLAN)
+        if not 1 <= reserved or attempts > min(unique, reserved):
+            raise ValueError("attempts exceed reservation")
+        result["reserved"] = reserved
+    return result
 
 
 def historical_record(raw, before):
@@ -112,16 +124,23 @@ def last_complete_observation(previous, now):
             return None
         if all(r["status"] == "ok" for r in brave):
             if "brave_execution" in previous:
-                return None
+                execution = execution_record(previous["brave_execution"], len(brave))
+                if execution["state"] != "budgeted" or execution["attempts"] != len(brave):
+                    return None
             raw = {"checked_at_utc": checked.isoformat(), "queries_ok": len(brave),
                    "unique_matched_urls": summary["unique_matched_urls"],
                    "candidate_urls": summary["candidate_urls"]}
             if "class_counts" in summary:
                 raw["class_counts"] = summary["class_counts"]
             return historical_record(raw, now)
-        if all(r["status"] == "skipped_policy" for r in brave):
-            execution_record(previous["brave_execution"], len(brave))
-            if summary["unique_matched_urls"] != 0 or summary["candidate_urls"] != 0:
+        if "brave_execution" in previous:
+            execution = execution_record(previous["brave_execution"], len(brave))
+            if execution["state"] == "skipped_policy":
+                if not all(r["status"] == "skipped_policy" for r in brave):
+                    return None
+                if summary["unique_matched_urls"] != 0 or summary["candidate_urls"] != 0:
+                    return None
+            elif execution["attempts"] != sum(r["status"] in {"ok", "unavailable"} for r in brave):
                 return None
             return historical_record(previous["last_brave_observation"], checked)
     except (ValueError, KeyError, TypeError, AttributeError, OverflowError):

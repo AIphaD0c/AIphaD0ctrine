@@ -129,7 +129,7 @@ def grant_rules(grant):
         # No general manual escape hatch. Only Carbon's explicit post-release slot.
         if d0 == RELEASE_AT.date():
             need(slot["event"] == "workflow_dispatch" and start >= RELEASE_AT
-                 and slot["limit"] >= 11, "release_slot_requires_verified_manual_gate")
+                 and slot["limit"] == 11, "release_slot_requires_verified_manual_gate")
         else:
             need(slot["event"] == "schedule", "manual_slot_not_allowed")
     need(total <= additional and baseline+total <= ceiling, "allocation_exceeds_ceiling")
@@ -284,7 +284,8 @@ def release_confirmation(env):
         path = Path(env.get("GITHUB_EVENT_PATH", ""))
         payload = read_json(path)
         # GitHub workflow_dispatch inputs are normally strings in event JSON.
-        return payload.get("inputs", {}).get("release_verified") in (True, "true")
+        value = payload.get("inputs", {}).get("release_verified")
+        return value is True or value == "true"
     except (BudgetError, OSError, ValueError, TypeError, AttributeError):
         return False
 
