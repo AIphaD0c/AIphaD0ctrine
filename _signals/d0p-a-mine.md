@@ -4,6 +4,7 @@ vial: 4
 order: 6
 layout: signal
 lyrics_status: archived
+youtube_video_id: "piDWYjsryQQ"
 soundcloud_url: "https://soundcloud.com/aipha-d0c/d0p-a-mine"
 spotify_url: "https://open.spotify.com/track/3Z4sAjZb0Pp5zmL8zdnjOu"
 apple_music_url: "https://music.apple.com/fi/song/d0p-a-mine/6794613233"
