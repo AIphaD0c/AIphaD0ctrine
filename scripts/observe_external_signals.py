@@ -20,6 +20,7 @@ from brave_efficiency import (ENDPOINT, RESULT_COUNT, request_params, deduplicat
                               pause_reason, execution_record, last_complete_observation)
 import brave_budget
 import brave_monitoring
+import brave_resilience
 
 ARTIST = "AIphaD0c"
 PROJECT = "AIphaD0ctrine"
@@ -526,6 +527,15 @@ def render(result):
     budget = result.get("brave_budget")
     if budget:
         lines.append("- I3 budget state: " + budget["state"] + "; provider billing unverified.")
+    resilience = result.get("brave_resilience")
+    if resilience:
+        state = resilience["current"]
+        lines.append(f"- I5 Brave circuit: {state['state']} ({state['reason']}); "
+                     "no automatic retries or recovery.")
+        last = resilience.get("last_latch")
+        if last:
+            lines.append(f"- Last same-grant latch: {last['reason']}; "
+                         f"run {last['run_id']}; {last['checked_at_utc']}.")
     lines += [
              "- Verified organic mentions: not automatically determined.", "",
              "No result is not proof of absence. See JSON for coverage and non-Brave catalog evidence.",
@@ -567,16 +577,28 @@ def main():
     coverage, observations = collect(rows, own, now, key=key, offline=args.offline,
                                      event=event, permit=permit)
     result = report(rows, coverage, observations, previous, now, previous_report, permit)
-    if not args.offline and permit is None:
+    if not args.offline:
         try:
             decision = brave_budget.read_json(args.source/brave_budget.DIR/"decision.json")
-            state = "disabled" if decision.get("state") == "disabled" else "blocked"
+            if not isinstance(decision, dict):
+                raise ValueError("invalid budget decision")
         except (OSError, ValueError, TypeError, AttributeError):
-            state = "blocked"
-        result["brave_budget"] = {"state": state, "attempts": 0}
-    if not args.offline:
+            decision = {"state": "blocked", "reason": "budget_or_history_unavailable"}
+        if permit is None:
+            state = "disabled" if decision.get("state") == "disabled" else "blocked"
+            result["brave_budget"] = {"state": state, "attempts": 0}
         result["brave_attempt_evidence"] = brave_monitoring.carry_attempts(
             args.source, previous_report, result, now)
+        try:
+            grant = brave_budget.read_json(args.source/brave_budget.GRANT_PATH)
+        except (OSError, ValueError, TypeError, AttributeError):
+            grant = None
+        try:
+            run_id = brave_budget.positive(int(os.getenv("GITHUB_RUN_ID", "")))
+        except (ValueError, TypeError):
+            run_id = None
+        result["brave_resilience"] = brave_resilience.finish(
+            result, decision, grant, now, run_id, previous_report)
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "observations.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
                                                    encoding="utf-8")

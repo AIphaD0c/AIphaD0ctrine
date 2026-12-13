@@ -124,7 +124,8 @@ def grant_rules(grant):
     total = 0
     for d, slot in slots.items():
         d0 = day(d)
-        need(d.startswith(month+"-") and d0 >= approved.date(), "slot_outside_period")
+        need(d.startswith(month+"-") and d0 >= approved.date()
+             and d0 > checkpoint_time.date(), "slot_outside_period")
         need(isinstance(slot, dict) and set(slot) == {"limit", "event", "not_before_utc"},
              "invalid_slot")
         total += number(slot["limit"], 1, MAX_RUN)
@@ -312,13 +313,27 @@ def prepare(root=Path("."), env=None, now=None):
             decision = {"state": "disabled", "reason": "unreconciled_balance",
                         "monthly_ceiling": rules["monthly_ceiling"]}
         else:
+            from brave_resilience import gate
             ctx = context(env, release_confirmation(env))
-            reservation = authorize(grant, ctx, fetch_history(grant), now)
-            with (out/"reservation.json").open("xb") as file:
-                file.write(canonical(reservation))
-            decision = {"state": "prepared", "reason": "awaiting_durable_receipt",
-                        "reserved": reservation["reserved"]}
-    except (BudgetError, OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+            pages = fetch_history(grant)
+            reservation = authorize(grant, ctx, pages, now)
+            circuit = gate(grant, reservation, pages, now)
+            if circuit["state"] != "ready":
+                decision = {"state": "blocked", "reason": circuit["reason"],
+                            "resilience_gate": circuit}
+            else:
+                reservation["resilience_gate"] = circuit
+                with (out/"reservation.json").open("xb") as file:
+                    file.write(canonical(reservation))
+                decision = {"state": "prepared", "reason": "awaiting_durable_receipt",
+                            "reserved": reservation["reserved"], "resilience_gate": circuit}
+    except BudgetError as exc:
+        # Fixed allowlisted codes only, not arbitrary upstream exception text.
+        from brave_resilience import PAUSES
+        reason = str(exc)
+        decision = {"state": "blocked", "reason": reason if reason in PAUSES
+                    else "budget_or_history_unavailable"}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         # A partial/invalid local reservation can never authorize a provider call.
         decision = {"state": "blocked", "reason": "budget_or_history_unavailable"}
     (out/"decision.json").write_bytes(canonical(decision))
@@ -380,6 +395,17 @@ def claim(root=Path("."), env=None, now=None):
              and reservation["monthly_ceiling"] == rules["monthly_ceiling"]
              and number(reservation["prior_reserved"], 0, rules["allocated"]) + slot["limit"] <= rules["allocated"],
              "reservation_budget_mismatch")
+        circuit = reservation["resilience_gate"]
+        need(isinstance(circuit, dict) and circuit == decision["resilience_gate"]
+             and set(circuit) == {"state", "reason", "previous_slot_run_id"}
+             and circuit["state"] == "ready", "resilience_gate_unverified")
+        if reservation["prior_reserved"]:
+            need(circuit["reason"] == "prior_slot_healthy"
+                 and positive(circuit["previous_slot_run_id"]) != ctx["run_id"],
+                 "prior_slot_chain_unverified")
+        else:
+            need(circuit["reason"] == "first_slot" and circuit["previous_slot_run_id"] is None,
+                 "first_slot_chain_unverified")
         reserved = stamp(reservation["reserved_at_utc"])
         expires = stamp(reservation["expires_at_utc"])
         need(reserved.date() == now.date() and reserved >= stamp(slot["not_before_utc"])
