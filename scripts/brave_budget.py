@@ -105,12 +105,16 @@ def grant_rules(grant):
     approved = stamp(grant["approved_at_utc"])
     need(approved.strftime("%Y-%m") == month, "approval_period_mismatch")
     baseline = number(grant["baseline_attempts"], 0, ceiling)
+    if month == "2026-12":
+        need(baseline >= 875, "december_baseline_below_i1_audit")
     additional = number(grant["additional_ceiling"], 0, ceiling-baseline)
     checkpoint = grant["checkpoint"]
     need(isinstance(checkpoint, dict) and set(checkpoint) == {
         "run_id", "run_number", "created_at_utc", "head_sha"}, "invalid_checkpoint")
     positive(checkpoint["run_id"])
     positive(checkpoint["run_number"])
+    if month == "2026-12":
+        need(checkpoint["run_number"] >= 70, "checkpoint_precedes_i2")
     need(isinstance(checkpoint["head_sha"], str) and SHA.fullmatch(checkpoint["head_sha"]),
          "invalid_checkpoint_revision")
     checkpoint_time = stamp(checkpoint["created_at_utc"])
@@ -238,7 +242,7 @@ def authorize(grant, ctx, pages, now):
         candidates = [r for r in rows if r["number"] > start and
                       r["created"].date().isoformat() == sd and eligible(r, allocation)]
         if candidates:
-            first = min(candidates, key=lambda r: (r["created"], r["id"]))
+            first = min(candidates, key=lambda r: r["number"])
             committed[sd] = first
     need(d in committed and committed[d]["id"] == ctx["run_id"], "daily_slot_already_reserved")
     prior = sum(grant["slots"][sd]["limit"] for sd in committed if sd < d)
@@ -259,7 +263,9 @@ def api_bytes(path):
     # to arbitrary caller-supplied origins. Never print gh stderr or payloads.
     try:
         proc = subprocess.run(["gh", "api", "--method", "GET", path],
-                              capture_output=True, check=True, timeout=20)
+                              capture_output=True, check=True, timeout=20,
+                              env={k: v for k, v in os.environ.items()
+                                   if k != "BRAVE_SEARCH_API_KEY"})
     except (OSError, subprocess.SubprocessError):
         raise BudgetError("github_read_failed") from None
     need(len(proc.stdout) <= MAX_BYTES, "github_response_too_large")

@@ -183,6 +183,49 @@ class ExternalSignals(unittest.TestCase):
         first["last_brave_observation"]["queries_ok"] = 26
         self.assertIsNone(last_complete_observation(first, NOW+timedelta(days=1)))
 
+    @patch.object(c3.time, "sleep")
+    @patch.object(c3, "brave", return_value=[])
+    @patch.object(c3, "get_json", return_value={"results": [], "recordings": []})
+    def test_i3_reserved_calls_only_and_catalogues_continue(self, get, brave, sleep):
+        from brave_budget import Permit
+        permit = Permit({"day": NOW.date().isoformat(), "reserved": 4,
+                         "reserved_at_utc": NOW.isoformat(),
+                         "expires_at_utc": (NOW+timedelta(minutes=10)).isoformat()})
+        coverage, _ = c3.collect(rows(), set(), NOW, "fake", event="schedule",
+                                 permit=permit, clock=lambda: NOW)
+        self.assertEqual(brave.call_count, 4)
+        self.assertEqual(permit.attempts, 4)
+        self.assertEqual(get.call_count, 3)
+        self.assertEqual(sum(r["status"] == "ok" for r in coverage), 7)
+        self.assertTrue(any(r.get("skip_reason") == "reserved_limit" for r in coverage))
+        brave.reset_mock()
+        c3.collect(rows(), set(), NOW, "fake", event="push", permit=permit, clock=lambda: NOW)
+        brave.assert_not_called()
+
+    @patch.object(c3, "brave", side_effect=RuntimeError("secret"))
+    @patch.object(c3, "get_json", return_value={"results": [], "recordings": []})
+    def test_i3_first_failure_stops_remaining_reserved_calls(self, get, brave):
+        from brave_budget import Permit
+        permit = Permit({"day": NOW.date().isoformat(), "reserved": 4,
+                         "reserved_at_utc": NOW.isoformat(),
+                         "expires_at_utc": (NOW+timedelta(minutes=10)).isoformat()})
+        coverage, _ = c3.collect(rows(), set(), NOW, "fake", event="schedule",
+                                 permit=permit, clock=lambda: NOW)
+        brave.assert_called_once()
+        self.assertEqual(permit.attempts, 1)
+        self.assertEqual(permit.limit, 4)
+        self.assertEqual(get.call_count, 3)
+        self.assertEqual(sum(r.get("skip_reason") == "provider_stop" for r in coverage), 3)
+        self.assertNotIn("secret", str(coverage))
+
+    def test_i3_release_plan_all_eight_vial6_after_broad_prefix(self):
+        release = datetime(2026, 12, 18, 10, 1, tzinfo=timezone.utc)
+        sample = {str(i): {"title": str(i), "vial": 6 if i >= 26 else 5}
+                  for i in range(34)}
+        plan = c3.query_plan(sample, release, budgeted=True)
+        self.assertEqual(len(plan), 25)
+        self.assertEqual({r[0] for r in plan[3:11]}, {str(i) for i in range(26, 34)})
+
     def test_dedup_and_baseline_survive_empty_run(self):
         ev = c3.evidence("https://example.com/a?utm_source=x", "brave",
                          "independent_candidate", ["watch"])

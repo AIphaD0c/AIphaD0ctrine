@@ -5,7 +5,8 @@ ENDPOINT = "https://api.search.brave.com/res/v1/web/search"
 MAX_PLAN = 25
 RESULT_COUNT = 20
 REASONS = {"push_catalog_only", "awaiting_budget_guard"}
-ACTIVE_SKIP_REASONS = {"reserved_limit", "duplicate_query", "reservation_expired", "provider_stop"}
+ACTIVE_SKIP_REASONS = {"reserved_limit", "duplicate_query", "reservation_expired", "provider_stop",
+                       "release_catalog_mismatch"}
 CLASS_KEYS = ("owned_discovery", "platform_discovery",
               "independent_candidate", "playlist_candidate")
 

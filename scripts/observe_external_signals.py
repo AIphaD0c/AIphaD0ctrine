@@ -353,8 +353,14 @@ def collect(rows, own, now, key=None, offline=False, event=None, permit=None, cl
         run("apple-" + country, ARTIST, lambda country=country: apple(rows, country))
     run("musicbrainz", ARTIST, lambda: musicbrainz(rows))
     stopped, eligible_index, last_start = False, 0, None
-    for target, query, language, duplicate in deduplicated_plan(
-            query_plan(rows, now, budgeted=permit is not None)):
+    plan = list(deduplicated_plan(query_plan(rows, now, budgeted=permit is not None)))
+    release_valid = True
+    if permit is not None and now.date() == brave_budget.RELEASE_AT.date():
+        vial6 = {k for k, row in rows.items() if row.get("vial") == 6}
+        release_valid = (len(vial6) == 8 and len(plan) >= 11
+                         and {r[0] for r in plan[3:11]} == vial6
+                         and not any(r[3] for r in plan[:11]))
+    for target, query, language, duplicate in plan:
         entry = {"provider": "brave", "target": target, "country": "ALL",
                  "search_lang": language, "status": "offline" if offline else "skipped_policy"}
         if offline:
@@ -369,6 +375,8 @@ def collect(rows, own, now, key=None, offline=False, event=None, permit=None, cl
             eligible_index += 1
             if eligible_index > permit.limit:
                 entry["skip_reason"] = "reserved_limit"
+            elif not release_valid:
+                entry["skip_reason"] = "release_catalog_mismatch"
             elif not key:
                 entry["status"] = "not_configured"
             elif stopped:
@@ -513,6 +521,9 @@ def render(result):
              + ", ".join(f"{k}: {v}" for k, v in
                          result["brave_summary"].get("class_counts", {}).items()),
                  ]
+    budget = result.get("brave_budget")
+    if budget:
+        lines.append("- I3 budget state: " + budget["state"] + "; provider billing unverified.")
     lines += [
              "- Verified organic mentions: not automatically determined.", "",
              "No result is not proof of absence. See JSON for coverage and non-Brave catalog evidence.",
