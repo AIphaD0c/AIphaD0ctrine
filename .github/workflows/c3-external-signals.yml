@@ -18,6 +18,8 @@ on:
       - 'scripts/brave_efficiency.py'
       - 'scripts/brave_budget.py'
       - 'scripts/brave_monitoring.py'
+      - 'scripts/brave_resilience.py'
+      - 'tests/test_brave_resilience.py'
       - 'tests/test_brave_monitoring.py'
       - 'docs/I3_brave_budget.json'
       - 'tests/test_brave_budget.py'
@@ -34,6 +36,8 @@ on:
       - 'scripts/brave_efficiency.py'
       - 'scripts/brave_budget.py'
       - 'scripts/brave_monitoring.py'
+      - 'scripts/brave_resilience.py'
+      - 'tests/test_brave_resilience.py'
       - 'tests/test_brave_monitoring.py'
       - 'docs/I3_brave_budget.json'
       - 'tests/test_brave_budget.py'
@@ -66,6 +70,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_external_signals.py -v
       - run: python -m unittest discover -s tests -p test_brave_budget.py -v
       - run: python -m unittest discover -s tests -p test_brave_monitoring.py -v
+      - run: python -m unittest discover -s tests -p test_brave_resilience.py -v
       - run: python scripts/observe_external_signals.py --offline --output c3-offline
 
   observe:

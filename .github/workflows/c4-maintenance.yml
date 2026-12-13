@@ -8,6 +8,7 @@ on:
     paths:
       - 'scripts/diagnose_maintenance.py'
       - 'scripts/brave_monitoring.py'
+      - 'scripts/brave_resilience.py'
       - 'scripts/collect_maintenance_evidence.py'
       - 'tests/test_maintenance_diagnostics.py'
       - '.github/workflows/c4-maintenance.yml'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'scripts/diagnose_maintenance.py'
       - 'scripts/brave_monitoring.py'
+      - 'scripts/brave_resilience.py'
       - 'scripts/collect_maintenance_evidence.py'
       - 'tests/test_maintenance_diagnostics.py'
       - '.github/workflows/c4-maintenance.yml'

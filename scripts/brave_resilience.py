@@ -157,12 +157,17 @@ def verify_healthy(report, grant, day, slot_run, predecessor_id, now):
     coverage = report["coverage"]
     budget.need(isinstance(coverage, list) and len(coverage) <= 28, "invalid_slot_coverage")
     rows = [r for r in coverage if r["provider"] == "brave"]
+    budget.need(isinstance(report["signals"], dict) and
+                len(rows) == 8 + min(17, len(report["signals"])), "incomplete_slot_plan")
     ex = execution_record(report["brave_execution"], len(rows))
     count_ok = sum(r["status"] == "ok" for r in rows)
     budget.need(ex["state"] == "budgeted" and ex["reserved"] == limit
                 and ex["attempts"] == count_ok == min(ex["unique_planned"], limit)
-                and all(r["status"] == "ok" or (r["status"] == "skipped_policy"
-                        and r.get("skip_reason") in {"reserved_limit", "duplicate_query"})
+                and all(type(r.get("duplicate")) is bool for r in rows)
+                and sum(r["duplicate"] for r in rows) == ex["duplicates"]
+                and all((r["status"] == "ok" and not r["duplicate"]) or
+                        (r["status"] == "skipped_policy" and
+                         r.get("skip_reason") == ("duplicate_query" if r["duplicate"] else "reserved_limit"))
                         for r in rows), "prior_slot_not_healthy")
     evidence = summary(report["brave_resilience"], checked)
     current = evidence["current"]

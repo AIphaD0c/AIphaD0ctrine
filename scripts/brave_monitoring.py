@@ -11,6 +11,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import brave_budget as budget
+import brave_resilience as resilience
 from brave_efficiency import execution_record
 
 AUDIT_PATH = Path("docs/I1_resource_audit.json")
@@ -108,7 +109,30 @@ def normalized_evidence(report, execution, ok, checked):
                     budget.stamp(current[0]["checked_at_utc"]) == checked)
         elif record["state"] == "disabled":
             require(not rows)
-        return {"state": "available", "budget": record, "attempt_evidence": rows}
+        result = {"state": "available", "budget": record, "attempt_evidence": rows}
+        if "brave_resilience" in report:
+            try:
+                circuit = resilience.summary(report["brave_resilience"], checked)
+                current = circuit["current"]
+                require(budget.stamp(current["checked_at_utc"]) == checked)
+                if record["state"] == "reserved":
+                    require(current["state"] in {"healthy", "latched"} and
+                            current["run_id"] == record["run_id"] and
+                            current["grant_sha256"] == record.get("grant_sha256"))
+                    if current["state"] == "healthy":
+                        require(execution["attempts"] == ok ==
+                                min(execution["reserved"], execution["unique_planned"]))
+                else:
+                    require(current["state"] != "healthy")
+                    if record["state"] == "disabled":
+                        require(current["state"] == "policy_paused" and
+                                current["reason"] == "grant_disabled")
+                result.update(resilience_state="available", resilience=circuit)
+            except INVALID:
+                result["resilience_state"] = "invalid"
+        else:
+            result["resilience_state"] = "legacy_unavailable"
+        return result
     except INVALID:
         return {"state": "invalid"}
 
@@ -218,6 +242,21 @@ def latest_c3(source, now):
                 require(len(matches) == 1 and matches[0]["attempts"] == ex["attempts"]
                         and matches[0]["ok"] == ok)
             result["budget_state"] = record["state"]
+            result["resilience_evidence_state"] = ev.get("resilience_state", "legacy_unavailable")
+            if result["resilience_evidence_state"] == "available":
+                try:
+                    circuit = resilience.summary(ev["resilience"], checked)
+                    require(circuit["current"]["run_id"] == rid and
+                            budget.stamp(circuit["current"]["checked_at_utc"]) == checked)
+                    if record["state"] == "reserved":
+                        require(circuit["current"]["grant_sha256"] == record.get("grant_sha256"))
+                        if circuit["current"]["state"] == "healthy":
+                            require(ex["attempts"] == ok == min(ex["reserved"], ex["unique_planned"]))
+                    result["resilience"] = circuit
+                except INVALID:
+                    result["resilience_evidence_state"] = "invalid"
+            elif result["resilience_evidence_state"] not in {"invalid", "legacy_unavailable"}:
+                result["resilience_evidence_state"] = "invalid"
             return result, rows
         return result, []
     except INVALID:
@@ -308,6 +347,32 @@ def forecast(grant, rules, committed, evidence, now):
             "release_slot_measured_attempts": matches[RELEASE_DAY]["attempts"] if RELEASE_DAY in matches else None}
 
 
+def inspect_circuit(grant, pages, committed, now):
+    """One exact predecessor read at existing report time, active grants only.
+
+    A running current-day slot is pending, not automatically a failure.
+    A completed first eligible slot must prove healthy I5 chain evidence.
+    """
+    if not committed:
+        return {"state": "awaiting_first_slot", "reason": "no_committed_slot"}
+    last_day = max(committed)
+    run_id = committed[last_day]["run_id"]
+    raw = next((r for page in pages for r in page["workflow_runs"] if r["id"] == run_id), None)
+    if (isinstance(raw, dict) and raw.get("status") in
+            {"queued", "in_progress", "waiting", "pending", "requested"}
+            and last_day == now.date().isoformat()):
+        return {"state": "awaiting_slot_evidence", "reason": "slot_not_completed",
+                "run_id": run_id}
+    # Synthetic read-only horizon includes the latest committed slot. The
+    # gate returns no permit and performs no upload or provider request.
+    result = resilience.gate(grant, {
+        "day": (now.date()+timedelta(days=1)).isoformat(),
+        "prior_reserved": sum(v["reserved"] for v in committed.values())}, pages, now)
+    if result["state"] == "ready":
+        return {"state": "prior_slot_healthy", "reason": result["reason"], "run_id": run_id}
+    return {"state": "latched", "reason": result["reason"], "run_id": run_id}
+
+
 def make_snapshot(root, now, source=None):
     """One existing C4.5 report, no new scheduled polling or provider calls."""
     period = now.strftime("%Y-%m")
@@ -316,6 +381,7 @@ def make_snapshot(root, now, source=None):
               "provider_billed_attempts": None, "provider_exhaustion_on": None,
               "provider_billing_state": "unverified", "automatic_renewal": False,
               "grant_state": "unavailable", "forecast": {"state": "unavailable"},
+              "circuit": {"state": "unavailable", "reason": "budget_or_history_unavailable"},
               "warnings": []}
     latest, evidence = latest_c3(source, now)
     result["latest_c3"] = latest
@@ -336,6 +402,7 @@ def make_snapshot(root, now, source=None):
     if rules is not None and not rules["active"]:
         result.update(grant_state="disabled", authorized_additional=None, allocated=None)
         result["forecast"] = {"state": "disabled", "reason": "unreconciled_balance"}
+        result["circuit"] = {"state": "policy_paused", "reason": "grant_disabled"}
         warn("grant_disabled")
         audit = result["i1_audit"]
         if audit.get("same_period") and 100*audit["application_attempts"] >= WARN_AT_PERCENT*ceiling:
@@ -348,13 +415,18 @@ def make_snapshot(root, now, source=None):
                       owner_reconciled_baseline=rules["baseline_attempts"],
                       owner_attested_provider_constraints=True)
         if result["grant_state"] == "outside_period":
+            result["circuit"] = {"state": "policy_paused", "reason": "outside_approved_period"}
             warn("grant_outside_period")
         else:
             try:
-                committed = reservations(grant, rules, budget.fetch_history(grant), now)
+                pages = budget.fetch_history(grant)
+                committed = reservations(grant, rules, pages, now)
                 # A stale report may supply older measured evidence but never current balance.
                 result["forecast"] = forecast(grant, rules, committed, evidence, now)
                 f = result["forecast"]
+                result["circuit"] = inspect_circuit(grant, pages, committed, now)
+                if result["circuit"]["state"] == "latched":
+                    warn("circuit_latched")
                 if 100*f["conservative_debit"] >= WARN_AT_PERCENT*ceiling:
                     warn("usage_threshold")
                 elif 100*f["projected_debit"] >= WARN_AT_PERCENT*ceiling:
@@ -365,6 +437,8 @@ def make_snapshot(root, now, source=None):
                     warn("no_future_authorized_slot")
             except INVALID:
                 warn("history_unavailable")
+    if latest.get("resilience_evidence_state") == "invalid":
+        warn("circuit_evidence_invalid")
     if latest["state"] != "available" or latest.get("resource_evidence_state") != "available":
         warn("c3_evidence_unavailable")
     if result["i1_audit"]["state"] == "unavailable" and period == "2026-12":
@@ -381,6 +455,10 @@ def make_snapshot(root, now, source=None):
                                 else "expired_unclaimed")
             if f["state"] == "available":
                 release["measured_attempts"] = f["release_slot_measured_attempts"]
+        release["circuit_readiness"] = ("blocked_by_circuit" if result["circuit"]["state"] == "latched"
+                                        else "not_verified" if result["circuit"]["state"] in {
+                                            "unavailable", "awaiting_slot_evidence"}
+                                        else "requires_eligible_run_and_owner_confirmation")
         result["release"] = release
         if release["state"] not in {"allocated_awaiting_confirmation", "reserved"} and now.date().day <= 25:
             warn("release_slot_unsecured")
@@ -399,7 +477,9 @@ WARNING_TEXT = {
     "no_future_authorized_slot": "No remaining unclaimed authorized daily slot; no automatic reallocation.",
     "c3_evidence_unavailable": "Latest C3 resource evidence incomplete, unavailable or stale.",
     "audit_unavailable": "December I1 audit evidence unavailable; do not infer historical usage.",
-    "release_slot_unsecured": "VIAL.6 release slot not secured or verified in the budget history."}
+    "release_slot_unsecured": "VIAL.6 release slot not secured or verified in the budget history.",
+    "circuit_latched": "Prior eligible Brave slot did not prove healthy completion; no automatic recovery under this grant.",
+    "circuit_evidence_invalid": "Malformed I5 circuit evidence; review without treating it as a provider outage."}
 
 
 def render(snapshot):
@@ -425,6 +505,18 @@ def render(snapshot):
                      f"({latest['execution_state']}); revision {latest.get('revision_state', 'unknown')}.")
     else:
         lines.append("- Latest C3 attempt evidence unavailable.")
+    circuit = snapshot.get("circuit", {"state": "unavailable", "reason": "budget_or_history_unavailable"})
+    lines.append(f"- I5 circuit: **{circuit['state']}** ({circuit['reason']}); "
+                 f"prior slot: {circuit.get('run_id', 'none')}. No automatic recovery.")
+    observed = latest.get("resilience")
+    if observed:
+        current = observed["current"]
+        lines.append(f"  - Latest C3 circuit evidence: {current['state']} ({current['reason']}) "
+                     f"at {current['checked_at_utc']}; run {current['run_id']}.")
+        last = observed.get("last_latch")
+        if last:
+            lines.append(f"  - Historical same-grant latch: {last['reason']}; "
+                         f"run {last['run_id']}; {last['checked_at_utc']}.")
     if "authorized_additional" in snapshot:
         additional = snapshot["authorized_additional"]
         allocated = snapshot["allocated"]
@@ -453,7 +545,8 @@ def render(snapshot):
     if "release" in snapshot:
         r = snapshot["release"]
         lines.append(f"- VIAL.6: {r['required']} calls, not before {r['not_before_utc']}; "
-                     f"state **{r['state']}**; explicit Carbon release confirmation required.")
+                     f"state **{r['state']}**; circuit readiness: {r.get('circuit_readiness', 'not_verified')}; "
+                     "explicit Carbon release confirmation required.")
     lines += ["", "Resource warnings (P2, human review only):"]
     lines += [f"- P2 · {x['id']} — "+WARNING_TEXT[x["id"].rsplit(".",1)[-1]] for x in snapshot["warnings"]]
     if not snapshot["warnings"]:
