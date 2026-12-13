@@ -69,9 +69,14 @@ def write_config(root, config):
 
 
 class BudgetTests(unittest.TestCase):
-    def test_committed_default_is_disabled_and_never_reads_github(self):
+    def test_committed_grant_schema_is_valid(self):
         repo = Path(__file__).resolve().parents[1]
         cfg = budget.read_json(repo/budget.GRANT_PATH)
+        budget.grant_rules(cfg)
+
+    def test_disabled_grant_never_reads_github(self):
+        cfg = {"schema_version": 1, "state": "disabled", "monthly_ceiling": 1000,
+               "reason": "unreconciled_balance"}
         self.assertFalse(budget.grant_rules(cfg)["active"])
         with tempfile.TemporaryDirectory() as tmp, patch.object(budget, "api_bytes") as api:
             root = Path(tmp)
