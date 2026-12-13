@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 import maintenance_loop as loop
+import brave_monitoring
 from collect_maintenance_evidence import artifact_bytes
 from diagnose_maintenance import (
     timestamp, reporting_revision, revision_state, discoverability_snapshot, render_discoverability,
@@ -171,6 +172,13 @@ def make_report(root, now, configured=None):
         result["priority_findings"] = [{"id": f["id"], "priority": f["priority"]}
             for f in d.get("findings", []) if isinstance(f, dict) and f.get("priority") in {"P1", "P2"}
             and isinstance(f.get("id"), str) and FINDING.fullmatch(f["id"])][:50]
+    # I4 uses the already recovered C4.1 evidence and, only for an active
+    # grant, a bounded GET of C3 run history. This does not authorize requests.
+    c3 = d.get("sources", {}).get("c3") if isinstance(d, dict) and isinstance(d.get("sources"), dict) else None
+    result["brave_resources"] = brave_monitoring.make_snapshot(root, now, c3)
+    latest_c3 = result["brave_resources"]["latest_c3"]
+    latest_c3["revision_state"] = revision_state(latest_c3.get("head_sha"), target)
+    result["priority_findings"].extend(result["brave_resources"]["warnings"])
     try:
         history = prs()
         result["pull_requests"] = history
@@ -225,12 +233,15 @@ def render(report):
     lines += ["", "## Priority findings", "",
               "Diagnostic revision relation: "
               + report.get("priority_evidence_revision_state", "unknown")
-              + ". Different or unknown revision is not a current health claim."]
+              + ". Different or unknown revision is not a current health claim.",
+              "Resource warnings use the separate I4 evidence below."]
     lines += [f"- {x['priority']} · {x['id']}" for x in report["priority_findings"]]
     lines += ["", "## PR and feedback", "", "PR history: "+report["pr_history_state"],
               "Feedback: "+report["feedback_state"]]
     lines += [f"- [PR #{p['pr']}]({p['url']}) · {p['slug']} · {p['state']}" for p in report["pull_requests"]]
     lines += [f"- PR #{x['pr']} · {x['status']}" for x in report["feedback"]]
+    if "brave_resources" in report:
+        lines += brave_monitoring.render(report["brave_resources"])
     k = report["key_expiry"]
     lines += ["", "## API key rotation", "", "Expiry status: **"+k["status"]+"**",
               "Date: "+k.get("date", "unknown")+" · "+k["source"],

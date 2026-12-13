@@ -19,6 +19,7 @@ from validate_catalog import FM_RE, OPTIONAL_LINKS, source_catalog
 from brave_efficiency import (ENDPOINT, RESULT_COUNT, request_params, deduplicated_plan,
                               pause_reason, execution_record, last_complete_observation)
 import brave_budget
+import brave_monitoring
 
 ARTIST = "AIphaD0c"
 PROJECT = "AIphaD0ctrine"
@@ -460,7 +461,8 @@ def report(rows, coverage, observations, previous, now, previous_report=None, pe
         result["last_brave_observation"] = last_complete_observation(previous_report, now)
         result["brave_budget"] = {
             k: permit.reservation[k] for k in ("period", "day", "run_id", "reserved",
-                "prior_reserved", "allocated", "monthly_ceiling", "baseline_attempts", "additional_ceiling")}
+                "prior_reserved", "allocated", "monthly_ceiling", "baseline_attempts", "additional_ceiling",
+                "grant_sha256")}
         result["brave_budget"]["state"] = "reserved"
         result["limitations"].append("Reserved capacity is conservatively debited, not provider billing.")
     elif planned and all(r["status"] == "skipped_policy" for r in planned):
@@ -572,6 +574,9 @@ def main():
         except (OSError, ValueError, TypeError, AttributeError):
             state = "blocked"
         result["brave_budget"] = {"state": state, "attempts": 0}
+    if not args.offline:
+        result["brave_attempt_evidence"] = brave_monitoring.carry_attempts(
+            args.source, previous_report, result, now)
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "observations.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
                                                    encoding="utf-8")

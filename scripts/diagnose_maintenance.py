@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from brave_efficiency import execution_record, historical_record, REASONS, ACTIVE_SKIP_REASONS
+from brave_monitoring import normalized_evidence
 
 SOURCES = ("c1", "c2", "c3")
 PRIORITY = {"P1": 1, "P2": 2, "P3": 3, "INFO": 4}
@@ -481,6 +482,7 @@ def normalize(source, report):
                         or data["brave_matches"] > 20 * provider["ok"]):
                     raise ValueError("inconsistent budgeted Brave evidence")
             data["brave_execution"] = execution
+            data["brave_resource_evidence"] = normalized_evidence(report, execution, provider["ok"], checked)
             last = report.get("last_brave_observation")
             data["last_brave_observation"] = (
                 historical_record(last, checked) if last is not None else None)
