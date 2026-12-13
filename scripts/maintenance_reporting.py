@@ -176,6 +176,8 @@ def make_report(root, now, configured=None):
     # grant, a bounded GET of C3 run history. This does not authorize requests.
     c3 = d.get("sources", {}).get("c3") if isinstance(d, dict) and isinstance(d.get("sources"), dict) else None
     result["brave_resources"] = brave_monitoring.make_snapshot(root, now, c3)
+    latest_c3 = result["brave_resources"]["latest_c3"]
+    latest_c3["revision_state"] = revision_state(latest_c3.get("head_sha"), target)
     result["priority_findings"].extend(result["brave_resources"]["warnings"])
     try:
         history = prs()
@@ -231,7 +233,8 @@ def render(report):
     lines += ["", "## Priority findings", "",
               "Diagnostic revision relation: "
               + report.get("priority_evidence_revision_state", "unknown")
-              + ". Different or unknown revision is not a current health claim."]
+              + ". Different or unknown revision is not a current health claim.",
+              "Resource warnings use the separate I4 evidence below."]
     lines += [f"- {x['priority']} · {x['id']}" for x in report["priority_findings"]]
     lines += ["", "## PR and feedback", "", "PR history: "+report["pr_history_state"],
               "Feedback: "+report["feedback_state"]]

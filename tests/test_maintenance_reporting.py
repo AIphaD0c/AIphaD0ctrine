@@ -88,6 +88,13 @@ class ReportingTests(unittest.TestCase):
         self.assertEqual(r["discoverability"]["sources"]["c2"]["state"], "missing")
         self.assertNotIn("metrics", r["discoverability"]["sources"]["c2"])
         self.assertEqual(r["priority_evidence_revision_state"], "unknown")
+        self.assertIn("brave_resources", r)
+        self.assertIsNone(r["brave_resources"]["provider_balance"])
+        self.assertIn("resource.brave.c3_evidence_unavailable",
+                      {f["id"] for f in r["priority_findings"]})
+        summary = report.render(r)
+        self.assertIn("I4 — Brave resource governance", summary)
+        self.assertIn("API key rotation", summary)
 
     @patch.object(report.loop, "current_main")
     @patch.object(report.loop, "plan")

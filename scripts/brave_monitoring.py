@@ -365,8 +365,10 @@ def make_snapshot(root, now, source=None):
                     warn("no_future_authorized_slot")
             except INVALID:
                 warn("history_unavailable")
-    if latest["state"] != "available" or latest.get("resource_evidence_state") == "invalid":
+    if latest["state"] != "available" or latest.get("resource_evidence_state") != "available":
         warn("c3_evidence_unavailable")
+    if result["i1_audit"]["state"] == "unavailable" and period == "2026-12":
+        warn("audit_unavailable")
     if period == "2026-12":
         release = {"day": RELEASE_DAY, "required": RELEASE_LIMIT,
                    "not_before_utc": budget.RELEASE_AT.isoformat(),
@@ -395,7 +397,8 @@ WARNING_TEXT = {
     "history_unavailable": "Complete C3 history unavailable; reservation totals and forecast unknown.",
     "attempt_evidence_incomplete": "Some reserved slots lack completed attempt evidence; do not treat them as zero.",
     "no_future_authorized_slot": "No remaining unclaimed authorized daily slot; no automatic reallocation.",
-    "c3_evidence_unavailable": "Latest C3 resource evidence unavailable or stale.",
+    "c3_evidence_unavailable": "Latest C3 resource evidence incomplete, unavailable or stale.",
+    "audit_unavailable": "December I1 audit evidence unavailable; do not infer historical usage.",
     "release_slot_unsecured": "VIAL.6 release slot not secured or verified in the budget history."}
 
 
@@ -419,7 +422,7 @@ def render(snapshot):
         lines.append(f"- Latest C3 evidence ({latest['state']}, run {latest['run_id']}, "
                      f"{latest['checked_at_utc']}): {latest['reserved']} reserved, "
                      f"{latest['attempts']} attempted, {latest['successful']} successful "
-                     f"({latest['execution_state']}).")
+                     f"({latest['execution_state']}); revision {latest.get('revision_state', 'unknown')}.")
     else:
         lines.append("- Latest C3 attempt evidence unavailable.")
     if "authorized_additional" in snapshot:
@@ -433,7 +436,8 @@ def render(snapshot):
                   f"(history as of {f['history_as_of_utc']}); expired unused: {f['expired_unclaimed']}.",
                   f"- Since-grant application attempts: {f['attempts_since_grant_min']}–"
                   f"{f['attempts_since_grant_max']}; {f['measured_slots']} measured / "
-                  f"{f['unmeasured_slots']} unmeasured reserved slots. Not billed usage.",
+                  f"{f['unmeasured_slots']} unmeasured reserved slots; "
+                  f"{f['measured_successful_since_grant']} known successful. Not billed usage.",
                   f"- Baseline plus reservations: {f['conservative_debit']}; local headroom: "
                   f"{f['local_headroom_after_reservations']}; unclaimed planned slots: "
                   f"{f['future_or_today_planned']} calls; unallocated approved capacity: {f['unallocated_authorized']}.",
@@ -442,6 +446,8 @@ def render(snapshot):
                   "- Local ceiling reached by plan: "+(f["local_ceiling_reached_by_plan_on"] or "not projected")
                   +"; next unclaimed slot: "+(f["next_unclaimed_slot"] or "none")
                   +"; last planned slot: "+f["last_planned_slot"]+"."]
+    elif f["state"] == "disabled":
+        lines.append("- No active grant or new Brave authorization. No depletion date forecast from a paused plan.")
     else:
         lines.append("- Reservation totals and depletion forecast: unavailable; no inferred current balance.")
     if "release" in snapshot:
