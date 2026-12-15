@@ -1,6 +1,26 @@
 {
   "schema_version": 1,
-  "state": "disabled",
+  "state": "approved",
   "monthly_ceiling": 1000,
-  "reason": "unreconciled_balance"
+  "period": "2026-12",
+  "approved_at_utc": "2026-12-15T04:31:48Z",
+  "owner": "AIphaD0c",
+  "baseline_attempts": 875,
+  "additional_ceiling": 11,
+  "provider_period_confirmed": true,
+  "provider_no_extra_spend_confirmed": true,
+  "other_usage_accounted": true,
+  "checkpoint": {
+    "run_id": 49390943450,
+    "run_number": 97,
+    "created_at_utc": "2026-12-14T20:57:08Z",
+    "head_sha": "ee057665f8e57a112df3c3a8f957748fb40a8444"
+  },
+  "slots": {
+    "2026-12-18": {
+      "limit": 11,
+      "event": "workflow_dispatch",
+      "not_before_utc": "2026-12-18T10:00:00Z"
+    }
+  }
 }
