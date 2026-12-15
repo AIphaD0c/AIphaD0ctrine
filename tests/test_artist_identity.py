@@ -76,7 +76,7 @@ class ArtistIdentityTests(unittest.TestCase):
             page = built / "signals/first/index.html"
             page.parent.mkdir(parents=True)
             artist = {"@id": ARTIST_ID, "@type": "MusicGroup", "name": ARTIST}
-            home = {"@context": "https://schema.org", **artist, "url": HOME,
+            home = {"@context": "https://schema.org", **artist, "url": HOME, "genre": "Rock",
                     "sameAs": list(self.data["profiles"].values())}
             record = {"@type": "MusicRecording", "byArtist": artist}
             def write(path, obj):

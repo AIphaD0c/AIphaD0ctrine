@@ -1,6 +1,6 @@
 ---
 title: "AIphaD0c | AIphaD0ctrine – Lyrics in carbon. Signal in silicon."
-description: "AIphaD0c — AIphaD0ctrine: original lyrics, sound, image, VIALs and the PETA_FAB transmission."
+description: "AIphaD0c — AIphaD0ctrine: original lyrics, AI-linked rock music, image, VIALs and the PETA_FAB transmission."
 permalink: /
 layout: default
 ---
@@ -17,6 +17,8 @@ Nothing here was launched.
 Only signal.
 
 ## Current transmission
+
+AIphaD0c is an AI-linked rock music project with original lyrics, music videos, and the PETA_FAB concert film.
 
 AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.
 

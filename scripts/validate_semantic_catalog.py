@@ -121,7 +121,7 @@ def expected_peta(tracks):
         })
     return {
         "@context": CONTEXT, "@type": "MusicAlbum", "@id": PETA + "#album",
-        "name": "PETA_FAB", "url": PETA, "byArtist": ARTIST_REF,
+        "name": "PETA_FAB", "genre": ["Rock", "Power metal"], "url": PETA, "byArtist": ARTIST_REF,
         "numTracks": len(items), "track": item_list(items),
     }
 

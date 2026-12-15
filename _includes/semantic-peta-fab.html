@@ -4,6 +4,7 @@
   "@type": "MusicAlbum",
   "@id": {{ canonical_url | append: '#album' | jsonify }},
   "name": "PETA_FAB",
+  "genre": ["Rock", "Power metal"],
   "url": {{ canonical_url | jsonify }},
   "byArtist": {"@id": {{ site.data.artist_platforms.artist_id | jsonify }}, "@type": "MusicGroup", "name": {{ site.data.artist_platforms.artist | jsonify }}},
   "numTracks": {{ page.transmission_tracks.size | jsonify }},

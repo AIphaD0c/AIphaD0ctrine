@@ -57,6 +57,7 @@
     "@id": {{ artist_identity.artist_id | jsonify }},
     "name": {{ artist_identity.artist | jsonify }},
     "url": {{ artist_identity.canonical_url | jsonify }},
+    "genre": "Rock",
     "sameAs": [
       {% for profile in artist_identity.profiles %}
       {{ profile[1] | jsonify }}{% unless forloop.last %},{% endunless %}

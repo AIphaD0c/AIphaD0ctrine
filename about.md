@@ -1,6 +1,6 @@
 ---
 title: "About AIphaD0ctrine"
-description: "About AIphaD0c and AIphaD0ctrine: lyrics, sound, image, VIALs and the transmission concept."
+description: "About AIphaD0c and AIphaD0ctrine: original lyrics, AI-linked rock music, image, VIALs and the transmission concept."
 permalink: /about/
 layout: default
 ---
@@ -9,6 +9,8 @@ layout: default
 
 **AIphaD0ctrine** is not a band biography.  
 It is a manifestation framework.
+
+AIphaD0c combines original lyrics and AI-linked rock music with visual transmissions.
 
 AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurrence. The works do not launch. They appear.
 

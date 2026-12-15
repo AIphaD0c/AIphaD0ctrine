@@ -105,7 +105,7 @@ def rendered_errors(built, profiles, signals):
     try:
         home = single_jsonld(built / "index.html")
         expected = {"@context": "https://schema.org", "@type": "MusicGroup",
-                    "@id": ARTIST_ID, "name": ARTIST, "url": HOME}
+                    "@id": ARTIST_ID, "name": ARTIST, "url": HOME, "genre": "Rock"}
         same = home.pop("sameAs", None)
         if home != expected:
             errors.append("G1: home artist identity fields mismatch")
