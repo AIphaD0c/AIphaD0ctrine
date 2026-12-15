@@ -4,6 +4,7 @@ vial: 2
 order: 5
 layout: signal
 lyrics_status: archived
+youtube_video_id: "MAqJdGacqfA"
 soundcloud_url: "https://soundcloud.com/aipha-d0c/aiphad0c-vial-2-anicracy"
 ---
 

@@ -4,6 +4,7 @@ vial: 1
 order: 1
 layout: signal
 lyrics_status: archived
+youtube_video_id: "OrJYCrAzDIc"
 soundcloud_url: "https://soundcloud.com/aipha-d0c/aiphadoc-vial-1-dr-schmidt"
 ---
 
