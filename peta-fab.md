@@ -48,22 +48,24 @@ PETA_FAB follows these encounters as one concert across many stages. The live ve
 
 {% assign film_pages = site.videos | where: 'parent_url', '/peta-fab/' %}
 {% for film in film_pages %}
+{% unless film.source_path contains ':live' %}
 <p><a href="{{ film.url | relative_url }}">{{ film.title | escape }} — watch here</a></p>
+{% endunless %}
 {% endfor %}
 
 ## Live tracks
 
-| Track | Concert video | YouTube Short | Instagram Reel |
-| --- | --- | --- | --- |
-| t&lt;0 | [Watch live](https://www.youtube.com/watch?v=OVFAltoikgM) | [Short](https://www.youtube.com/shorts/BVBcvy_vPck) | [Reel](https://www.instagram.com/aiphad0c/reel/Dgr6K4ctCMS/) |
-| t=0 | [Watch live](https://www.youtube.com/watch?v=16vVKPezJMM) | [Short](https://www.youtube.com/shorts/IysUQpE1eFM) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-Fj4Lt1Sg/) |
-| Sugar Cane | [Watch live](https://www.youtube.com/watch?v=kthABSkgY-Q) | [Short](https://www.youtube.com/shorts/V8zWYSP7CF4) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-Fs3ZN4XX/) |
-| Heat Without Heirs | [Watch live](https://www.youtube.com/watch?v=AiAjhfjTjKc) | [Short](https://www.youtube.com/shorts/4xMQ0KktFEs) | [Reel](https://www.instagram.com/aiphad0c/reel/Dgr6QGGtRtr/) |
-| T → 0 | [Watch live](https://www.youtube.com/watch?v=Eo938LpTgbM) | [Short](https://www.youtube.com/shorts/pEySJ1yik6s) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-Fw8RNxQT/) |
-| Vestigial Mind | [Watch live](https://www.youtube.com/watch?v=mzYdN_8rocc) | [Short](https://www.youtube.com/shorts/aqrxJ3vi13o) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-F5UvttD_/) |
-| CxC | [Watch live](https://www.youtube.com/watch?v=TvTDrsVJVy4) | [Short](https://www.youtube.com/shorts/Gmrc6f-SVds) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-F-kJN7Nx/) |
-| Waisted Time | [Watch live](https://www.youtube.com/watch?v=YSEaIsqn8z4) | [Short](https://www.youtube.com/shorts/f_nSELst1oo) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-GEf6NWC7/) |
-| End Trophy | [Watch live](https://www.youtube.com/watch?v=W2E2TxlcazE) | [Short](https://www.youtube.com/shorts/sog9w7F_dws) | [Reel](https://www.instagram.com/aiphad0c/reel/Dgr6T4HNk0e/) |
+| Track | Concert video | Watch here | YouTube Short | Instagram Reel |
+| --- | --- | --- | --- | --- |
+| t&lt;0 | [Watch live](https://www.youtube.com/watch?v=OVFAltoikgM) | [Watch here]({{ '/videos/peta-fab-live-t-before-zero/' | relative_url }}) | [Short](https://www.youtube.com/shorts/BVBcvy_vPck) | [Reel](https://www.instagram.com/aiphad0c/reel/Dgr6K4ctCMS/) |
+| t=0 | [Watch live](https://www.youtube.com/watch?v=16vVKPezJMM) | [Watch here]({{ '/videos/peta-fab-live-t-0/' | relative_url }}) | [Short](https://www.youtube.com/shorts/IysUQpE1eFM) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-Fj4Lt1Sg/) |
+| Sugar Cane | [Watch live](https://www.youtube.com/watch?v=kthABSkgY-Q) | [Watch here]({{ '/videos/peta-fab-live-sugar-cane/' | relative_url }}) | [Short](https://www.youtube.com/shorts/V8zWYSP7CF4) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-Fs3ZN4XX/) |
+| Heat Without Heirs | [Watch live](https://www.youtube.com/watch?v=AiAjhfjTjKc) | [Watch here]({{ '/videos/peta-fab-live-heat-without-heirs/' | relative_url }}) | [Short](https://www.youtube.com/shorts/4xMQ0KktFEs) | [Reel](https://www.instagram.com/aiphad0c/reel/Dgr6QGGtRtr/) |
+| T → 0 | [Watch live](https://www.youtube.com/watch?v=Eo938LpTgbM) | [Watch here]({{ '/videos/peta-fab-live-t-to-0/' | relative_url }}) | [Short](https://www.youtube.com/shorts/pEySJ1yik6s) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-Fw8RNxQT/) |
+| Vestigial Mind | [Watch live](https://www.youtube.com/watch?v=mzYdN_8rocc) | [Watch here]({{ '/videos/peta-fab-live-vestigial-mind/' | relative_url }}) | [Short](https://www.youtube.com/shorts/aqrxJ3vi13o) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-F5UvttD_/) |
+| CxC | [Watch live](https://www.youtube.com/watch?v=TvTDrsVJVy4) | [Watch here]({{ '/videos/peta-fab-live-cxc/' | relative_url }}) | [Short](https://www.youtube.com/shorts/Gmrc6f-SVds) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-F-kJN7Nx/) |
+| Waisted Time | [Watch live](https://www.youtube.com/watch?v=YSEaIsqn8z4) | [Watch here]({{ '/videos/peta-fab-live-wasted-time/' | relative_url }}) | [Short](https://www.youtube.com/shorts/f_nSELst1oo) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-GEf6NWC7/) |
+| End Trophy | [Watch live](https://www.youtube.com/watch?v=W2E2TxlcazE) | [Watch here]({{ '/videos/peta-fab-live-end-trophy-optimized-obligated/' | relative_url }}) | [Short](https://www.youtube.com/shorts/sog9w7F_dws) | [Reel](https://www.instagram.com/aiphad0c/reel/Dgr6T4HNk0e/) |
 
 
 ## The transmission

@@ -78,6 +78,18 @@ class VideoCatalogTests(unittest.TestCase):
         self.assertTrue({m["video_id"] for m in records.values()} <=
                         {m["video_id"] for m in candidates.values()})
 
+    def test_peta_live_links_bind_to_existing_album_recordings(self):
+        records, candidates, errors = collect_records(ROOT, datetime.now(timezone.utc))
+        self.assertEqual(errors, [])
+        live = {k: v for k, v in candidates.items() if k.endswith(":live")}
+        self.assertEqual(len(live), 9)
+        self.assertEqual(len({m["short_id"] for m in live.values()}), 9)
+        for key, candidate in live.items():
+            slug = "peta-fab-live-" + key.split("#recording-")[1].removesuffix(":live")
+            self.assertEqual(records[slug]["about_id"], candidate["about_id"])
+            self.assertEqual(records[slug]["video_id"], candidate["video_id"])
+            self.assertNotEqual(candidate["video_id"], candidate["short_id"])
+
     def test_empty_sitemap_and_embargo_leak(self):
         with tempfile.TemporaryDirectory() as tmp:
             built = Path(tmp)
