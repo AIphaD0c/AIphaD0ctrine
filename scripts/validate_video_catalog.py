@@ -8,6 +8,7 @@ No provider requests, release actions, or scheduled auto-publication.
 from __future__ import annotations
 
 import re
+from html import unescape
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -79,6 +80,27 @@ def source_candidates(root):
         candidates["peta-fab.md:" + suffix] = {
             "video_id": video_id, "parent_url": "/peta-fab/",
             "about_id": HOME + "peta-fab/" + suffix, "scheduled_at": None,
+        }
+    # Existing table is the authoritative live/Short pairing, in album order.
+    tracks = read_front(root / "peta-fab.md")["transmission_tracks"]
+    rows = re.findall(
+        r"^\| ([^|\n]+) \| \[Watch live\]\(https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})\) \| "
+        r"\[Watch here\]\(\{\{ '/videos/peta-fab-live-([a-z0-9-]+)/' \| relative_url \}\}\) \| "
+        r"\[Short\]\(https://www\.youtube\.com/shorts/([A-Za-z0-9_-]{11})\) \| "
+        r"\[Reel\]\(https://www\.instagram\.com/aiphad0c/reel/[A-Za-z0-9_-]+/\) \|$", peta, re.M)
+    if [(unescape(label), key) for label, _, key, _ in rows] != [
+            (track["title"], track["key"]) for track in tracks]:
+        raise ValueError("PETA_FAB live media table must match canonical album order and keys")
+    seen = {candidate["video_id"] for candidate in candidates.values()}
+    for _, video_id, key, short_id in rows:
+        if video_id == short_id or video_id in seen or short_id in seen:
+            raise ValueError("PETA_FAB live and Short IDs must be unique")
+        seen.update((video_id, short_id))
+        suffix = "#recording-" + key
+        candidates["peta-fab.md:" + suffix + ":live"] = {
+            "video_id": video_id, "parent_url": "/peta-fab/",
+            "about_id": HOME + "peta-fab/" + suffix, "scheduled_at": None,
+            "short_id": short_id,
         }
     return candidates
 
@@ -227,6 +249,11 @@ def rendered_errors(built, records, candidates):
             parent_parser.feed(parent.read_text(encoding="utf-8"))
             if "/AIphaD0ctrine/videos/" + slug + "/" not in parent_parser.links:
                 errors.append(f"G4: {slug}: missing parent backlink")
+            short_id = candidates[meta['source_path']].get('short_id') if meta['source_path'] in candidates else None
+            if short_id:
+                short_url = 'https://www.youtube.com/shorts/' + short_id
+                if short_url not in parser.links or short_url not in parent_parser.links:
+                    errors.append(f'J3: {slug}: missing related Short link')
         except (OSError, ValueError) as exc:
             errors.append(f"G4: {slug}: {exc}")
     try:
