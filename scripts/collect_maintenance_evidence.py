@@ -21,18 +21,33 @@ SOURCES = {
     "c3": ("c3-external-signals.yml", "c3-external-observations", "observations.json"),
 }
 MAX_BYTES = 8_000_000
+EVIDENCE_ERROR_CODES = frozenset({
+    "github_api_unavailable", "github_response_invalid",
+    "artifact_listing_failed", "artifact_download_failed", "artifact_validation_failed",
+})
+
+
+class EvidenceError(ValueError):
+    """A fixed diagnostic code; no command, response, path or credentials."""
 
 
 def api(endpoint):
-    result = subprocess.run(["gh", "api", endpoint], capture_output=True,
-                            check=True, timeout=45)
+    try:
+        result = subprocess.run(["gh", "api", endpoint], capture_output=True,
+                                check=True, timeout=45)
+    except (OSError, subprocess.SubprocessError):
+        raise EvidenceError("github_api_unavailable") from None
     if len(result.stdout) > MAX_BYTES:
-        raise ValueError("oversized API response")
+        raise EvidenceError("github_response_invalid")
     return result.stdout
 
 
 def json_api(endpoint):
-    return json.loads(api(endpoint))
+    raw = api(endpoint)
+    try:
+        return json.loads(raw)
+    except (ValueError, TypeError):
+        raise EvidenceError("github_response_invalid") from None
 
 
 def select_runs(payload):
@@ -45,16 +60,34 @@ def select_runs(payload):
 
 
 def artifact_bytes(repo, run_id, name, filename):
-    artifacts = json_api(f"repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
-    matches = [a for a in artifacts if a.get("name") == name and a.get("expired") is False]
-    if len(matches) != 1:
-        raise ValueError("missing or ambiguous artifact")
-    a = matches[0]
-    if type(a["id"]) is not int or type(a["size_in_bytes"]) is not int or not 0 < a["size_in_bytes"] <= MAX_BYTES:
-        raise ValueError("invalid artifact metadata")
-    raw = api(f"repos/{repo}/actions/artifacts/{a['id']}/zip")
-    return extract_report(raw, filename)
-
+    # Keep metadata, archive download and validation failures distinct.
+    # All remain fail-closed and all existing limits/checks are preserved.
+    try:
+        artifacts = json_api(f"repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
+        matches = [a for a in artifacts if a.get("name") == name and a.get("expired") is False]
+        if len(matches) != 1:
+            raise ValueError("missing or ambiguous artifact")
+        a = matches[0]
+        if type(a["id"]) is not int or type(a["size_in_bytes"]) is not int or not 0 < a["size_in_bytes"] <= MAX_BYTES:
+            raise ValueError("invalid artifact metadata")
+    except EvidenceError as exc:
+        reason = "artifact_listing_failed" if str(exc) == "github_api_unavailable" else "artifact_validation_failed"
+        raise EvidenceError(reason) from None
+    except (OSError, subprocess.SubprocessError):
+        raise EvidenceError("artifact_listing_failed") from None
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise EvidenceError("artifact_validation_failed") from None
+    try:
+        raw = api(f"repos/{repo}/actions/artifacts/{a['id']}/zip")
+    except EvidenceError as exc:
+        reason = "artifact_download_failed" if str(exc) == "github_api_unavailable" else "artifact_validation_failed"
+        raise EvidenceError(reason) from None
+    except (OSError, subprocess.SubprocessError):
+        raise EvidenceError("artifact_download_failed") from None
+    try:
+        return extract_report(raw, filename)
+    except (ValueError, KeyError, TypeError, EOFError, OSError, zipfile.BadZipFile, RuntimeError):
+        raise EvidenceError("artifact_validation_failed") from None
 
 def extract_report(raw, filename):
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:

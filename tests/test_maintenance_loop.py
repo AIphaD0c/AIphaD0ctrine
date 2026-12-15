@@ -1,15 +1,21 @@
+import ast
 import hashlib
+import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
+from contextlib import redirect_stdout, redirect_stderr
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import maintenance_loop as loop
+import collect_maintenance_evidence as collector
 
 NOW = datetime(2026, 12, 3, 19, tzinfo=timezone.utc)
 BASE = "a"*40
@@ -175,6 +181,103 @@ class LoopTests(unittest.TestCase):
     def test_no_issue_requests_when_nothing_to_do(self, gh):
         self.assertEqual(loop.sync_issues({"issues": []}), [])
         gh.assert_not_called()
+
+
+
+class ObservabilityTests(unittest.TestCase):
+    SECRET = "TEST_ONLY_SECRET_SENTINEL"
+    REPO = "AIphaD0c/AIphaD0ctrine"
+    ARTIFACTS = {"artifacts": [{"id": 55, "name": "report", "expired": False, "size_in_bytes": 100}]}
+
+    def test_api_unavailable_is_fixed_code_without_retry(self):
+        for exc in (subprocess.CalledProcessError(1, ["gh", self.SECRET], stderr=self.SECRET),
+                    subprocess.TimeoutExpired(["gh", self.SECRET], 45),
+                    OSError(self.SECRET)):
+            with self.subTest(error=type(exc).__name__), patch.object(collector.subprocess, "run", side_effect=exc) as run:
+                with self.assertRaisesRegex(collector.EvidenceError, "^github_api_unavailable$"):
+                    collector.api("repos/example/one")
+                run.assert_called_once()
+
+    @patch.object(collector, "api", return_value=b"TEST_ONLY_SECRET_SENTINEL")
+    def test_invalid_github_json_is_fixed_code(self, api):
+        with self.assertRaisesRegex(collector.EvidenceError, "^github_response_invalid$"):
+            collector.json_api("repos/example/one")
+        api.assert_called_once()
+
+    def test_failed_artifact_listing_never_downloads(self):
+        unavailable = collector.EvidenceError("github_api_unavailable")
+        with patch.object(collector, "json_api", side_effect=unavailable) as listing, patch.object(collector, "api") as download:
+            with self.assertRaisesRegex(collector.EvidenceError, "^artifact_listing_failed$"):
+                collector.artifact_bytes(self.REPO, 123, "report", "report.json")
+            listing.assert_called_once()
+            download.assert_not_called()
+
+    def test_artifact_missing_or_invalid_metadata_never_downloads(self):
+        for metadata in ({"artifacts": []}, {"artifacts": self.ARTIFACTS["artifacts"]*2},
+                         {"artifacts": [{**self.ARTIFACTS["artifacts"][0], "size_in_bytes": -1}]}):
+            with self.subTest(metadata=metadata), patch.object(collector, "json_api", return_value=metadata), patch.object(collector, "api") as download:
+                with self.assertRaisesRegex(collector.EvidenceError, "^artifact_validation_failed$"):
+                    collector.artifact_bytes(self.REPO, 123, "report", "report.json")
+                download.assert_not_called()
+
+    def test_artifact_download_failure_and_invalid_zip_distinguished(self):
+        with patch.object(collector, "json_api", return_value=self.ARTIFACTS):
+            with patch.object(collector, "api", side_effect=collector.EvidenceError("github_api_unavailable")) as download:
+                with self.assertRaisesRegex(collector.EvidenceError, "^artifact_download_failed$"):
+                    collector.artifact_bytes(self.REPO, 123, "report", "report.json")
+                download.assert_called_once()
+            with patch.object(collector, "api", return_value=self.SECRET.encode()) as download:
+                with self.assertRaisesRegex(collector.EvidenceError, "^artifact_validation_failed$"):
+                    collector.artifact_bytes(self.REPO, 123, "report", "report.json")
+                download.assert_called_once()
+
+    def test_artifact_success_uses_same_read_endpoints(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as archive:
+            archive.writestr("report.json", '{"ok": true}')
+        with patch.object(collector, "json_api", return_value=self.ARTIFACTS) as listing, patch.object(collector, "api", return_value=buf.getvalue()) as download:
+            self.assertEqual(json.loads(collector.artifact_bytes(self.REPO, 123, "report", "report.json")), {"ok": True})
+            listing.assert_called_once_with(f"repos/{self.REPO}/actions/runs/123/artifacts?per_page=100")
+            download.assert_called_once_with(f"repos/{self.REPO}/actions/artifacts/55/zip")
+
+    def test_existing_policy_errors_remain_allowlisted(self):
+        tree = ast.parse(Path(loop.__file__).read_text(encoding="utf-8"))
+        for call in ast.walk(tree):
+            if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
+                continue
+            index = {"require": 1, "LoopError": 0}.get(call.func.id)
+            if index is not None and len(call.args) > index and isinstance(call.args[index], ast.Constant):
+                code = call.args[index].value
+                self.assertEqual(loop.failure_reason(loop.LoopError(code)), code)
+
+    def test_issues_failure_reports_only_fixed_code_and_never_mutates(self):
+        cases = [(collector.EvidenceError(code), code) for code in sorted(collector.EVIDENCE_ERROR_CODES)]
+        cases += [(loop.gate.GateError(self.SECRET), "gate_revalidation_failed"),
+                  (RuntimeError(self.SECRET), "unexpected_internal_error"),
+                  (loop.LoopError(self.SECRET), "unexpected_internal_error"),
+                  (collector.EvidenceError(self.SECRET), "unexpected_internal_error"),
+                  (loop.LoopError("gate_superseded_or_mismatch"), "gate_superseded_or_mismatch")]
+        for exc, code in cases:
+            with self.subTest(code=code), patch.object(loop, "plan", side_effect=exc) as plan, patch.object(loop, "sync_issues") as sync, patch.object(loop.governance_policy, "require_eligible"), patch.object(sys, "argv", ["maintenance_loop.py", "issues"]):
+                out, err = io.StringIO(), io.StringIO()
+                with redirect_stdout(out), redirect_stderr(err), self.assertRaises(SystemExit) as result:
+                    loop.main()
+                self.assertEqual(result.exception.code, 1)
+                self.assertEqual(out.getvalue(), "C4.4 blocked: "+code+"\n")
+                self.assertEqual(err.getvalue(), "")
+                self.assertNotIn(self.SECRET, out.getvalue())
+                plan.assert_called_once()
+                sync.assert_not_called()
+
+    def test_read_only_plan_report_remains_blocked_and_sanitized(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(loop, "plan", side_effect=collector.EvidenceError("artifact_download_failed")), patch.object(sys, "argv", ["maintenance_loop.py", "plan", "--output", tmp]), patch.dict(os.environ, {}, clear=True), redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as result:
+                loop.main()
+            self.assertEqual(result.exception.code, 1)
+            report = json.loads((Path(tmp)/"maintenance-plan.json").read_text())
+            self.assertEqual(report, {"schema_version": 1, "status": "blocked",
+                                     "error": "artifact_download_failed", "candidates": [],
+                                     "issues": [], "merge_authorized": False})
 
 
 class MainRulesTests(unittest.TestCase):
