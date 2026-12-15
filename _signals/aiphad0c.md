@@ -4,6 +4,7 @@ vial: 3
 order: 1
 layout: signal
 lyrics_status: archived
+youtube_video_id: "aWSzCWxKLgo"
 soundcloud_url: "https://soundcloud.com/aipha-d0c/aiphad0c-vial-3-aiphad0c"
 spotify_url: "https://open.spotify.com/track/0IXBi0oqKDhNrArmqvm8qu"
 apple_music_url: "https://music.apple.com/fi/song/dummy-matter/6784344573"

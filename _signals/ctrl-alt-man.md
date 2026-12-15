@@ -4,6 +4,7 @@ vial: 4
 order: 1
 layout: signal
 lyrics_status: archived
+youtube_video_id: "CD0uQofq_HY"
 soundcloud_url: "https://soundcloud.com/aipha-d0c/ctrl-alt-man"
 spotify_url: "https://open.spotify.com/track/6xOmWD9RqLG7zVuKCrjYWr"
 apple_music_url: "https://music.apple.com/fi/song/ctrl-alt-man/6794613016"

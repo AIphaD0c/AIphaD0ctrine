@@ -22,7 +22,7 @@ import yaml
 import validate_maintenance_proposals as gate
 import maintenance_change_guard as guard
 import governance_policy
-from collect_maintenance_evidence import artifact_bytes, json_api
+from collect_maintenance_evidence import artifact_bytes, json_api, EvidenceError, EVIDENCE_ERROR_CODES
 from diagnose_maintenance import load_json, timestamp
 from validate_catalog import source_catalog, FM_RE
 from check_release_links import probe
@@ -42,6 +42,48 @@ ISSUE_ID = re.compile(r"(?:c[123]\.(?:missing|report|invalid|stale|workflow)|c2\
 
 class LoopError(Exception):
     pass
+
+
+# Public failure output is restricted to fixed codes, including existing
+# authorization decisions. Never stringify unknown exceptions into reports.
+LOOP_ERROR_CODES = frozenset({
+    "apple_artist_or_title_mismatch", "apple_destination_mismatch",
+    "apple_destination_not_publicly_reachable", "apple_track_not_unique",
+    "approval_scope_mismatch", "branch_creation_mismatch",
+    "candidate_identity_mismatch", "candidate_not_current_or_ambiguous",
+    "canonical_catalog_invalid", "catalog_response_too_large",
+    "constitutional_policy_denied", "decision_missing",
+    "gate_contract_invalid", "gate_expired",
+    "gate_superseded_or_mismatch", "git_check_failed",
+    "github_request_failed", "independent_apple_lookup_unavailable",
+    "invalid_approval_fields", "invalid_approved_gate_id",
+    "invalid_base_blob", "invalid_base_revision",
+    "invalid_gate_run_id", "invalid_issue_create_response",
+    "invalid_issue_response", "invalid_lookup_response",
+    "invalid_new_commit", "invalid_source_run_id",
+    "invalid_track", "issue_history_limit",
+    "issue_id_denied", "latest_gate_unavailable",
+    "main_advanced", "main_not_protected",
+    "main_required_checks_missing", "main_review_rule_missing",
+    "main_rules_missing", "main_rules_unverifiable",
+    "oversized_github_response", "owner_dispatch_required",
+    "preflight_digest_mismatch", "preview_mismatch",
+    "source_expired", "source_provenance_mismatch",
+    "source_timestamp_mismatch", "source_unavailable",
+    "unexpected_local_diff", "unexpected_pr_response",
+    "unexpected_remote_diff", "unsupported_catalog_evidence",
+    "wrong_repository",
+})
+
+
+def failure_reason(exc):
+    if isinstance(exc, LoopError) and str(exc) in LOOP_ERROR_CODES:
+        return str(exc)
+    if isinstance(exc, EvidenceError) and str(exc) in EVIDENCE_ERROR_CODES:
+        return str(exc)
+    if isinstance(exc, gate.GateError):
+        return "gate_revalidation_failed"
+    return "unexpected_internal_error"
 
 
 def require(ok, reason):
@@ -545,7 +587,7 @@ def main():
             result = plan(args.root, now)
     except Exception as exc:
         # Fixed reasons only; never print raw provider responses, tokens or model text.
-        reason = str(exc) if isinstance(exc, LoopError) else "evidence_or_operation_failed"
+        reason = failure_reason(exc)
         result = {"schema_version": 1, "status": "blocked", "error": reason,
                   "candidates": [], "issues": [], "merge_authorized": False}
         if args.mode in {"stage", "publish", "issues"}:
