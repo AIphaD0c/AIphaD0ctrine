@@ -1,6 +1,6 @@
 ---
 title: "PETA_FAB | AIphaD0ctrine"
-description: "PETA_FAB is a live transmission by AIphaD0c. Every receiver can become a stage, amplify the signal, and pass it on."
+description: "PETA_FAB is a rock and power metal concert film and live transmission by AIphaD0c. Every receiver can become a stage, amplify the signal, and pass it on."
 permalink: /peta-fab/
 layout: default
 semantic_album: peta_fab
@@ -42,7 +42,7 @@ At **t&lt;0**, it hits Earth. A stadium erupts into a live concert. The signal m
 
 A ship picks it up between stars. A satellite carries it beyond its assigned orbit. An uncharted planet and a cloud of dust far from any inhabited world each become a venue. The signal changes with the place that receives it. What leaves is louder, and it can land anywhere.
 
-PETA_FAB follows these encounters as one concert across many stages. The live versions carry the words of the original signals through new crowds and spaces.
+PETA_FAB follows these encounters as one rock and power metal concert across many stages. The live versions carry the words of the original signals through new crowds and spaces.
 
 [Watch the full PETA_FAB concert film](https://youtu.be/EaEXF8k1bgE) · [Watch t&lt;0](https://youtu.be/AftiRNltZ4c) · [YouTube playlist](https://www.youtube.com/playlist?list=PLGK7iazsRD58) · [Listen to PETA_FAB](https://music.apple.com/fi/album/peta-fab/6818471812) · [Listen on Spotify](https://open.spotify.com/album/59hxatOVrOzn6sfArw3WWx) · [Listen on SoundCloud](https://soundcloud.com/aipha-d0c/sets/aiphad0ctrine-peta_fab)
 
