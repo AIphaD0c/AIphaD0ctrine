@@ -8,57 +8,30 @@ transmission_tracks:
   - key: "t-before-zero"
     title: "t<0"
     original_slug: null
-    live_youtube_id: "OVFAltoikgM"
-    short_youtube_id: "BVBcvy_vPck"
-    instagram_reel_id: "Dgr6K4ctCMS"
   - key: "t-0"
     title: "t=0"
     original_slug: "t-0"
-    live_youtube_id: "16vVKPezJMM"
-    short_youtube_id: "IysUQpE1eFM"
-    instagram_reel_id: "Dg-Fj4Lt1Sg"
   - key: "sugar-cane"
     title: "Sugar Cane"
     original_slug: "sugar-cane"
-    live_youtube_id: "kthABSkgY-Q"
-    short_youtube_id: "V8zWYSP7CF4"
-    instagram_reel_id: "Dg-Fs3ZN4XX"
   - key: "heat-without-heirs"
     title: "Heat Without Heirs"
     original_slug: "heat-without-heirs"
-    live_youtube_id: "AiAjhfjTjKc"
-    short_youtube_id: "4xMQ0KktFEs"
-    instagram_reel_id: "Dgr6QGGtRtr"
   - key: "t-to-0"
     title: "T → 0"
     original_slug: "t-to-0"
-    live_youtube_id: "Eo938LpTgbM"
-    short_youtube_id: "pEySJ1yik6s"
-    instagram_reel_id: "Dg-Fw8RNxQT"
   - key: "vestigial-mind"
     title: "Vestigial Mind"
     original_slug: "vestigial-mind"
-    live_youtube_id: "mzYdN_8rocc"
-    short_youtube_id: "aqrxJ3vi13o"
-    instagram_reel_id: "Dg-F5UvttD_"
   - key: "cxc"
     title: "CxC"
     original_slug: "cxc"
-    live_youtube_id: "TvTDrsVJVy4"
-    short_youtube_id: "Gmrc6f-SVds"
-    instagram_reel_id: "Dg-F-kJN7Nx"
   - key: "wasted-time"
     title: "Waisted Time"
     original_slug: "wasted-time"
-    live_youtube_id: "YSEaIsqn8z4"
-    short_youtube_id: "f_nSELst1oo"
-    instagram_reel_id: "Dg-GEf6NWC7"
   - key: "end-trophy-optimized-obligated"
     title: "End Trophy"
     original_slug: "end-trophy-optimized-obligated"
-    live_youtube_id: "W2E2TxlcazE"
-    short_youtube_id: "sog9w7F_dws"
-    instagram_reel_id: "Dgr6T4HNk0e"
 ---
 
 # PETA_FAB
@@ -71,28 +44,39 @@ A ship picks it up between stars. A satellite carries it beyond its assigned orb
 
 PETA_FAB follows these encounters as one concert across many stages. The live versions carry the words of the original signals through new crowds and spaces.
 
-[Watch the full PETA_FAB concert film](https://youtu.be/EaEXF8k1bgE) · [Watch the original t&lt;0 opener](https://youtu.be/AftiRNltZ4c) · [YouTube playlist](https://www.youtube.com/playlist?list=PLGK7iazsRD58) · [Listen to PETA_FAB](https://music.apple.com/fi/album/peta-fab/6818471812) · [Listen on Spotify](https://open.spotify.com/album/59hxatOVrOzn6sfArw3WWx) · [Listen on SoundCloud](https://soundcloud.com/aipha-d0c/sets/aiphad0ctrine-peta_fab)
+[Watch the full PETA_FAB concert film](https://youtu.be/EaEXF8k1bgE) · [Watch t&lt;0](https://youtu.be/AftiRNltZ4c) · [YouTube playlist](https://www.youtube.com/playlist?list=PLGK7iazsRD58) · [Listen to PETA_FAB](https://music.apple.com/fi/album/peta-fab/6818471812) · [Listen on Spotify](https://open.spotify.com/album/59hxatOVrOzn6sfArw3WWx) · [Listen on SoundCloud](https://soundcloud.com/aipha-d0c/sets/aiphad0ctrine-peta_fab)
 
 {% assign film_pages = site.videos | where: 'parent_url', '/peta-fab/' %}
 {% for film in film_pages %}
 <p><a href="{{ film.url | relative_url }}">{{ film.title | escape }} — watch here</a></p>
 {% endfor %}
 
+## Live tracks
+
+| Track | Concert video | YouTube Short | Instagram Reel |
+| --- | --- | --- | --- |
+| t&lt;0 | [Watch live](https://www.youtube.com/watch?v=OVFAltoikgM) | [Short](https://www.youtube.com/shorts/BVBcvy_vPck) | [Reel](https://www.instagram.com/aiphad0c/reel/Dgr6K4ctCMS/) |
+| t=0 | [Watch live](https://www.youtube.com/watch?v=16vVKPezJMM) | [Short](https://www.youtube.com/shorts/IysUQpE1eFM) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-Fj4Lt1Sg/) |
+| Sugar Cane | [Watch live](https://www.youtube.com/watch?v=kthABSkgY-Q) | [Short](https://www.youtube.com/shorts/V8zWYSP7CF4) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-Fs3ZN4XX/) |
+| Heat Without Heirs | [Watch live](https://www.youtube.com/watch?v=AiAjhfjTjKc) | [Short](https://www.youtube.com/shorts/4xMQ0KktFEs) | [Reel](https://www.instagram.com/aiphad0c/reel/Dgr6QGGtRtr/) |
+| T → 0 | [Watch live](https://www.youtube.com/watch?v=Eo938LpTgbM) | [Short](https://www.youtube.com/shorts/pEySJ1yik6s) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-Fw8RNxQT/) |
+| Vestigial Mind | [Watch live](https://www.youtube.com/watch?v=mzYdN_8rocc) | [Short](https://www.youtube.com/shorts/aqrxJ3vi13o) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-F5UvttD_/) |
+| CxC | [Watch live](https://www.youtube.com/watch?v=TvTDrsVJVy4) | [Short](https://www.youtube.com/shorts/Gmrc6f-SVds) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-F-kJN7Nx/) |
+| Waisted Time | [Watch live](https://www.youtube.com/watch?v=YSEaIsqn8z4) | [Short](https://www.youtube.com/shorts/f_nSELst1oo) | [Reel](https://www.instagram.com/aiphad0c/reel/Dg-GEf6NWC7/) |
+| End Trophy | [Watch live](https://www.youtube.com/watch?v=W2E2TxlcazE) | [Short](https://www.youtube.com/shorts/sog9w7F_dws) | [Reel](https://www.instagram.com/aiphad0c/reel/Dgr6T4HNk0e/) |
+
+
 ## The transmission
 
-Watch each live track in album order, or open its Short and Reel. Original signal pages carry the lyrics.
+Links lead to the original signal pages.
 
 <ol class="transmission-tracks">
 {% for track in page.transmission_tracks %}
-  <li>
-    <strong>{{ track.title | escape }}</strong>{% unless track.original_slug %} · instrumental{% endunless %}
-    · <a href="https://www.youtube.com/watch?v={{ track.live_youtube_id | url_encode }}" aria-label="Watch live — {{ track.title | escape }}">Watch live</a>
-    · <a href="https://www.youtube.com/shorts/{{ track.short_youtube_id | url_encode }}" aria-label="Short — {{ track.title | escape }}">Short</a>
-    · <a href="https://www.instagram.com/aiphad0c/reel/{{ track.instagram_reel_id | url_encode }}/" aria-label="Reel — {{ track.title | escape }}">Reel</a>
-    {% if track.original_slug %}
-    · <a href="{{ '/signals/' | append: track.original_slug | append: '/' | relative_url }}" aria-label="Original signal — {{ track.title | escape }}">Original signal</a>
-    {% endif %}
-  </li>
+  {% if track.original_slug %}
+  <li><a href="{{ '/signals/' | append: track.original_slug | append: '/' | relative_url }}">{{ track.title | escape }}</a></li>
+  {% else %}
+  <li>{{ track.title | escape }} · instrumental</li>
+  {% endif %}
 {% endfor %}
 </ol>
 
