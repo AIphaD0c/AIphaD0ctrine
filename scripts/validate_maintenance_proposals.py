@@ -6,10 +6,11 @@ import argparse
 import json
 import os
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from collect_maintenance_evidence import artifact_bytes, json_api, select_runs
+from collect_maintenance_evidence import MAIN_EVENTS, artifact_bytes, json_api
 from diagnose_maintenance import load_json, timestamp
 from propose_maintenance import prepare, build_request, MODEL, MAX_OUTPUT_TOKENS
 
@@ -69,25 +70,47 @@ def run_meta(row, expected_workflow):
             "event": row["event"], "run_attempt": row.get("run_attempt")}
 
 
-def latest(repo, workflow):
-    rows = select_runs(json_api(f"repos/{repo}/actions/workflows/{workflow}/runs"
-                                "?branch=main&status=completed&per_page=20"))
-    require(bool(rows), "upstream_run_missing")
-    return rows[0], run_meta(rows[0], workflow)
+def ready_run(repo, workflow, events, *, wait=False):
+    """Select before filtering by completion. Never move back past a pending run."""
+    pending = None
+    retries = 12 if wait else 0
+    for attempt in range(retries + 1):
+        history = json_api(f"repos/{repo}/actions/workflows/{workflow}/runs"
+                           "?branch=main&per_page=50")
+        rows = [r for r in history["workflow_runs"]
+                if r.get("head_branch") == "main" and r.get("event") in events]
+        require(bool(rows), "upstream_run_missing")
+        current = max(rows, key=lambda r: (r["created_at"], r["id"]))
+        require(current.get("path") == ".github/workflows/" + workflow, "wrong_workflow")
+        require(integer(current.get("id"), 1) and integer(current.get("run_attempt"), 1),
+                "invalid_run")
+        identity = current["created_at"], current["id"], current["run_attempt"]
+        require(pending is None or identity >= pending, "upstream_history_regressed")
+        if current["status"] == "completed":
+            return current
+        require(attempt < retries and current["status"] in {
+            "requested", "waiting", "pending", "queued", "in_progress"}, "upstream_not_ready")
+        pending = identity
+        time.sleep(5)
 
 
-def collect(repo, directory):
+def latest(repo, workflow, *, wait=False):
+    run = ready_run(repo, workflow, MAIN_EVENTS, wait=wait)
+    return run, run_meta(run, workflow)
+
+
+def collect(repo, directory, *, wait=False):
     require(bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo)), "invalid_repository")
     directory.mkdir(parents=True, exist_ok=True)
     for name in ("proposals.json", "diagnostics.json", "provenance.json"):
         (directory / name).unlink(missing_ok=True)
-    proposal_run, proposal_meta = latest(repo, PROPOSAL_WORKFLOW)
+    proposal_run, proposal_meta = latest(repo, PROPOSAL_WORKFLOW, wait=wait)
     raw = artifact_bytes(repo, proposal_run, "c42-maintenance-proposals", "proposals.json")
     proposal = json.loads(raw)
     (directory / "proposals.json").write_bytes(raw)
     # A newer diagnostic invalidates an old proposal; never fall back to an older
     # successful live run when the latest proposal run failed or was a dry run.
-    diagnostic_run, current = latest(repo, DIAGNOSTIC_WORKFLOW)
+    diagnostic_run, current = latest(repo, DIAGNOSTIC_WORKFLOW, wait=wait)
     provenance = {"proposal": proposal_meta, "latest_diagnostic": current}
     if proposal.get("status") == "review_required":
         rid = proposal.get("provenance", {}).get("diagnostic_run_id")
@@ -257,7 +280,7 @@ def main():
     now = datetime.now(timezone.utc)
     try:
         if args.collect:
-            collect(os.environ.get("GITHUB_REPOSITORY", ""), args.input)
+            collect(os.environ.get("GITHUB_REPOSITORY", ""), args.input, wait=True)
         proposal = load_json(args.input/"proposals.json")
         provenance = load_json(args.input/"provenance.json")
         diagnostic = load_json(args.input/"diagnostics.json") if (args.input/"diagnostics.json").is_file() else {}

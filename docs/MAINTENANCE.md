@@ -666,6 +666,18 @@ manifest. C4.2 through C4.5 check the same provenance before using reports.
 Review the producer ID in scripts/collect_maintenance_evidence.py when
 recreating a workflow. This check relies on GitHub and reviewed main code.
 
+C4.3 selects the newest eligible C4.2 and C4.1 runs including pending
+ones. C4.4 planning uses the same rule for C4.3. Each read-only selection
+can repeat its GitHub status check up to 12 times at five-second intervals.
+A failed run, a timeout or a return to older history blocks the operation.
+Write steps recheck immediately and stop on pending evidence. A different
+diagnostic ID still invalidates the plan, even for an empty dry run.
+
+If a newer diagnostic supersedes a dry-run decision, start a fresh C4.3
+workflow on main to bind the latest evidence. C4.4 then runs automatically.
+Repeating C4.4 alone cannot refresh that decision. Repeating an existing
+run can leave multiple artifacts with the same name, which K4 rejects.
+
 **K5.** Offline tests verify that external instructions in free text do
 not change the model request or authorize writes. Duplicate JSON fields
 and malformed diagnostic lists fail validation. C4.3 recomputes decisions

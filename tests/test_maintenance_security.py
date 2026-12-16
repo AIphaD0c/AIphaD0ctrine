@@ -135,17 +135,63 @@ class SecurityTests(unittest.TestCase):
         with self.assertRaises(gate.GateError):
             gate.run_meta(row, gate.PROPOSAL_WORKFLOW)
 
+    def upstream(self, workflow, rid, status="completed", conclusion="success"):
+        return {"id": rid, "head_branch": "main", "head_sha": "a"*40, "event": "push",
+                "path": ".github/workflows/"+workflow, "run_attempt": 1,
+                "status": status, "conclusion": conclusion,
+                "created_at": (NOW-timedelta(seconds=60)).isoformat(), "updated_at": NOW.isoformat()}
+
+    @patch.object(gate.time, "sleep")
+    @patch.object(gate, "artifact_bytes")
+    @patch.object(gate, "json_api")
+    def test_pending_diagnostic_supersedes_previous_success_before_dry_run(self, api, artifact, sleep):
+        # C4.3 starts before the diagnostic from the same push finishes.
+        previous = self.upstream(gate.DIAGNOSTIC_WORKFLOW, 11)
+        new = self.upstream(gate.DIAGNOSTIC_WORKFLOW, 12)
+        proposal_run = self.upstream(gate.PROPOSAL_WORKFLOW, 15)
+        api.side_effect = [
+            {"workflow_runs": [proposal_run]},
+            {"workflow_runs": [previous, dict(new, status="in_progress", conclusion=None)]},
+            {"workflow_runs": [previous, new, dict(new, id=13, event="pull_request")]},
+        ]
+        _, diagnostic, provenance = sample()
+        dry = proposal_engine.evaluate(diagnostic, provenance["latest_diagnostic"], NOW)
+        artifact.return_value = json.dumps(dry).encode()
+        with tempfile.TemporaryDirectory() as d:
+            gate.collect("AIphaD0c/AIphaD0ctrine", Path(d), wait=True)
+            actual = self.check((dry, {}, json.loads((Path(d)/"provenance.json").read_text())))
+        self.assertEqual(actual["status"], "no_live_proposals")
+        self.assertEqual(actual["diagnostic_run_id"], 12)
+        self.assertTrue(all("status=completed" not in call.args[0] for call in api.call_args_list))
+        sleep.assert_called_once_with(5)
+        artifact.assert_called_once()
+
+    @patch.object(gate.time, "sleep")
+    @patch.object(gate, "json_api")
+    def test_missing_pending_run_and_timeout_block_without_fallback(self, api, sleep):
+        old = self.upstream(gate.PROPOSAL_WORKFLOW, 1)
+        pending = self.upstream(gate.PROPOSAL_WORKFLOW, 2, "queued", None)
+        history = {"workflow_runs": [old, pending]}
+        api.return_value = history
+        with self.assertRaisesRegex(gate.GateError, "upstream_not_ready"):
+            gate.latest("AIphaD0c/AIphaD0ctrine", gate.PROPOSAL_WORKFLOW)
+        sleep.assert_not_called()
+        with self.assertRaisesRegex(gate.GateError, "upstream_not_ready"):
+            gate.latest("AIphaD0c/AIphaD0ctrine", gate.PROPOSAL_WORKFLOW, wait=True)
+        self.assertEqual(sleep.call_count, 12)
+        api.side_effect = [history, {"workflow_runs": [old]}]
+        with self.assertRaisesRegex(gate.GateError, "upstream_history_regressed"):
+            gate.latest("AIphaD0c/AIphaD0ctrine", gate.PROPOSAL_WORKFLOW, wait=True)
+
     @patch.object(gate, "artifact_bytes")
     @patch.object(gate, "json_api")
     def test_no_fallback_to_old_success(self, api, artifact):
         api.return_value = {"workflow_runs": [
-            {"id": 2, "head_branch": "main", "status": "completed", "event": "push",
-             "created_at": "2026-12-03T11:00:00Z", "conclusion": "failure"},
-            {"id": 1, "head_branch": "main", "status": "completed", "event": "push",
-             "created_at": "2026-12-03T10:00:00Z", "conclusion": "success"}]}
+            self.upstream(gate.PROPOSAL_WORKFLOW, 2, conclusion="failure"),
+            self.upstream(gate.PROPOSAL_WORKFLOW, 1)]}
         with tempfile.TemporaryDirectory() as d:
-            with self.assertRaises(gate.GateError):
-                gate.collect("AIphaD0c/AIphaD0ctrine", Path(d))
+            with self.assertRaisesRegex(gate.GateError, "upstream_not_successful"):
+                gate.collect("AIphaD0c/AIphaD0ctrine", Path(d), wait=True)
         artifact.assert_not_called()
 
 

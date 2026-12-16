@@ -136,8 +136,8 @@ def latest_run(workflow, events, commit=None):
     return max(runs, key=lambda r: (r["created_at"], r["id"]), default=None)
 
 
-def get_gate(now):
-    current = latest_run(GATE_WORKFLOW, {"push", "workflow_dispatch", "workflow_run"})
+def get_gate(now, *, wait=False):
+    current = gate.ready_run(REPO, GATE_WORKFLOW, {"push", "workflow_dispatch", "workflow_run"}, wait=wait)
     require(current is not None and current["conclusion"] == "success", "latest_gate_unavailable")
     rid = current["id"]
     require(type(rid) is int and rid > 0, "invalid_gate_run_id")
@@ -307,9 +307,9 @@ def issue_plan(decisions):
             and d["decision"] == "manual_review" and ISSUE_ID.fullmatch(d["finding_id"])][:MAX_ISSUES]
 
 
-def plan(root, now):
+def plan(root, now, *, wait=False):
     base = git(root, "rev-parse", "HEAD")
-    rid, checked, diagnostic = get_gate(now)
+    rid, checked, diagnostic = get_gate(now, wait=wait)
     decisions = checked["decisions"]
     result = {"schema_version": 1, "checked_at_utc": now.isoformat(),
               "status": checked["status"], "gate_run_id": rid, "base_commit": base,
@@ -608,7 +608,7 @@ def main():
         if args.mode == "feedback":
             result = {"schema_version": 1, "status": "feedback", "feedback": feedback()}
         else:
-            result = plan(args.root, now)
+            result = plan(args.root, now, wait=True)
     except Exception as exc:
         # Fixed reasons only; never print raw provider responses, tokens or model text.
         reason = failure_reason(exc)
