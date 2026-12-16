@@ -315,6 +315,39 @@ class ObservabilityTests(unittest.TestCase):
                 plan.assert_called_once()
                 sync.assert_not_called()
 
+    @patch.object(loop.gate.time, "sleep")
+    @patch.object(loop.gate, "json_api")
+    @patch.object(loop, "artifact_bytes")
+    def test_plan_waits_for_current_gate_but_issue_path_stops_immediately(self, read, api, sleep):
+        current = dict(completed_run(), event="workflow_run", path=".github/workflows/c4-security.yml")
+        previous = dict(current, id=122)
+        pending = {"workflow_runs": [previous, dict(current, status="queued", conclusion=None)]}
+        api.side_effect = [pending, pending, {"workflow_runs": [previous, current]}]
+        with self.assertRaisesRegex(loop.gate.GateError, "upstream_not_ready"):
+            loop.get_gate(NOW)
+        sleep.assert_not_called()
+        read.assert_not_called()
+        read.side_effect = collector.EvidenceError("artifact_download_failed")
+        with self.assertRaisesRegex(collector.EvidenceError, "artifact_download_failed"):
+            loop.get_gate(NOW, wait=True)
+        sleep.assert_called_once_with(5)
+        read.assert_called_once_with(self.REPO, current, "c43-security-gate", "security-gate.json")
+
+    def test_recomputed_diagnostic_must_still_match_gate_even_for_dry_run(self):
+        run = dict(completed_run(), created_at=NOW.isoformat(), updated_at=NOW.isoformat())
+        report = {"schema_version": 1, "checked_at_utc": NOW.isoformat(),
+                  "status": "no_live_proposals", "decisions": [], "proposal_run_id": 15,
+                  "diagnostic_run_id": 11, "execution_authorized": False,
+                  "repository_write_authorized": False, "approved_mutations": []}
+        current = dict(report, diagnostic_run_id=12)
+        with patch.object(loop.gate, "ready_run", return_value=run), \
+                patch.object(loop, "artifact_bytes", side_effect=[json.dumps(report), json.dumps(current)]), \
+                patch.object(loop.gate, "collect"), patch.object(loop, "load_json", return_value={}), \
+                patch.object(loop.gate, "check", return_value=current):
+            with self.assertRaisesRegex(loop.LoopError, "gate_superseded_or_mismatch"):
+                loop.get_gate(NOW, wait=True)
+            self.assertEqual(loop.get_gate(NOW, wait=True)[1], current)
+
     def test_read_only_plan_report_remains_blocked_and_sanitized(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(loop, "plan", side_effect=collector.EvidenceError("artifact_download_failed")), patch.object(sys, "argv", ["maintenance_loop.py", "plan", "--output", tmp]), patch.dict(os.environ, {}, clear=True), redirect_stdout(io.StringIO()):
             with self.assertRaises(SystemExit) as result:
