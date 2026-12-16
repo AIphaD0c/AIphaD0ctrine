@@ -11,11 +11,25 @@ layout: default
   </a></p>
 
   {% assign approved_video = site.videos | where: 'parent_url', page.url | first %}
-  {% if approved_video %}
-  <p><a href="{{ approved_video.url | relative_url }}">Watch the music video</a></p>
-  {% elsif page.youtube_video_id and page.youtube_video_id != empty and page.youtube_publish_at == nil %}
-  <p><a href="https://www.youtube.com/watch?v={{ page.youtube_video_id | url_encode }}">Watch the music video on YouTube</a></p>
-  {% endif %}
+  <div class="signal-media" style="display: flex; flex-wrap: wrap; gap: 0.5em 1em; margin: 1em 0;">
+    {% if approved_video %}
+      <a href="{{ approved_video.url | relative_url }}">Watch the music video</a>
+    {% elsif page.youtube_video_id and page.youtube_video_id != empty and page.youtube_publish_at == nil %}
+      <a href="https://www.youtube.com/watch?v={{ page.youtube_video_id | url_encode }}">Watch the music video on YouTube</a>
+    {% endif %}
+    {% if page.soundcloud_url %}
+      <a href="{{ page.soundcloud_url }}" target="_blank" rel="noopener noreferrer">Listen on SoundCloud</a>
+    {% endif %}
+    {% if page.apple_music_url %}
+      <a href="{{ page.apple_music_url }}" target="_blank" rel="noopener noreferrer">Listen on Apple Music</a>
+    {% endif %}
+    {% if page.spotify_url %}
+      <a href="{{ page.spotify_url }}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>
+    {% endif %}
+    {% if vial_data.soundcloud_url %}
+      <a href="{{ vial_data.soundcloud_url }}" target="_blank" rel="noopener noreferrer">VIAL.{{ page.vial }} on SoundCloud</a>
+    {% endif %}
+  </div>
 
   {% if page.lyrics_status == "instrumental" %}
     <p class="signal-status">Instrumental — no lyrics.</p>
@@ -28,17 +42,5 @@ layout: default
   <hr>
 
   <p><a href="{{ '/vial' | append: page.vial | append: '.html' | relative_url }}">Back to VIAL.{{ page.vial }}</a></p>
-  {% if page.soundcloud_url %}
-  <p><a href="{{ page.soundcloud_url }}" target="_blank" rel="noopener noreferrer">Listen on SoundCloud</a></p>
-  {% endif %}
-  {% if page.apple_music_url %}
-  <p><a href="{{ page.apple_music_url }}" target="_blank" rel="noopener noreferrer">Listen on Apple Music</a></p>
-  {% endif %}
-  {% if page.spotify_url %}
-  <p><a href="{{ page.spotify_url }}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a></p>
-  {% endif %}
-  {% if vial_data.soundcloud_url %}
-  <p><a href="{{ vial_data.soundcloud_url }}" target="_blank" rel="noopener noreferrer">VIAL.{{ page.vial }} on SoundCloud</a></p>
-  {% endif %}
   <p><a href="{{ '/lyrics/' | relative_url }}">All signals</a></p>
 </article>
