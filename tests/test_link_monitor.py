@@ -6,14 +6,23 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from check_release_links import Target, build_report, load_targets, probe, trusted_url
-from sync_c1_issues import issue_marker, sync
+from sync_c1_issues import issue_body, issue_title, open_link_issues, sync
 
 
 SC = "https://soundcloud.com/aipha-d0c/sets/first"
 YT = "https://youtube.com/@AIphaD0c"
+REPO = "AIphaD0c/AIphaD0ctrine"
+API = f"https://api.github.com/repos/{REPO}"
+
+
+def alert(row):
+    return {"id": 789, "number": 7, "state": "open", "repository_url": API, "url": API+"/issues/7",
+            "user": {"id": 41898282, "login": "github-actions[bot]", "type": "Bot"},
+            "title": issue_title(row), "body": issue_body(row, "2026-12-02T05:00:00+00:00")}
 
 
 class FakeRequests:
@@ -133,7 +142,7 @@ class C1Tests(unittest.TestCase):
                       results=[row])
         actions = sync(report, {}, repo="", token="", dry_run=True)
         self.assertEqual(actions, ["CREATE issue: vial:1:soundcloud"])
-        existing = {row["id"]: {"number": 7, "body": issue_marker(row["id"])}}
+        existing = {row["id"]: alert(row)}
         actions = sync(report, existing, repo="", token="", dry_run=True)
         self.assertEqual(actions, ["Already tracked: vial:1:soundcloud (#7)"])
         row["status"] = "restricted"
@@ -141,6 +150,48 @@ class C1Tests(unittest.TestCase):
         row["status"] = "reachable"
         self.assertEqual(sync(report, existing, repo="", token="", dry_run=True),
                          ["CLOSE recovered issue: vial:1:soundcloud (#7)"])
+
+    @patch("sync_c1_issues.api_request")
+    def test_foreign_or_changed_alert_cannot_hide_or_close(self, api):
+        row = dict(id="signal:first:apple_music", scope="signal", name="One into two", platform="apple_music",
+                   url="https://music.apple.com/fi/song/123", status="not_found", http_status=410, confirmed_missing=True)
+        issue = alert(row)
+        for change in ({"user": dict(issue["user"], id=1)}, {"user": None}, {"pull_request": {}},
+                       {"title": "other"}, {"body": issue["body"]+"\nextra"}, {"id": False},
+                       {"url": API+"/issues/8"}, {"repository_url": API+"-other"}, {"state": "closed"},
+                       {"body": issue["body"].replace("song/123", "song/456")}):
+            with self.subTest(change=change):
+                foreign = dict(issue, **change)
+                api.return_value = [foreign]
+                self.assertEqual(open_link_issues(REPO, "test", [row]), {})
+                api.reset_mock()
+                existing = {row["id"]: foreign}
+                self.assertEqual(sync({"results": [row]}, existing, repo=REPO, token="", dry_run=True),
+                                 ["CREATE issue: "+row["id"]])
+                self.assertEqual(sync({"results": [dict(row, status="reachable")]}, existing,
+                                      repo=REPO, token="test", dry_run=False), [])
+                api.assert_not_called()
+
+    @patch("sync_c1_issues.api_request")
+    def test_refresh_before_closing_pins_issue_id(self, api):
+        row = dict(id="vial:1:soundcloud", scope="vial", name="VIAL.1", platform="soundcloud", url=SC,
+                   status="reachable", http_status=200)
+        issue = alert(dict(row, http_status=404))
+        api.return_value = [issue]
+        existing = open_link_issues(REPO, "test", [row])
+        for change in ({"id": 1000}, {"number": 8, "url": API+"/issues/8"}, {"state": "closed"},
+                       {"user": dict(issue["user"], id=123)}, {"body": issue["body"]+"\nextra"}):
+            api.reset_mock()
+            api.return_value = dict(issue, **change)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "changed before recovery"):
+                sync({"results": [row]}, existing, repo=REPO, token="test", dry_run=False)
+            api.assert_called_once_with(REPO, "test", "/issues/7")
+        api.reset_mock()
+        api.return_value = issue
+        sync({"results": [row]}, existing, repo=REPO, token="test", dry_run=False)
+        self.assertEqual(api.call_count, 2)
+        api.assert_called_with(REPO, "test", "/issues/7", method="PATCH",
+                               payload={"state": "closed", "state_reason": "completed"})
 
     def test_offline_never_probes_external_services(self):
         target = [Target("vial:1:soundcloud", "vial", "VIAL.1", "soundcloud", SC)]

@@ -70,7 +70,7 @@ def fetch_source(key, now):
     if not timedelta(minutes=-10) <= now-finished <= timedelta(hours=48):
         return {**result, "state": "stale"}, None
     try:
-        report = json.loads(artifact_bytes(REPO, rid, artifact, filename))
+        report = json.loads(artifact_bytes(REPO, meta, artifact, filename))
         checked = timestamp(report["checked_at_utc"])
         if (type(report.get("schema_version")) is not int or report["schema_version"] != 1
                 or not timedelta(minutes=-10) <= now-checked <= timedelta(hours=48)

@@ -49,6 +49,21 @@ class PolicyTests(unittest.TestCase):
                       "permissions:\n      contents: write\n    timeout-minutes: 5")))
         self.assertIn("invalid_workflow_yaml_or_contract", self.rules(WORKFLOW.replace("permissions:\n  contents: read\n", "")))
 
+    def test_job_permission_ceilings(self):
+        extra = WORKFLOW.replace("contents: read", "contents: read\n  packages: read")
+        self.assertIn("unexpected_workflow_read_permissions", self.rules(extra))
+        root = Path(__file__).resolve().parents[1]
+        for path in sorted((root / ".github/workflows").glob("*.y*ml")):
+            workflow = policy.yaml.load(path.read_text(), Loader=policy.StrictLoader)
+            for job in workflow["jobs"]:
+                for level in ("read", "write"):
+                    with self.subTest(path=path.name, job=job, level=level):
+                        altered = copy.deepcopy(workflow)
+                        spec = altered["jobs"][job]
+                        spec["permissions"] = dict(spec.get("permissions", altered["permissions"]), packages=level)
+                        findings = policy.inspect_workflow(path.name, policy.yaml.safe_dump(altered))
+                        self.assertIn((f"unexpected_{level}_permissions", path.name, job), findings)
+
     def test_untrusted_event(self):
         self.assertIn("unsupported_event", self.rules(WORKFLOW.replace("pull_request:", "pull_request_target:")))
 
@@ -75,6 +90,14 @@ class PolicyTests(unittest.TestCase):
             with self.subTest(path=path.name):
                 self.assertEqual(policy.inspect_workflow(path.name, path.read_text()), [])
 
+    def test_verified_history_step_required_for_both_baselines(self):
+        for workflow in ("c1-link-monitor.yml", "c3-external-signals.yml"):
+            raw = (Path(__file__).resolve().parents[1] / ".github/workflows" / workflow).read_text()
+            command = "python scripts/collect_maintenance_evidence.py --previous " + workflow[:2]
+            for replacement in ("echo ignored", command + "\n        continue-on-error: true"):
+                with self.subTest(workflow=workflow, replacement=replacement):
+                    self.assertIn("missing_verified_history", self.rules(raw.replace(command, replacement), workflow))
+
     def test_d3_exact_stop_value(self):
         for value in (None, "", "STOP", "run", "RUN ", "true", "1", "unknown"):
             with self.subTest(value=value):
@@ -83,7 +106,7 @@ class PolicyTests(unittest.TestCase):
 
     def test_d3_cli_blocks_without_disclosing_input(self):
         script = Path(__file__).resolve().parents[1] / "scripts/continuity_guard.py"
-        for value, expected in ((None, 1), ("STOP", 1), ("not-a-control-value", 1), ("RUN", 0)):
+        for value, expected in ((None, 1), ("", 1), ("STOP", 1), ("RUN\n", 1), ("not-a-control-value", 1), ("RUN", 0)):
             env = dict(os.environ)
             env.pop("D3_AUTOMATION_ENABLE", None)
             if value is not None:
@@ -95,13 +118,19 @@ class PolicyTests(unittest.TestCase):
 
     def test_d3_guard_tampering_blocks(self):
         root = Path(__file__).resolve().parents[1]
+        self.assertEqual(set(policy.D3_TARGETS), {
+            ("c1-link-monitor.yml", "monitor"), ("c3-external-signals.yml", "observe"),
+            ("c4-proposals.yml", "propose"), ("c4-loop.yml", "issues"),
+            ("c4-loop.yml", "preflight"), ("c4-loop.yml", "draft-pr"),
+        })
         for (filename, job), target in policy.D3_TARGETS.items():
             raw = (root / ".github/workflows" / filename).read_text()
             workflow = policy.yaml.load(raw, Loader=policy.StrictLoader)
             spec = workflow["jobs"][job]
             self.assertTrue(policy.d3_guard_valid((filename, job), spec, spec["steps"]))
             for mutation in ("remove", "move", "bypass", "wrong_environment",
-                             "wrong_secret", "target_always", "job_continue", "target_continue"):
+                             "wrong_secret", "target_always", "job_continue", "target_continue",
+                             "job_condition", "missing_dependency", "parallel", "shell_override"):
                 with self.subTest(filename=filename, job=job, mutation=mutation):
                     altered = copy.deepcopy(workflow)
                     changed = altered["jobs"][job]
@@ -124,8 +153,39 @@ class PolicyTests(unittest.TestCase):
                         changed["continue-on-error"] = "true"
                     elif mutation == "target_continue":
                         steps[index]["continue-on-error"] = "true"
+                    elif mutation == "job_condition":
+                        changed["if"] = "always()"
+                    elif mutation == "missing_dependency":
+                        del changed["needs"]
+                    elif mutation == "parallel":
+                        changed["strategy"] = {"matrix": {"replica": ["1", "2"]}}
+                    elif mutation == "shell_override":
+                        changed["defaults"] = {"run": {"shell": "custom"}}
                     findings = policy.inspect_workflow(filename, policy.yaml.safe_dump(altered))
                     self.assertIn(("missing_or_unsafe_d3_guard", filename, job), findings)
+
+    def test_d3_cannot_move_privileged_commands_into_other_jobs(self):
+        for target in policy.D3_TARGETS.values():
+            with self.subTest(target=target):
+                self.assertIn("misplaced_d3_operation", self.rules(WORKFLOW.replace("echo ok", target)))
+
+    def test_d3_cannot_detach_plan_from_upstream_validation(self):
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/c4-loop.yml"
+        workflow = policy.yaml.load(path.read_text(), Loader=policy.StrictLoader)
+        del workflow["jobs"]["plan"]["needs"]
+        self.assertIn("missing_d3_plan_dependency", self.rules(policy.yaml.safe_dump(workflow), path.name))
+
+    def test_d3_live_secret_must_stay_on_guarded_step(self):
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/c4-proposals.yml"
+        workflow = policy.yaml.load(path.read_text(), Loader=policy.StrictLoader)
+        steps = workflow["jobs"]["propose"]["steps"]
+        target = policy.D3_TARGETS[(path.name, "propose")]
+        live = next(s for s in steps if s.get("run") == target)
+        self.assertEqual(live["if"], policy.D3_LIVE_IF)
+        dry = next(s for s in steps if s.get("run") == "python scripts/propose_maintenance.py")
+        self.assertFalse(policy.contains_secret(dry))
+        steps.insert(0, {"run": target + " --other", "env": dict(live["env"])})
+        self.assertIn("unexpected_secret_scope", self.rules(policy.yaml.safe_dump(workflow), path.name))
 
     def test_i3_reservation_scope_tampering_blocks(self):
         path = Path(__file__).resolve().parents[1] / ".github/workflows/c3-external-signals.yml"
@@ -177,6 +237,8 @@ class PolicyTests(unittest.TestCase):
             (root / "example.txt").write_text("ghp_" + "Z" * 36)
             subprocess.run(["git", "-C", tmp, "add", "."], check=True)
             result = policy.inspect_repository(root)
+            self.assertEqual({name for rule, name, _ in result if rule == "missing_d3_workflow"},
+                             {".github/workflows/" + filename for filename, _ in policy.D3_TARGETS})
             self.assertIn(("carbon_codeowners_required", ".github/CODEOWNERS", "repository"), result)
             self.assertIn(("sensitive_filename", ".env", "repository"), result)
             self.assertIn(("tracked_local_evidence", "c42-report/report.json", "repository"), result)

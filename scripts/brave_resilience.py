@@ -7,7 +7,6 @@ No provider requests, retries, payments, secrets or automatic recovery.
 """
 from __future__ import annotations
 
-import io
 import json
 import re
 import zipfile
@@ -15,6 +14,7 @@ from datetime import timedelta
 
 import brave_budget as budget
 from brave_efficiency import execution_record
+from collect_maintenance_evidence import artifact_bytes
 
 FAILURES = {"capacity_or_billing_restricted", "quota_limited", "credential_rejected",
             "rate_limited", "service_unavailable", "network_unavailable",
@@ -104,27 +104,10 @@ def summary(raw, before):
     return {"current": current, "last_latch": last}
 
 
-def read_slot(run_id):
-    """Retrieve only the run-scoped observation artifact; no ZIP extraction."""
-    run_id = budget.positive(run_id)
-    payload = json.loads(budget.api_bytes(
-        f"repos/{budget.REPO}/actions/runs/{run_id}/artifacts?per_page=100"))
-    artifacts = payload["artifacts"]
-    budget.need(isinstance(artifacts, list) and payload["total_count"] == len(artifacts)
-                and len(artifacts) <= 100, "incomplete_slot_artifacts")
-    found = [a for a in artifacts if a.get("name") == "c3-external-observations"
-             and a.get("expired") is False]
-    budget.need(len(found) == 1, "slot_artifact_missing")
-    artifact = budget.positive(found[0]["id"])
-    budget.number(found[0]["size_in_bytes"], 1, budget.MAX_BYTES)
-    raw = budget.api_bytes(f"repos/{budget.REPO}/actions/artifacts/{artifact}/zip")
-    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-        entries = [e for e in archive.infolist() if e.filename == "observations.json"]
-        budget.need(len(entries) == 1 and 0 < entries[0].file_size <= budget.MAX_BYTES,
-                    "invalid_slot_archive")
-        data = archive.read(entries[0])
-    budget.need(len(data) <= budget.MAX_BYTES, "oversized_slot_report")
-    return json.loads(data)
+def read_slot(run):
+    """Keep the secret-filtering budget reader and verify the exact prior run."""
+    return json.loads(artifact_bytes(budget.REPO, run, "c3-external-observations",
+                                     "observations.json", reader=budget.api_bytes))
 
 
 def slot_chain(grant, pages, today):
@@ -200,7 +183,7 @@ def gate(grant, reservation, pages, now, loader=None):
                 or last["attempt"] != 1):
             return {"state": "latched", "reason": "prior_slot_unverified",
                     "previous_slot_run_id": prior_id}
-        report = loader(prior_id)
+        report = loader(raw)
         checked = budget.stamp(report["checked_at_utc"])
         budget.need(checked <= budget.stamp(raw["updated_at"])+timedelta(minutes=1),
                     "slot_report_after_completion")

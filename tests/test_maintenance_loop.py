@@ -16,6 +16,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import maintenance_loop as loop
 import collect_maintenance_evidence as collector
+from test_maintenance_provenance import completed_run, listing_for
 
 NOW = datetime(2026, 12, 3, 19, tzinfo=timezone.utc)
 BASE = "a"*40
@@ -169,6 +170,15 @@ class CandidateTests(unittest.TestCase):
 
 
 class LoopTests(unittest.TestCase):
+    def official_review(self):
+        api = "https://api.github.com/repos/AIphaD0c/AIphaD0ctrine"
+        return {"id": 6875323236, "number": 58, "state": "open", "repository_url": api, "url": api+"/issues/58",
+                "user": {"id": 41898282, "login": "github-actions[bot]", "type": "Bot"},
+                "title": "[C4.4] Review c3.musicbrainz.coverage",
+                "body": ("<!-- C44-ISSUE:c3.musicbrainz.coverage -->\n<!-- C44-GATE:48101445553 -->\n"
+                         "C4.3 validated review decision.\nPriority: P2\nAction: inspect_provider\n"
+                         "Gateway run: 48101445553\nManual investigation required. No automatic fix, secret change or merge.")}
+
     def test_issue_policy(self):
         rows = [{"priority": "P2", "decision": "manual_review", "finding_id": "c3.brave.coverage",
                  "action": "inspect_provider"},
@@ -180,18 +190,28 @@ class LoopTests(unittest.TestCase):
 
     @patch.object(loop, "gh")
     def test_issue_dedup_open_and_same_gate_closed(self, gh):
-        data = {"gate_run_id": 123, "issues": [{"finding_id": "c3.brave.coverage",
+        data = {"gate_run_id": 123, "issues": [{"finding_id": "c3.musicbrainz.coverage",
                 "priority": "P2", "action": "inspect_provider"}]}
-        for state, body in [("open", "<!-- C44-ISSUE:c3.brave.coverage -->"),
-                            ("closed", "<!-- C44-ISSUE:c3.brave.coverage -->\n<!-- C44-GATE:123 -->")]:
+        existing = self.official_review()
+        created = dict(existing, number=99, id=7000000000, url=existing["url"].replace("/58", "/99"),
+                       body=existing["body"].replace("48101445553", "123"))
+        for issue in (existing, dict(created, state="closed")):
             gh.reset_mock()
-            gh.return_value = [{"state": state, "body": body}]
+            gh.return_value = [issue]
             self.assertEqual(loop.sync_issues(data), [])
             gh.assert_called_once()
-        gh.reset_mock()
+        for change in ({"user": dict(existing["user"], id=123)}, {"user": dict(existing["user"], type="User")},
+                       {"title": "other"}, {"url": "https://example.invalid"}, {"id": True}, {"state": "closed"},
+                       {"body": existing["body"]+"\nextra"}, {"body": existing["body"].replace("run: 48", "run: 47")},
+                       {"pull_request": {}}, {"repository_url": "https://example.invalid"}):
+            with self.subTest(change=change):
+                gh.reset_mock()
+                gh.side_effect = [[dict(existing, **change)], created]
+                self.assertEqual(loop.sync_issues(data), [99])
+                gh.assert_called_with("/issues", {"title": created["title"], "body": created["body"]}, "POST")
         gh.side_effect = [[], {"number": 99}]
-        self.assertEqual(loop.sync_issues(data), [99])
-        self.assertEqual(gh.call_args.args[0], "/issues")
+        with self.assertRaisesRegex(loop.LoopError, "invalid_issue_create_response"):
+            loop.sync_issues(data)
 
     @patch.object(loop, "json_api")
     def test_latest_gate_does_not_skip_failed_run(self, api):
@@ -212,7 +232,8 @@ class LoopTests(unittest.TestCase):
 class ObservabilityTests(unittest.TestCase):
     SECRET = "TEST_ONLY_SECRET_SENTINEL"
     REPO = "AIphaD0c/AIphaD0ctrine"
-    ARTIFACTS = {"artifacts": [{"id": 55, "name": "report", "expired": False, "size_in_bytes": 100}]}
+    RUN = completed_run()
+    ARTIFACTS = listing_for(SECRET.encode())
 
     def test_api_unavailable_is_fixed_code_without_retry(self):
         for exc in (subprocess.CalledProcessError(1, ["gh", self.SECRET], stderr=self.SECRET),
@@ -233,7 +254,7 @@ class ObservabilityTests(unittest.TestCase):
         unavailable = collector.EvidenceError("github_api_unavailable")
         with patch.object(collector, "json_api", side_effect=unavailable) as listing, patch.object(collector, "api") as download:
             with self.assertRaisesRegex(collector.EvidenceError, "^artifact_listing_failed$"):
-                collector.artifact_bytes(self.REPO, 123, "report", "report.json")
+                collector.artifact_bytes(self.REPO, self.RUN, "c1-link-report", "link-status.json")
             listing.assert_called_once()
             download.assert_not_called()
 
@@ -242,26 +263,26 @@ class ObservabilityTests(unittest.TestCase):
                          {"artifacts": [{**self.ARTIFACTS["artifacts"][0], "size_in_bytes": -1}]}):
             with self.subTest(metadata=metadata), patch.object(collector, "json_api", return_value=metadata), patch.object(collector, "api") as download:
                 with self.assertRaisesRegex(collector.EvidenceError, "^artifact_validation_failed$"):
-                    collector.artifact_bytes(self.REPO, 123, "report", "report.json")
+                    collector.artifact_bytes(self.REPO, self.RUN, "c1-link-report", "link-status.json")
                 download.assert_not_called()
 
     def test_artifact_download_failure_and_invalid_zip_distinguished(self):
         with patch.object(collector, "json_api", return_value=self.ARTIFACTS):
             with patch.object(collector, "api", side_effect=collector.EvidenceError("github_api_unavailable")) as download:
                 with self.assertRaisesRegex(collector.EvidenceError, "^artifact_download_failed$"):
-                    collector.artifact_bytes(self.REPO, 123, "report", "report.json")
+                    collector.artifact_bytes(self.REPO, self.RUN, "c1-link-report", "link-status.json")
                 download.assert_called_once()
             with patch.object(collector, "api", return_value=self.SECRET.encode()) as download:
                 with self.assertRaisesRegex(collector.EvidenceError, "^artifact_validation_failed$"):
-                    collector.artifact_bytes(self.REPO, 123, "report", "report.json")
+                    collector.artifact_bytes(self.REPO, self.RUN, "c1-link-report", "link-status.json")
                 download.assert_called_once()
 
     def test_artifact_success_uses_same_read_endpoints(self):
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as archive:
-            archive.writestr("report.json", '{"ok": true}')
-        with patch.object(collector, "json_api", return_value=self.ARTIFACTS) as listing, patch.object(collector, "api", return_value=buf.getvalue()) as download:
-            self.assertEqual(json.loads(collector.artifact_bytes(self.REPO, 123, "report", "report.json")), {"ok": True})
+            archive.writestr("link-status.json", '{"ok": true}')
+        with patch.object(collector, "json_api", return_value=listing_for(buf.getvalue())) as listing, patch.object(collector, "api", return_value=buf.getvalue()) as download:
+            self.assertEqual(json.loads(collector.artifact_bytes(self.REPO, self.RUN, "c1-link-report", "link-status.json")), {"ok": True})
             listing.assert_called_once_with(f"repos/{self.REPO}/actions/runs/123/artifacts?per_page=100")
             download.assert_called_once_with(f"repos/{self.REPO}/actions/artifacts/55/zip")
 

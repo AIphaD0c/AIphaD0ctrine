@@ -73,7 +73,7 @@ def latest(repo, workflow):
     rows = select_runs(json_api(f"repos/{repo}/actions/workflows/{workflow}/runs"
                                 "?branch=main&status=completed&per_page=20"))
     require(bool(rows), "upstream_run_missing")
-    return run_meta(rows[0], workflow)
+    return rows[0], run_meta(rows[0], workflow)
 
 
 def collect(repo, directory):
@@ -81,20 +81,20 @@ def collect(repo, directory):
     directory.mkdir(parents=True, exist_ok=True)
     for name in ("proposals.json", "diagnostics.json", "provenance.json"):
         (directory / name).unlink(missing_ok=True)
-    proposal_meta = latest(repo, PROPOSAL_WORKFLOW)
-    raw = artifact_bytes(repo, proposal_meta["run_id"], "c42-maintenance-proposals", "proposals.json")
+    proposal_run, proposal_meta = latest(repo, PROPOSAL_WORKFLOW)
+    raw = artifact_bytes(repo, proposal_run, "c42-maintenance-proposals", "proposals.json")
     proposal = json.loads(raw)
     (directory / "proposals.json").write_bytes(raw)
     # A newer diagnostic invalidates an old proposal; never fall back to an older
     # successful live run when the latest proposal run failed or was a dry run.
-    current = latest(repo, DIAGNOSTIC_WORKFLOW)
+    diagnostic_run, current = latest(repo, DIAGNOSTIC_WORKFLOW)
     provenance = {"proposal": proposal_meta, "latest_diagnostic": current}
     if proposal.get("status") == "review_required":
         rid = proposal.get("provenance", {}).get("diagnostic_run_id")
         require(integer(rid, 1), "invalid_diagnostic_reference")
         require(rid == current["run_id"], "diagnostic_superseded")
         (directory / "diagnostics.json").write_bytes(
-            artifact_bytes(repo, rid, "c4-maintenance-diagnostics", "diagnostics.json"))
+            artifact_bytes(repo, diagnostic_run, "c4-maintenance-diagnostics", "diagnostics.json"))
     (directory / "provenance.json").write_text(json.dumps(provenance, indent=2)+"\n", encoding="utf-8")
 
 

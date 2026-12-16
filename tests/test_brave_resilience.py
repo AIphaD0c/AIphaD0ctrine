@@ -14,6 +14,7 @@ import brave_budget as budget
 import brave_monitoring as monitoring
 import brave_resilience as resilience
 import observe_external_signals as c3
+from test_maintenance_provenance import completed_run, listing_for
 from test_brave_budget import approved, anchor, row, pages, env, write_config
 
 UTC = timezone.utc
@@ -89,7 +90,7 @@ class ResilienceTests(unittest.TestCase):
         healthy = healthy_report(g, D18, 102, 101)
         with patch.object(resilience, "read_slot", return_value=healthy) as load:
             gate = resilience.gate(g, reservation, history, D19)
-            load.assert_called_once_with(102)
+            load.assert_called_once_with(history[0]["workflow_runs"][2])
         self.assertEqual(gate["state"], "ready")
         self.assertEqual(gate["previous_slot_run_id"], 102)
         for mutate in ("grant", "run", "predecessor", "coverage", "future"):
@@ -194,19 +195,19 @@ class ResilienceTests(unittest.TestCase):
         handle = io.BytesIO()
         with zipfile.ZipFile(handle, "w") as archive:
             archive.writestr("observations.json", json.dumps(report))
-        item = {"id": 800, "name": "c3-external-observations",
-                "expired": False, "size_in_bytes": 1000}
-        listing = json.dumps({"total_count": 1, "artifacts": [item]}).encode()
+        run = {**completed_run("c3"), "id": 101}
+        metadata = listing_for(handle.getvalue(), "c3-external-observations", 101)
+        listing = json.dumps(metadata).encode()
         with patch.object(budget, "api_bytes", side_effect=[listing, handle.getvalue()]) as api:
-            self.assertEqual(resilience.read_slot(101)["brave_budget"]["run_id"], 101)
+            self.assertEqual(resilience.read_slot(run)["brave_budget"]["run_id"], 101)
             self.assertIn("/actions/runs/101/artifacts", api.call_args_list[0].args[0])
         with patch.object(budget, "api_bytes", side_effect=[listing, b"not a zip"]):
-            with self.assertRaises(zipfile.BadZipFile):
-                resilience.read_slot(101)
+            with self.assertRaises(ValueError):
+                resilience.read_slot(run)
         with patch.object(budget, "api_bytes", return_value=json.dumps(
-                {"total_count": 2, "artifacts": [item]}).encode()):
-            with self.assertRaises(budget.BudgetError):
-                resilience.read_slot(101)
+                {**metadata, "total_count": 2}).encode()):
+            with self.assertRaises(ValueError):
+                resilience.read_slot(run)
 
     def test_c45_reports_latched_or_pending_without_provider_calls(self):
         g = approved()
