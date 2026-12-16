@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from validate_video_catalog import (  # noqa: E402
     HOME, WATCH, PLAYER, collect_records, record_errors, expected_video, rendered_errors,
+    source_candidates, read_front,
 )
 
 NOW = datetime(2026, 12, 19, tzinfo=timezone.utc)
@@ -89,6 +90,30 @@ class VideoCatalogTests(unittest.TestCase):
             self.assertEqual(records[slug]["about_id"], candidate["about_id"])
             self.assertEqual(records[slug]["video_id"], candidate["video_id"])
             self.assertNotEqual(candidate["video_id"], candidate["short_id"])
+
+    def test_peta_live_table_and_id_map_reject_mismatch(self):
+        source = (ROOT / "peta-fab.md").read_text(encoding="utf-8")
+        self.assertIn("| Track | Concert video | YouTube Short | Instagram Reel |", source)
+        self.assertNotIn("| Watch here |", source)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            page = root / "peta-fab.md"
+            page.write_text(source, encoding="utf-8")
+            self.assertEqual(len([k for k in source_candidates(root) if k.endswith(":live")]), 9)
+            live_ids = read_front(page)["live_video_ids"]
+            id_line = '  "t-0": "' + live_ids["t-0"] + '"'
+            duplicate = '  "t-0": "' + live_ids["t-before-zero"] + '"'
+            # Missing canonical ID, invalid ID, duplicate ID and mismatched watch-page key.
+            for broken in (
+                source.replace(id_line + "\n", ""),
+                source.replace(id_line, '  "t-0": "invalid"'),
+                source.replace(id_line, duplicate),
+                source.replace("/videos/peta-fab-live-t-0/", "/videos/peta-fab-live-t-before-zero/"),
+            ):
+                self.assertNotEqual(broken, source)
+                page.write_text(broken, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    source_candidates(root)
 
     def test_empty_sitemap_and_embargo_leak(self):
         with tempfile.TemporaryDirectory() as tmp:
