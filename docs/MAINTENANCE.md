@@ -512,13 +512,18 @@ repository content. Free-text AI commentary is not propagated.
 The first automated PR implementation is restricted to Apple Music links
 in existing _signals/<slug>.md files. SoundCloud and Spotify remain
 manual review: no independently verified identity adapter is implemented.
-Candidates come from the C3 Apple FI/US catalog observations, not guessed
-or AI-generated URLs. A unique canonical title and one unambiguous Apple
-track ID are required. The numeric Apple uo tracking parameter is stripped;
+Candidates come from the C3 Apple FI/US catalog observations. K7.2 requires
+the public AIphaD0c profile in `_data/artist_platforms.yml` to be attested
+by Carbon or independently verified and to match Apple artist ID `6777230412`.
+C3 checks the numeric `artistId`, artist name and title on the same search
+result. C4.4 requires that ID on the matching evidence, a unique canonical
+title and one unambiguous Apple track ID. Older observations without
+`apple_artist_id` cannot produce a candidate. Wait for fresh C3 evidence
+and its downstream plan. The numeric Apple uo tracking parameter is stripped;
 other query parameters except the numeric track identifier are refused.
 The C4.3 metadata guard must allow the change. A replacement additionally
 requires the exact current URL to match the confirmed missing C1 link.
-The candidate binds the gate ID, current repository commit, finding,
+The candidate binds the artist and track IDs, gate ID, current repository commit, finding,
 operation, original file SHA-256 and resulting SHA-256 to a candidate ID.
 
 To authorize one draft PR, inspect the current plan artifact and its
@@ -530,10 +535,13 @@ general approval to change content. Any new evidence or main revision
 invalidates the pinned approval.
 
 The read-only preflight independently performs one public Apple catalog
-lookup by track ID and storefront, checks exact artist name, normalized
+lookup by track ID and storefront, checks the numeric artist ID again,
+checks the exact artist name, normalized
 unique canonical title and matching returned track ID/storefront, and
-requires a reachable public destination using C1's link checker. This is
-not proof of playback rights. It stages the byte-preserving preview only
+requires a reachable public destination using C1's link checker. The ID
+shown in C4.5 comes from C3. Carbon still needs to confirm the release
+against the distributor catalog. A profile match cannot prove ownership
+or playback rights. Preflight stages the byte-preserving preview only
 in a disposable checkout, then runs the full Python, search, Jekyll,
 image, catalog, C2 and browser regressions. Only the resulting candidate
 digest passes to the separate writer. The writer has a fresh checkout,

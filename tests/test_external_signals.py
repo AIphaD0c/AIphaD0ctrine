@@ -4,10 +4,14 @@ from urllib.error import HTTPError
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
+
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import observe_external_signals as c3
+from apple_identity import validate_apple_registry
 
 NOW = datetime(2026, 12, 2, tzinfo=timezone.utc)
 
@@ -51,16 +55,74 @@ class ExternalSignals(unittest.TestCase):
     @patch.object(c3, "get_json")
     def test_apple_exact_artist_and_song(self, get):
         get.return_value = {"results": [
-            {"artistName": "AIphaD0c", "trackName": "Heat",
+            {"artistId": 6777230412, "artistName": "AIphaD0c", "trackName": "Heat",
              "trackViewUrl": "https://music.apple.com/fi/song/1", "releaseDate": "2026-01-01"},
-            {"artistName": "Other", "trackName": "Watch",
+            {"artistId": 6777230412, "artistName": "Other", "trackName": "Watch",
              "trackViewUrl": "https://music.apple.com/fi/song/2"},
-            {"artistName": "AIphaD0c", "trackName": "Unknown",
+            {"artistId": 6777230412, "artistName": "AIphaD0c", "trackName": "Unknown",
              "trackViewUrl": "https://music.apple.com/fi/song/3"}]}
         found = c3.apple(rows(), "fi")
+        get.assert_called_once()
         self.assertEqual(len(found), 1)
         self.assertEqual(found[0]["signals"], ["heat"])
         self.assertEqual(found[0]["kind"], "catalog_discovery")
+        report = c3.report(rows(), [], found, [], NOW)
+        artist_id = report["observations"][0]["evidence"][0]["apple_artist_id"]
+        self.assertIs(type(artist_id), int)
+        self.assertEqual(artist_id, 6777230412)
+
+    @patch.object(c3, "get_json")
+    def test_apple_matching_name_and_title_require_exact_integer_artist_id(self, get):
+        track = {"artistName": "AIphaD0c", "trackName": "Heat",
+                 "trackViewUrl": "https://music.apple.com/us/song/1"}
+        invalid = [6777230413, "6777230412", 6777230412.0, True, None]
+        get.return_value = {"results": [track] + [dict(track, artistId=x) for x in invalid]}
+        self.assertEqual(c3.apple(rows(), "us"), [])
+        get.assert_called_once()
+
+    @patch.object(c3, "urlopen")
+    def test_ambiguous_artist_id_is_not_evidence(self, request):
+        body = b'{"results":[{"artistId":42,"artistId":6777230412}]}'
+        request.return_value = io.BytesIO(body)
+        with self.assertRaisesRegex(ValueError, "ambiguous JSON"):
+            c3.apple(rows(), "fi")
+
+    def test_apple_registry_requires_attested_public_artist_id(self):
+        self.assertTrue(validate_apple_registry(Path(__file__).resolve().parents[1]))
+        url = "https://music.apple.com/fi/artist/aiphad0c/6777230412"
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "_data/artist_platforms.yml"
+            path.parent.mkdir()
+            self.assertFalse(validate_apple_registry(root))
+            for artist, profile, status, expected in [
+                ("AIphaD0c", url, "carbon_attested", True),
+                ("AIphaD0c", url + "/", "independently_verified", True),
+                ("Other", url, "carbon_attested", False),
+                ("AIphaD0c", url + "1", "carbon_attested", False),
+                ("AIphaD0c", url.replace("/artist/", "/album/"), "carbon_attested", False),
+                ("AIphaD0c", url.replace("music.apple.com", "example.com"), "carbon_attested", False),
+                ("AIphaD0c", url, "registered_in_source", False),
+            ]:
+                with self.subTest(artist=artist, profile=profile, status=status):
+                    registry = {"artist": artist, "profiles": {"apple_music": profile},
+                                "profile_evidence": {"apple_music": {"status": status}}}
+                    path.write_text(yaml.safe_dump(registry), encoding="utf-8")
+                    self.assertIs(validate_apple_registry(root), expected)
+            for content in ("", "[", "profiles: {}", "profiles: []"):
+                path.write_text(content, encoding="utf-8")
+                self.assertFalse(validate_apple_registry(root))
+
+    @patch.object(c3, "collect")
+    @patch.object(c3.brave_budget, "claim")
+    def test_missing_apple_registry_stops_cli_before_collection(self, claim, collect):
+        with TemporaryDirectory() as folder:
+            for flags in ([], ["--offline"]):
+                with patch.object(sys, "argv", ["c3", "--source", folder] + flags):
+                    with self.assertRaisesRegex(ValueError, "Apple artist identity"):
+                        c3.main()
+        claim.assert_not_called()
+        collect.assert_not_called()
 
     @patch.object(c3, "get_json")
     def test_web_does_not_infer_track_from_query(self, get):

@@ -15,6 +15,8 @@ from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError
 
 import yaml
+from apple_identity import load_apple_registry, matches_apple_artist
+from collect_maintenance_evidence import unique_fields
 from validate_catalog import FM_RE, OPTIONAL_LINKS, source_catalog
 from brave_efficiency import (ENDPOINT, RESULT_COUNT, request_params, deduplicated_plan,
                               pause_reason, execution_record, last_complete_observation)
@@ -27,6 +29,7 @@ PROJECT = "AIphaD0ctrine"
 UA = "AIphaD0ctrine-C3/1.0 (https://github.com/AIphaD0c/AIphaD0ctrine)"
 TRACKING = {"si", "fbclid", "gclid", "igshid"}
 MAX_BODY = 4_000_000
+APPLE_SEARCH = "https://itunes.apple.com/search"
 BRAVE_TRACK_BATCH = 17
 BRAVE_LANGUAGE_BATCH = 5
 BRAVE_RESULT_COUNT = RESULT_COUNT
@@ -64,11 +67,13 @@ def canonical_url(value):
 
 
 def catalog(root):
+    platforms = load_apple_registry(root)
+    if platforms is None:
+        raise ValueError("Missing or invalid Apple artist identity in the registry")
     vials, signals, errors = source_catalog(root)
     if errors:
         raise ValueError("; ".join(errors))
     own = set()
-    platforms = yaml.safe_load((root / "_data/artist_platforms.yml").read_text())
     for url in platforms["profiles"].values():
         own.add(canonical_url(url))
     repository = platforms.get("repository")
@@ -124,7 +129,7 @@ def get_json(base, params, headers=None):
         body = response.read(MAX_BODY + 1)
     if len(body) > MAX_BODY:
         raise ValueError("response exceeds size limit")
-    data = json.loads(body)
+    data = json.loads(body, object_pairs_hook=unique_fields if base == APPLE_SEARCH else None)
     if not isinstance(data, dict):
         raise ValueError("unexpected response shape")
     return data
@@ -144,18 +149,23 @@ def evidence(url, provider, kind, slugs=(), source_date=None, target=None):
 
 
 def apple(rows, country):
-    data = get_json("https://itunes.apple.com/search",
+    data = get_json(APPLE_SEARCH,
                     {"term": ARTIST, "entity": "song", "country": country, "limit": 200})
     if not isinstance(data.get("results"), list):
         raise ValueError("missing results")
     results = []
     for item in data["results"]:
-        if norm(item.get("artistName", "")) != norm(ARTIST):
+        if (not isinstance(item, dict) or not matches_apple_artist(item.get("artistId"))
+                or not isinstance(item.get("artistName"), str) or norm(item["artistName"]) != norm(ARTIST)
+                or not isinstance(item.get("trackName"), str)):
             continue
-        slugs = matches(item.get("trackName", ""), rows)
+        slugs = matches(item["trackName"], rows)
         if slugs:
-            results.append(evidence(item.get("trackViewUrl"), "apple-" + country,
-                                    "catalog_discovery", slugs, item.get("releaseDate")))
+            entry = evidence(item.get("trackViewUrl"), "apple-" + country,
+                             "catalog_discovery", slugs, item.get("releaseDate"))
+            if entry is not None:
+                entry["apple_artist_id"] = item["artistId"]
+                results.append(entry)
     return results
 
 

@@ -115,6 +115,8 @@ def approval_queue(root, candidates, decisions, history):
     decisions = {d["finding_ref"]: d for d in decisions}
     queue = []
     for candidate in candidates:
+        if not loop.matches_apple_artist(candidate.get("apple_artist_id")):
+            raise ValueError("invalid Apple artist identity")
         op = candidate["operation"]
         match = loop.guard.PATH.fullmatch(op["path"])
         if not match or op["field"] != loop.FIELD or not loop.guard.strict_destination(loop.FIELD, op["new_url"]):
@@ -139,6 +141,7 @@ def approval_queue(root, candidates, decisions, history):
         old = yaml.safe_load(front.group(1)).get(loop.FIELD)
         d = decisions[candidate["finding_ref"]]
         queue.append({"candidate_id": candidate["candidate_id"], "gate_run": candidate["gate_run_id"],
+                      "apple_artist_id": candidate["apple_artist_id"],
                       "base_commit": candidate["base_commit"], "path": op["path"], "field": loop.FIELD,
                       "old_url": loop.apple_url(old) if old else None, "old_url_registered": bool(old),
                       "new_url": op["new_url"], "priority": d["priority"], "finding_id": d["finding_id"],
@@ -226,6 +229,7 @@ def render(report):
         lines += ["", f"- {row['priority']} · {row['path']} · {row['state']}",
                   "  - Old: "+(row["old_url"] or ("registered; inspect source" if row["old_url_registered"] else "not registered")),
                   "  - New: "+row["new_url"], "  - Gate: "+str(row["gate_run"]),
+                  "  - Apple artist ID (C3): "+str(row["apple_artist_id"]),
                   "  - Base: "+row["base_commit"], "  - Candidate: "+row["candidate_id"],
                   "  - Identity and reachability must pass preflight; [owner approval]("+row["approval_url"]+")."]
     if "discoverability" in report:

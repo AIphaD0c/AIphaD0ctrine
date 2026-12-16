@@ -22,9 +22,10 @@ import yaml
 import validate_maintenance_proposals as gate
 import maintenance_change_guard as guard
 import governance_policy
+from apple_identity import APPLE_ARTIST_ID, matches_apple_artist, validate_apple_registry
 from carbon_authority import carbon_dispatch, carbon_owns_all
 from issue_identity import CREATOR_FILTER, trusted_issue
-from collect_maintenance_evidence import artifact_bytes, json_api, EvidenceError, EVIDENCE_ERROR_CODES
+from collect_maintenance_evidence import artifact_bytes, json_api, unique_fields, EvidenceError, EVIDENCE_ERROR_CODES
 from diagnose_maintenance import load_json, timestamp
 from validate_catalog import source_catalog, FM_RE
 from check_release_links import probe
@@ -49,6 +50,7 @@ class LoopError(Exception):
 # Public failure output is restricted to fixed codes, including existing
 # authorization decisions. Never stringify unknown exceptions into reports.
 LOOP_ERROR_CODES = frozenset({
+    "apple_artist_id_mismatch", "apple_registry_invalid",
     "apple_artist_or_title_mismatch", "apple_destination_mismatch",
     "apple_destination_not_publicly_reachable", "apple_track_not_unique",
     "approval_scope_mismatch", "branch_creation_mismatch",
@@ -228,6 +230,9 @@ def apple_rows(report):
             continue
         country, trackid = track
         for e in row.get("evidence", []):
+            # The ID must be on the very same observation as the URL and slug.
+            if not isinstance(e, dict) or not matches_apple_artist(e.get("apple_artist_id")):
+                continue
             slugs = e.get("signals")
             if (e.get("url") == url and e.get("provider") == "apple-"+country
                     and e.get("kind") == "catalog_discovery" and isinstance(slugs, list)
@@ -254,6 +259,7 @@ def norm(s):
 
 def candidates(root, base, rid, decisions, report, c1, titles):
     require(isinstance(base, str) and SHA.fullmatch(base), "invalid_base_revision")
+    require(validate_apple_registry(root), "apple_registry_invalid")
     found = apple_rows(report)
     unique_titles = {s for s, title in titles.items()
                      if sum(norm(title) == norm(other) for other in titles.values()) == 1}
@@ -294,6 +300,7 @@ def candidates(root, base, rid, decisions, report, c1, titles):
                 continue
             entry = {"gate_run_id": rid, "base_commit": base, "finding_ref": decision["finding_ref"],
                      "finding_id": finding, "operation": op, "track_id": tid,
+                     "apple_artist_id": APPLE_ARTIST_ID,
                      "candidate_sha256": preview["candidate_sha256"]}
             entry["candidate_id"] = digest(canonical(entry))
             out.append(entry)
@@ -342,7 +349,7 @@ def lookup(country, track_id):
         with build_opener(NoRedirect()).open(req, timeout=20) as resp:
             raw = resp.read(1_000_001)
         require(len(raw) <= 1_000_000, "catalog_response_too_large")
-        return json.loads(raw)
+        return json.loads(raw, object_pairs_hook=unique_fields)
     except LoopError:
         raise
     except Exception:
@@ -350,6 +357,7 @@ def lookup(country, track_id):
 
 
 def verify_identity(candidate, titles, requester=lookup):
+    require(matches_apple_artist(candidate.get("apple_artist_id")), "apple_artist_id_mismatch")
     op = candidate["operation"]
     slug = guard.PATH.fullmatch(op["path"]).group(1)
     country, tid = apple_track(op["new_url"])
@@ -360,6 +368,7 @@ def verify_identity(candidate, titles, requester=lookup):
     matches = [r for r in rows if isinstance(r, dict) and str(r.get("trackId")) == tid]
     require(len(matches) == 1, "apple_track_not_unique")
     row = matches[0]
+    require(matches_apple_artist(row.get("artistId")), "apple_artist_id_mismatch")
     require(row.get("wrapperType") == "track" and row.get("kind") == "song"
             and isinstance(row.get("artistName"), str) and row["artistName"].casefold() == "aiphad0c"
             and isinstance(row.get("trackName"), str) and norm(row["trackName"]) == norm(titles[slug])
@@ -379,6 +388,7 @@ def selected(root, plan_data, gate_run, base, candidate_id):
     rows = [c for c in plan_data["candidates"] if c["candidate_id"] == candidate_id]
     require(len(rows) == 1, "candidate_not_current_or_ambiguous")
     candidate = rows[0]
+    require(matches_apple_artist(candidate.get("apple_artist_id")), "apple_artist_id_mismatch")
     decisions = [d for d in plan_data["decisions"] if d["finding_ref"] == candidate["finding_ref"]]
     require(len(decisions) == 1, "decision_missing")
     pv = guard.preview(root, candidate["operation"], decisions[0])
@@ -474,6 +484,7 @@ def publish(root, now):
     body = (f"<!-- C44:{candidate['candidate_id']}:{slug}:{digest(url.encode('ascii'))} -->\n"
             f"Gate run: {candidate['gate_run_id']}\nBase: {base}\n"
             f"Field: {FIELD}\nProposed destination: {url}\n"
+            f"Apple artist ID: {candidate['apple_artist_id']}\n"
             "Independent Apple catalog lookup and local catalog/site checks passed before PR creation.\n"
             "Human review and merge required. No automatic merge or playback claim.")
     pr = gh("/pulls", {"title": "[C4.4] Review Apple Music link: "+slug,
@@ -628,7 +639,8 @@ def main():
         if "gate_run_id" in result:
             lines += ["Gate run: "+str(result["gate_run_id"]), "Base commit: "+result["base_commit"]]
         for c in result.get("candidates", []):
-            lines.append("- "+c["operation"]["path"]+" · "+c["operation"]["new_url"]+" · "+c["candidate_id"])
+            lines.append(f"- {c['operation']['path']} · {c['operation']['new_url']} · "
+                         f"Apple artist ID {c['apple_artist_id']} · {c['candidate_id']}")
     else:
         for f in result.get("feedback", []):
             lines.append("- PR #"+str(f["pr"])+" · "+f["status"])
