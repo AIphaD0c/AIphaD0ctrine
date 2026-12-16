@@ -10,20 +10,43 @@
   branch; PR and external branch code receive no live provider secrets.
 - CodeQL scans Python, JavaScript/TypeScript and Actions workflows on all
   pull requests, main pushes and a weekly schedule.
-- CODEOWNERS designates the owner for the whole archive. Review enforcement
-  requires server configuration.
+- D1 checks that `.github/CODEOWNERS` has the single rule `* @AIphaD0c`.
+  GitHub enforces owner review only when the server rule is active.
 - Local reports and credentials are excluded from Git and report directories
   from Jekyll. A limited tracked-text scan detects common credential formats
   and private filenames without printing matched values.
 - Dependabot includes the AIphaD0m Python project.
 - C4.4 cannot stage or publish an approved draft PR unless main is reported
   protected and the active branch rules include deletion protection, force
-  push protection, required pull requests with at least one approval and
-  stale-approval dismissal, and strict required checks for D1 policy, build
+  push protection, required pull requests with at least one approval,
+  mandatory code owner review, stale-approval dismissal and strict checks for D1 policy, build
   and the three CodeQL jobs. A missing/invalid rules response blocks writes.
   Read-only monitoring, proposals and review issue triage remain available.
 
-## Repository owner: activate server protection
+## K1 and K2 — Owner review and delegated access
+
+Edit the existing active `D1-main-governance` ruleset on the default branch.
+Under **Require a pull request before merging**, select **Require review from
+Code Owners**. Keep the existing single approval, stale-review dismissal, five
+required checks and empty bypass list. Verify the saved rule reports
+`require_code_owner_review: true`. A pull request cannot enable the server rule.
+Until it is enabled, C4.4 blocks staging and publishing Apple link drafts.
+Monitoring and routine review issues continue.
+
+AIphaC0d prepares changes. AIphaD0c reviews and merges through the owner's
+GitHub session. Keep automated GitHub access for this project on AIphaC0d
+without fallback to the owner account. A write collaborator can still merge
+an already approved change under a review-only ruleset. The account used
+for an approval does not prove which person or application operated it.
+
+The manual C3 release reservation, C4.2 live request and C4.4 draft request
+require the original Carbon account ID and login, matching triggering login,
+the original repository and owner IDs, main, and a first attempt. Scheduled
+C4.2 runs keep their existing daily limit. The Actions environment is trusted
+only in reviewed workflows. Local environment variables cannot establish
+identity. These checks do not change app permissions or GitHub user roles.
+
+## Repository owner: initial server setup if no ruleset exists
 
 After this PR has been merged and the new check names have appeared, open
 Settings > Rulesets > New ruleset > New branch ruleset.
@@ -44,14 +67,13 @@ reported checks, not a similarly named external status):
 - CodeQL (javascript-typescript)
 - CodeQL (actions)
 
-Require resolved review conversations. Where supported, require code owner
-review and approval of the most recent reviewable push. A PR author cannot
+Require code owner review. Consider resolved review conversations and
+approval of the most recent reviewable push. A PR author cannot
 approve their own PR: if the owner authors a PR (including an integration
 attributed to the owner), a separate trusted human reviewer with write
 access is needed for a one-review rule. Do not silently relax the rule or
-give the agent bypass privileges. Verify reviewer availability before
-activation. CODEOWNERS review can also block owner-authored PRs if the only
-code owner is the author; add a trusted independent code owner if needed.
+give the agent bypass privileges. Keep the sole owner as reviewer by
+having AIphaC0d author the PR. Owner-authored PRs can be blocked.
 A GitHub Actions bot-authored maintenance PR can be reviewed by the owner.
 
 A scan job completing successfully means analysis completed, not that

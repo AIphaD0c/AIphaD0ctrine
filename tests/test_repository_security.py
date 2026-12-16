@@ -70,6 +70,7 @@ class PolicyTests(unittest.TestCase):
 
     def test_actual_repository(self):
         root = Path(__file__).resolve().parents[1]
+        self.assertTrue(policy.carbon_owns_all(root))
         for path in sorted((root / ".github/workflows").glob("*.y*ml")):
             with self.subTest(path=path.name):
                 self.assertEqual(policy.inspect_workflow(path.name, path.read_text()), [])
@@ -147,6 +148,23 @@ class PolicyTests(unittest.TestCase):
             self.assertIn("missing_or_unsafe_i3_reservation_guard",
                           self.rules(policy.yaml.safe_dump(altered), path.name))
 
+    def test_carbon_owns_every_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / ".github" / "CODEOWNERS"
+            path.parent.mkdir()
+            self.assertFalse(policy.carbon_owns_all(root))
+            for content in ("", "# no owners", "* @AIphaC0d", "* @AIphaD0c @AIphaC0d",
+                            "* @AIphaD0c\n/docs/ @AIphaC0d", "* @AIphaD0c\n/.github/"):
+                with self.subTest(content=content):
+                    path.write_text(content)
+                    self.assertFalse(policy.carbon_owns_all(root))
+            path.write_text("# Carbon\n\n* @AIphaD0c\n")
+            self.assertTrue(policy.carbon_owns_all(root))
+            file = path.rename(root / "owners")
+            path.symlink_to(file)
+            self.assertFalse(policy.carbon_owns_all(root))
+
     def test_tracked_credentials_and_reports(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -159,6 +177,7 @@ class PolicyTests(unittest.TestCase):
             (root / "example.txt").write_text("ghp_" + "Z" * 36)
             subprocess.run(["git", "-C", tmp, "add", "."], check=True)
             result = policy.inspect_repository(root)
+            self.assertIn(("carbon_codeowners_required", ".github/CODEOWNERS", "repository"), result)
             self.assertIn(("sensitive_filename", ".env", "repository"), result)
             self.assertIn(("tracked_local_evidence", "c42-report/report.json", "repository"), result)
             self.assertIn(("possible_credential", "example.txt", "repository"), result)

@@ -22,6 +22,7 @@ import yaml
 import validate_maintenance_proposals as gate
 import maintenance_change_guard as guard
 import governance_policy
+from carbon_authority import carbon_dispatch, carbon_owns_all
 from collect_maintenance_evidence import artifact_bytes, json_api, EvidenceError, EVIDENCE_ERROR_CODES
 from diagnose_maintenance import load_json, timestamp
 from validate_catalog import source_catalog, FM_RE
@@ -63,7 +64,7 @@ LOOP_ERROR_CODES = frozenset({
     "invalid_new_commit", "invalid_source_run_id",
     "invalid_track", "issue_history_limit",
     "issue_id_denied", "latest_gate_unavailable",
-    "main_advanced", "main_not_protected",
+    "main_advanced", "main_not_protected", "carbon_codeowners_required",
     "main_required_checks_missing", "main_review_rule_missing",
     "main_rules_missing", "main_rules_unverifiable",
     "oversized_github_response", "owner_dispatch_required",
@@ -400,8 +401,9 @@ def enforce_main_rules(rows):
     require({"deletion", "non_fast_forward", "pull_request", "required_status_checks"} <= types,
             "main_rules_missing")
     reviews = [r.get("parameters", {}) for r in rows if r.get("type") == "pull_request"]
-    require(any(type(p.get("required_approving_review_count")) is int
+    require(any(isinstance(p, dict) and type(p.get("required_approving_review_count")) is int
                 and p["required_approving_review_count"] >= 1
+                and p.get("require_code_owner_review") is True
                 and p.get("dismiss_stale_reviews_on_push") is True for p in reviews),
             "main_review_rule_missing")
     checks = [r.get("parameters", {}) for r in rows if r.get("type") == "required_status_checks"]
@@ -418,11 +420,9 @@ def current_main(base):
 
 
 def approval(root, now):
-    require(os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
-            and os.environ.get("GITHUB_REF") == "refs/heads/main"
-            and os.environ.get("GITHUB_RUN_ATTEMPT") == "1"
-            and os.environ.get("GITHUB_ACTOR", "").casefold() == "aiphad0c"
+    require(carbon_dispatch(os.environ)
             and os.environ.get("C44_APPROVE") == "true", "owner_dispatch_required")
+    require(carbon_owns_all(root), "carbon_codeowners_required")
     raw = os.environ.get("C44_GATE_RUN", "")
     require(bool(re.fullmatch(r"[1-9][0-9]{0,15}", raw)), "invalid_approved_gate_id")
     base, cid = os.environ.get("C44_BASE", ""), os.environ.get("C44_CANDIDATE", "")

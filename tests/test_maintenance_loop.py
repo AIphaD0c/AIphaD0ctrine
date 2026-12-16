@@ -121,6 +121,31 @@ class CandidateTests(unittest.TestCase):
 
     @patch.object(loop, "current_main")
     @patch.object(loop, "plan")
+    def test_carbon_and_codeowners_are_required_before_staging(self, plan, current_main):
+        c = self.plan()[0]
+        plan.return_value = {"base_commit": BASE, "gate_run_id": 123,
+                             "candidates": [c], "decisions": [DECISION]}
+        env = {"GITHUB_REPOSITORY": loop.REPO, "GITHUB_REPOSITORY_ID": "1202625827",
+               "GITHUB_REPOSITORY_OWNER_ID": "273951503", "GITHUB_ACTOR_ID": "273951503",
+               "GITHUB_ACTOR": "AIphaD0c", "GITHUB_TRIGGERING_ACTOR": "AIphaD0c",
+               "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
+               "GITHUB_REF": "refs/heads/main", "C44_APPROVE": "true", "C44_GATE_RUN": "123",
+               "C44_BASE": BASE, "C44_CANDIDATE": c["candidate_id"]}
+        with patch.dict(os.environ, env, clear=True), patch.object(loop, "git", return_value=BASE):
+            with self.assertRaisesRegex(loop.LoopError, "carbon_codeowners_required"):
+                loop.approval(self.root, NOW)
+            (self.root / ".github").mkdir()
+            (self.root / ".github" / "CODEOWNERS").write_text("* @AIphaD0c\n")
+            for change in ({"GITHUB_ACTOR_ID": "364665594"}, {"C44_APPROVE": "false"}):
+                with patch.dict(os.environ, change), self.assertRaisesRegex(loop.LoopError, "owner_dispatch_required"):
+                    loop.approval(self.root, NOW)
+            current_main.assert_not_called()
+            plan.assert_not_called()
+            self.assertEqual(loop.approval(self.root, NOW)[0], c)
+            current_main.assert_called_once_with(BASE)
+
+    @patch.object(loop, "current_main")
+    @patch.object(loop, "plan")
     def test_owner_dispatch_only(self, plan, current_main):
         for actor, event, attempt in [("other", "workflow_dispatch", "1"),
                                       ("AIphaD0c", "push", "1"),
@@ -286,6 +311,7 @@ class MainRulesTests(unittest.TestCase):
             {"type": "deletion"},
             {"type": "non_fast_forward"},
             {"type": "pull_request", "parameters": {
+                "require_code_owner_review": True,
                 "required_approving_review_count": 1, "dismiss_stale_reviews_on_push": True}},
             {"type": "required_status_checks", "parameters": {
                 "strict_required_status_checks_policy": True,
@@ -299,11 +325,16 @@ class MainRulesTests(unittest.TestCase):
                 loop.enforce_main_rules([r for j, r in enumerate(self.rules()) if j != i])
 
     def test_review_and_checks_cannot_be_weakened(self):
-        for key, value in (("required_approving_review_count", 0), ("dismiss_stale_reviews_on_push", False)):
+        for key, value in (("required_approving_review_count", 0), ("dismiss_stale_reviews_on_push", False),
+                           ("require_code_owner_review", False), ("require_code_owner_review", "true")):
             rules = self.rules()
             rules[2]["parameters"][key] = value
             with self.assertRaises(loop.LoopError):
                 loop.enforce_main_rules(rules)
+        rules = self.rules()
+        del rules[2]["parameters"]["require_code_owner_review"]
+        with self.assertRaisesRegex(loop.LoopError, "main_review_rule_missing"):
+            loop.enforce_main_rules(rules)
         rules = self.rules()
         rules[3]["parameters"]["required_status_checks"].pop()
         with self.assertRaises(loop.LoopError):
