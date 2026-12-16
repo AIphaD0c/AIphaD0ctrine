@@ -16,6 +16,7 @@ from collect_maintenance_evidence import artifact_bytes, json_api, select_runs
 from diagnose_maintenance import load_json, timestamp
 from brave_efficiency import execution_record
 import governance_policy
+from carbon_authority import carbon_dispatch, first_main_attempt
 
 MODEL = "gpt-6-luna"
 ENDPOINT = "https://api.openai.com/v1/responses"
@@ -487,6 +488,10 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("c42-report"))
     args = parser.parse_args()
     if args.live:
+        scheduled = os.environ.get("GITHUB_EVENT_NAME") == "schedule" and first_main_attempt(os.environ)
+        if not (scheduled or carbon_dispatch(os.environ)):
+            print("C4.2 blocked: expected first scheduled run or Carbon dispatch on main.")
+            raise SystemExit(1)
         try:
             governance_policy.require_eligible(Path(__file__).resolve().parent.parent,
                                                "inference", "prepare_review_proposal")

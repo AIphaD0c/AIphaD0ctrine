@@ -19,6 +19,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
+from carbon_authority import carbon_dispatch
+
 REPO = "AIphaD0c/AIphaD0ctrine"
 WORKFLOW_ID = 437957332
 WORKFLOW_PATH = ".github/workflows/c3-external-signals.yml"
@@ -152,9 +154,7 @@ def context(env, release_verified=False):
     sha = env.get("GITHUB_SHA")
     need(isinstance(sha, str) and SHA.fullmatch(sha), "invalid_revision")
     if event == "workflow_dispatch":
-        need(env.get("GITHUB_ACTOR") == "AIphaD0c"
-             and env.get("GITHUB_TRIGGERING_ACTOR") == "AIphaD0c"
-             and release_verified is True, "release_owner_confirmation_required")
+        need(carbon_dispatch(env) and release_verified is True, "release_owner_confirmation_required")
     try:
         rid = positive(int(env["GITHUB_RUN_ID"]))
         rn = positive(int(env["GITHUB_RUN_NUMBER"]))

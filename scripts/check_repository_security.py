@@ -9,6 +9,8 @@ from pathlib import Path
 
 import yaml
 
+from carbon_authority import carbon_owns_all
+
 
 class StrictLoader(yaml.BaseLoader):
     pass
@@ -249,6 +251,8 @@ def tracked_paths(root):
 
 def inspect_repository(root):
     findings = []
+    if not carbon_owns_all(root):
+        findings.append(("carbon_codeowners_required", ".github/CODEOWNERS", "repository"))
     files = sorted((root / ".github/workflows").glob("*.y*ml"))
     if not files:
         findings.append(("no_workflows", ".github/workflows", "repository"))

@@ -55,7 +55,9 @@ def env(rid=101, n=71, event="schedule", attempt="1"):
     return {"GITHUB_REPOSITORY": budget.REPO, "GITHUB_REF": "refs/heads/main",
             "GITHUB_RUN_ATTEMPT": attempt, "GITHUB_RUN_ID": str(rid),
             "GITHUB_RUN_NUMBER": str(n), "GITHUB_EVENT_NAME": event, "GITHUB_SHA": SHA,
-            "GITHUB_ACTOR": "AIphaD0c", "GITHUB_TRIGGERING_ACTOR": "AIphaD0c"}
+            "GITHUB_ACTOR": "AIphaD0c", "GITHUB_TRIGGERING_ACTOR": "AIphaD0c",
+            "GITHUB_REPOSITORY_ID": "1202625827", "GITHUB_REPOSITORY_OWNER_ID": "273951503",
+            "GITHUB_ACTOR_ID": "273951503"}
 
 
 def first():
@@ -142,6 +144,8 @@ class BudgetTests(unittest.TestCase):
             budget.context(manual, False)
         with self.assertRaises(budget.BudgetError):
             budget.context(dict(manual, GITHUB_ACTOR="AIphaC0d"), True)
+        with self.assertRaises(budget.BudgetError):
+            budget.context(dict(manual, GITHUB_ACTOR_ID="364665594"), True)
         ctx = budget.context(manual, True)
         with self.assertRaises(budget.BudgetError):
             budget.authorize(g, ctx, pages([anchor(), r]),

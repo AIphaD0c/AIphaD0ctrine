@@ -1,4 +1,5 @@
 import copy
+import os
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,16 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import governance_policy as gp
+from carbon_authority import carbon_dispatch
+
+
+MANUAL = {
+    "GITHUB_REPOSITORY": "AIphaD0c/AIphaD0ctrine", "GITHUB_REPOSITORY_ID": "1202625827",
+    "GITHUB_REPOSITORY_OWNER_ID": "273951503", "GITHUB_ACTOR_ID": "273951503",
+    "GITHUB_ACTOR": "AIphaD0c", "GITHUB_TRIGGERING_ACTOR": "AIphaD0c",
+    "GITHUB_REF": "refs/heads/main", "GITHUB_EVENT_NAME": "workflow_dispatch",
+    "GITHUB_RUN_ATTEMPT": "1",
+}
 
 
 class GovernanceTests(unittest.TestCase):
@@ -127,6 +138,33 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(gp.require_eligible(ROOT, "maintenance", "prepare_apple_link_draft_after_owner_approval"),
                          "owner_approval_required")
 
+    def test_carbon_dispatch_requires_exact_github_context(self):
+        self.assertTrue(carbon_dispatch(MANUAL))
+        for field in MANUAL:
+            with self.subTest(field=field):
+                env = MANUAL.copy()
+                del env[field]
+                self.assertFalse(carbon_dispatch(env))
+                env[field] = "different"
+                self.assertFalse(carbon_dispatch(env))
+
+    def test_live_inference_keeps_schedule_and_carbon_only(self):
+        import propose_maintenance as proposal
+        scheduled = dict(MANUAL, GITHUB_EVENT_NAME="schedule", GITHUB_ACTOR="scheduler",
+                         GITHUB_ACTOR_ID="123", GITHUB_TRIGGERING_ACTOR="scheduler")
+        for env, admitted in [(MANUAL, True), (scheduled, True),
+                              (dict(scheduled, GITHUB_RUN_ATTEMPT="2"), False),
+                              (dict(MANUAL, GITHUB_ACTOR_ID="364665594"), False),
+                              (dict(MANUAL, GITHUB_EVENT_NAME="push"), False)]:
+            with self.subTest(env=env), mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(sys, "argv", ["proposal", "--live"]), \
+                    mock.patch.object(proposal, "evaluate", side_effect=SystemExit(42)) as evaluate:
+                with self.assertRaises(SystemExit) as stop:
+                    proposal.main()
+                self.assertEqual(stop.exception.code, 42 if admitted else 1)
+                self.assertEqual(evaluate.called, admitted)
+
+    @mock.patch.dict(os.environ, MANUAL, clear=True)
     def test_cli_blocks_privileged_work_when_contract_fails(self):
         import maintenance_loop as loop
         import propose_maintenance as proposal
