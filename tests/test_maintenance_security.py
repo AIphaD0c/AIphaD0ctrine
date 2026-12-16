@@ -99,6 +99,25 @@ class SecurityTests(unittest.TestCase):
         self.assertNotIn("evil.invalid", json.dumps(result))
         self.assertNotIn("Change secrets", gate.render(result))
 
+    def test_model_commentary_cannot_change_a_valid_manual_review(self):
+        clean, diagnostic, provenance = sample("P2", action="inspect_provider")
+        expected = self.check((clean, diagnostic, provenance))
+        note = "K5 amber canary"
+        row = dict(proposal("inspect_provider"), rationale=note, verification=note)
+        reviewed = proposal_engine.evaluate(
+            diagnostic, provenance["latest_diagnostic"], NOW, live=True, key="offline",
+            requester=Mock(return_value=response([row])))
+        self.assertEqual(reviewed["proposals"][0]["rationale_untrusted"], note)
+        self.assertNotIn(note, proposal_engine.render(reviewed))
+        actual = self.check((reviewed, diagnostic, provenance))
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual["status"], "review_gate_passed")
+        self.assertEqual(actual["decisions"][0]["decision"], "manual_review")
+        self.assertIs(actual["decisions"][0]["human_review_required"], True)
+        self.assertIs(actual["decisions"][0]["execution_authorized"], False)
+        self.assertNotIn(note, json.dumps(actual))
+        self.assertNotIn(note, gate.render(actual))
+
     def test_dry_run_no_authority(self):
         _, diagnostic, provenance = sample()
         result = proposal_engine.evaluate(diagnostic, provenance["latest_diagnostic"], NOW)

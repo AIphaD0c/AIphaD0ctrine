@@ -12,8 +12,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from collect_maintenance_evidence import artifact_bytes, json_api, select_runs
-from diagnose_maintenance import load_json, timestamp
+from collect_maintenance_evidence import artifact_bytes, json_api, select_runs, unique_fields
+from diagnose_maintenance import load_json, sequence, timestamp
 from brave_efficiency import execution_record
 import governance_policy
 from carbon_authority import carbon_dispatch, first_main_attempt
@@ -181,7 +181,7 @@ def collect(repo, directory):
     sha = run["head_sha"]
     if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha):
         raise ProposalError("invalid_commit")
-    raw = artifact_bytes(repo, rid, "c4-maintenance-diagnostics", "diagnostics.json")
+    raw = artifact_bytes(repo, run, "c4-maintenance-diagnostics", "diagnostics.json")
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and os.environ.get("GITHUB_RUN_ATTEMPT") == "1":
         if timestamp(json.loads(raw)["checked_at_utc"]).date() != now.date():
             raise ProposalError("daily_diagnostic_not_current")
@@ -224,8 +224,8 @@ def prepare(report, provenance, now):
             if source == "c1":
                 for field in ("signals", "registered_links"):
                     data[field] = counter(row[field])
-                data["confirmed_missing"] = len(row["confirmed_missing"])
-                data["first_not_found"] = len(row["first_not_found"])
+                for field in ("confirmed_missing", "first_not_found"):
+                    data[field] = len(sequence(row[field]))
                 data["unregistered"] = {p: counter(row["unregistered"][p])
                                         for p in ("soundcloud", "apple_music", "spotify")}
             elif source == "c2":
@@ -341,8 +341,8 @@ def request_model(raw, key):
     if len(data) > MAX_RESPONSE_BYTES:
         raise ProposalError("response_too_large")
     try:
-        return json.loads(data)
-    except (ValueError, UnicodeError):
+        return json.loads(data, object_pairs_hook=unique_fields)
+    except (ValueError, RecursionError):
         raise ProposalError("invalid_api_json") from None
 
 
@@ -362,8 +362,8 @@ def parse_response(response):
     if len(texts) != 1:
         raise ProposalError("unexpected_output_count")
     try:
-        data = json.loads(texts[0])
-    except ValueError:
+        data = json.loads(texts[0], object_pairs_hook=unique_fields)
+    except (ValueError, RecursionError):
         raise ProposalError("invalid_proposal_json") from None
     usage = response.get("usage")
     if not isinstance(usage, dict):

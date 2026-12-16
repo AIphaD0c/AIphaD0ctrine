@@ -248,8 +248,8 @@ are recorded as unavailable, never as evidence of absent signals. Artifacts
 contain `observations.json` (schema 2) and `summary.md` for 30 days; a rolling
 catalog-only URL ledger (maximum 5000 entries) is restored from the latest
 main-branch artifact to deduplicate catalog observations across runs.
-Legacy schema-1 history is migrated only for URLs with non-Brave evidence
-in the preceding report. Brave-derived individual data is not carried forward.
+The workflow restores only verified schema-2 history. Local legacy imports
+keep only URLs with non-Brave evidence in the preceding report. Brave-derived individual data is not carried forward.
 Any old artifacts containing Brave data must be removed separately. Loss of artifact history resets the
 baseline; new means new relative to retained history, not first-ever online.
 The daily ChatGPT monitoring task is not modified or automatically connected.
@@ -641,3 +641,35 @@ Local offline tests:
     python -m unittest discover -s tests -p test_maintenance_reporting.py -v
 
 LLM proposes. Deterministic code disposes. Humans authorize.
+
+## K3–K6 maintenance safeguards
+
+**K3.** C1 and C4.4 recognize records authored by GitHub Actions
+(bot ID 41898282) in this repository. They check the GitHub issue ID,
+number, API URLs, state, title and full generated body. C1 reads the issue
+again before closing it and requires the same ID and record. GitHub stores
+these IDs. There is no separate ledger or proof of the particular workflow
+that used the shared bot identity. Editing an alert can make it ineligible
+for automatic deduplication or closure.
+
+**K4.** C1 and C3 restore only the latest eligible completed predecessor
+on main. Failed or invalid evidence starts a new baseline. A first missing
+link observation therefore cannot trigger a repeated-missing issue. The
+Brave budget circuit independently requires its exact eligible predecessor
+and stays closed when that evidence is unavailable.
+
+The shared reader verifies repository and workflow IDs, workflow path,
+event, branch, successful run, revision, archive metadata, creation time,
+size and GitHub's SHA-256 digest. It reads a single named JSON member
+without extracting the archive. C4.1 keeps failed runs visible in its
+manifest. C4.2 through C4.5 check the same provenance before using reports.
+Review the producer ID in scripts/collect_maintenance_evidence.py when
+recreating a workflow. This check relies on GitHub and reviewed main code.
+
+**K5.** Offline tests verify that external instructions in free text do
+not change the model request or authorize writes. Duplicate JSON fields
+and malformed diagnostic lists fail validation. C4.3 recomputes decisions
+from typed evidence independently of model commentary.
+
+**K6.** D1 checks job permissions and six stop gates. See
+[D3 continuity](D3_CONTINUITY.md) for what STOP can interrupt.

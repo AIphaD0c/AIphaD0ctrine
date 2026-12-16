@@ -12,6 +12,9 @@ on:
       - '_signals/**'
       - 'scripts/check_release_links.py'
       - 'scripts/sync_c1_issues.py'
+      - 'scripts/issue_identity.py'
+      - 'scripts/collect_maintenance_evidence.py'
+      - 'tests/test_maintenance_provenance.py'
       - 'tests/test_link_monitor.py'
       - '.github/workflows/c1-link-monitor.yml'
   pull_request:
@@ -21,6 +24,9 @@ on:
       - '_signals/**'
       - 'scripts/check_release_links.py'
       - 'scripts/sync_c1_issues.py'
+      - 'scripts/issue_identity.py'
+      - 'scripts/collect_maintenance_evidence.py'
+      - 'tests/test_maintenance_provenance.py'
       - 'tests/test_link_monitor.py'
       - '.github/workflows/c1-link-monitor.yml'
 
@@ -51,6 +57,7 @@ jobs:
         run: python -m pip install -r requirements-site.txt
       - name: Run link monitor unit tests
         run: python -m unittest discover -s tests -p test_link_monitor.py -v
+      - run: python -m unittest discover -s tests -p test_maintenance_provenance.py -v
       - name: Validate canonical catalog
         run: python scripts/validate_catalog.py --source .
       - name: Validate monitored URLs without external requests
@@ -80,28 +87,10 @@ jobs:
           cache-dependency-path: requirements-site.txt
       - name: Install YAML parser
         run: python -m pip install -r requirements-site.txt
-      - name: Recover most recent C1 report (best effort)
-        shell: bash
+      - name: Recover verified previous report
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          artifact_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=c1-link-report&per_page=50" \
-            --jq '.artifacts | map(select(.expired == false and .workflow_run.head_branch == "main")) | .[0].id // empty' 2>/dev/null || true)"
-          if [[ -z "$artifact_id" ]]; then
-            echo "First monitored run: no prior report."
-            exit 0
-          fi
-          echo "Checking prior report artifact $artifact_id"
-          if ! gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" > c1-previous.zip; then
-            echo "Prior artifact inaccessible; run will be treated as baseline."
-            exit 0
-          fi
-          if unzip -tq c1-previous.zip >/dev/null 2>&1; then
-            unzip -p c1-previous.zip link-status.json > c1-previous.json || rm -f c1-previous.json
-          else
-            echo "Prior artifact ZIP is invalid; run will be treated as baseline."
-          fi
+        run: python scripts/collect_maintenance_evidence.py --previous c1
       - name: Check public SoundCloud / Spotify / Apple Music / YouTube links
         run: python scripts/check_release_links.py --previous c1-previous.json --output c1-report
       - name: Upload C1 evidence (JSON and readable report)

@@ -46,8 +46,8 @@ I3_KEY_EXPRESSION = "${{ steps.budget.outputs.reserved == 'true' && steps.reserv
 I3_RECEIPT_EXPRESSION = "${{ steps.reservation.outputs.artifact-id }}"
 I3_GH_EXPRESSION = "${{ github.token }}"
 SECRET_JOBS = {
-    ("c3-external-signals.yml", "observe"): ("BRAVE_SEARCH_API_KEY", "python scripts/observe_external_signals.py"),
-    ("c4-proposals.yml", "propose"): ("OPENAI_API_KEY", "python scripts/propose_maintenance.py --live"),
+    ("c3-external-signals.yml", "observe"): "BRAVE_SEARCH_API_KEY",
+    ("c4-proposals.yml", "propose"): "OPENAI_API_KEY",
 }
 # D3 adds an independent cooperative stop precondition to existing operations.
 D3_ENVIRONMENT = "d3-automation"
@@ -61,6 +61,24 @@ D3_TARGETS = {
     ("c4-loop.yml", "preflight"): "python scripts/maintenance_loop.py stage",
     ("c4-loop.yml", "draft-pr"): "python scripts/maintenance_loop.py publish",
 }
+# Keep read authority as narrow as write authority. All other jobs are
+# limited to reading repository contents unless separately reviewed.
+EXTRA_READS = {
+    **{key: {"actions"} for key in D3_TARGETS},
+    ("c4-maintenance.yml", "diagnose"): {"actions"},
+    ("c4-security.yml", "gateway"): {"actions"},
+    ("c4-loop.yml", "plan"): {"actions"},
+    ("c4-loop.yml", "feedback"): {"actions", "pull-requests"},
+    ("c4-loop.yml", "preflight"): {"actions", "pages"},
+    ("c4-human-interface.yml", "report"): {"actions", "pull-requests"},
+    ("codeql.yml", "codeql"): {"actions"},
+    ("site.yml", "build"): {"pages"},
+}
+D3_NEEDS = {
+    ("c4-loop.yml", "issues"): "plan",
+    ("c4-loop.yml", "preflight"): "plan",
+    ("c4-loop.yml", "draft-pr"): "preflight",
+}
 
 
 def d3_gate(key):
@@ -73,7 +91,11 @@ def d3_gate(key):
 
 
 def d3_guard_valid(key, spec, steps):
-    if spec.get("environment") != D3_ENVIRONMENT or spec.get("continue-on-error", "false") != "false":
+    condition = OWNER if key in {("c4-loop.yml", "preflight"), ("c4-loop.yml", "draft-pr")} else MAIN
+    if (spec.get("environment") != D3_ENVIRONMENT or spec.get("if") != condition
+            or spec.get("needs") != D3_NEEDS.get(key, "validate")
+            or spec.get("continue-on-error", "false") != "false"
+            or any(field in spec for field in ("strategy", "defaults", "container"))):
         return False
     target = D3_TARGETS[key]
     indices = [i for i, step in enumerate(steps)
@@ -83,7 +105,19 @@ def d3_guard_valid(key, spec, steps):
         return False
     operation = steps[indices[0]]
     return (operation.get("if") == d3_gate(key).get("if")
-            and operation.get("continue-on-error", "false") == "false")
+            and operation.get("continue-on-error", "false") == "false"
+            and "shell" not in operation and "working-directory" not in operation)
+
+
+def verified_history(steps, source):
+    """Keep the verified baseline reader directly before the consumer or I3 preflight."""
+    target = ("python scripts/check_release_links.py --previous c1-previous.json --output c1-report"
+              if source == "c1" else "python scripts/brave_budget.py")
+    indices = [i for i, step in enumerate(steps) if isinstance(step, dict) and step.get("run") == target]
+    return (len(indices) == 1 and indices[0] > 0
+            and steps[indices[0]-1] == {"name": "Recover verified previous report",
+                                        "env": {"GH_TOKEN": I3_GH_EXPRESSION},
+                                        "run": "python scripts/collect_maintenance_evidence.py --previous " + source})
 
 
 def i3_guard_valid(workflow, spec, steps):
@@ -175,9 +209,12 @@ def inspect_workflow(path, raw):
         inherited = workflow.get("permissions")
         if writes(inherited):
             add("workflow_level_write")
+        filename = Path(path).name
+        defaults = {"contents", "pages"} if filename == "site.yml" else {"contents"}
+        if any(v == "read" and k not in defaults for k, v in inherited.items()):
+            add("unexpected_workflow_read_permissions")
         if contains_secret({k: v for k, v in workflow.items() if k != "jobs"}):
             add("workflow_level_secret")
-        filename = Path(path).name
         for expected_file, expected_job in D3_TARGETS:
             if expected_file == filename and expected_job not in workflow["jobs"]:
                 add("missing_d3_job", expected_job)
@@ -185,8 +222,13 @@ def inspect_workflow(path, raw):
             if not isinstance(spec, dict):
                 add("invalid_job", job)
                 continue
-            allowed = WRITE_JOBS.get((filename, job), set())
-            actual = writes(spec.get("permissions", inherited))
+            key = (filename, job)
+            allowed = WRITE_JOBS.get(key, set())
+            effective = spec.get("permissions", inherited)
+            actual = writes(effective)
+            reads = {scope for scope, level in effective.items() if level == "read"}
+            if not reads <= {"contents"} | EXTRA_READS.get(key, set()):
+                add("unexpected_read_permissions", job)
             if actual != allowed:
                 add("unexpected_write_permissions", job)
             if actual:
@@ -206,9 +248,13 @@ def inspect_workflow(path, raw):
             if not isinstance(steps, list):
                 add("unsupported_job_type", job)
                 continue
-            key = (filename, job)
-            if key in D3_TARGETS and not d3_guard_valid(key, spec, steps):
+            if key == ("c4-loop.yml", "plan") and (spec.get("needs") != "validate" or spec.get("if") != MAIN):
+                add("missing_d3_plan_dependency", job)
+            if key in D3_TARGETS and ("defaults" in workflow or not d3_guard_valid(key, spec, steps)):
                 add("missing_or_unsafe_d3_guard", job)
+            if key in {("c1-link-monitor.yml", "monitor"), ("c3-external-signals.yml", "observe")}:
+                if not verified_history(steps, filename[:2]):
+                    add("missing_verified_history", job)
             if key == ("c3-external-signals.yml", "observe") and not i3_guard_valid(workflow, spec, steps):
                 add("missing_or_unsafe_i3_reservation_guard", job)
             for step in steps:
@@ -224,19 +270,23 @@ def inspect_workflow(path, raw):
                         if (not isinstance(cfg, dict) or cfg.get("persist-credentials") != "false"
                                 or any(k in cfg for k in ("ref", "repository", "token", "ssh-key"))):
                             add("unsafe_checkout", job)
-                if not isinstance(step.get("run", ""), str) or "${{" in step.get("run", ""):
+                command = step.get("run", "")
+                if not isinstance(command, str) or "${{" in command:
                     add("inline_expression_in_shell", job)
+                elif any(target in command and (key != owner or command != target)
+                         for owner, target in D3_TARGETS.items()):
+                    add("misplaced_d3_operation", job)
                 if contains_secret(step) and not (key in D3_TARGETS and step == d3_gate(key)):
-                    expected = SECRET_JOBS.get((filename, job))
+                    expected = SECRET_JOBS.get(key)
                     env = step.get("env", {})
                     other = {k: v for k, v in step.items() if k != "env"}
                     expected_expression = (I3_KEY_EXPRESSION if key == ("c3-external-signals.yml", "observe")
-                                           else "${{ secrets." + expected[0] + " }}" if expected else None)
+                                           else "${{ secrets." + expected + " }}" if expected else None)
                     if (not expected or spec.get("if") != MAIN or not isinstance(env, dict)
-                            or env.get(expected[0]) != expected_expression
-                            or not step.get("run", "").startswith(expected[1])
+                            or env.get(expected) != expected_expression
+                            or command != D3_TARGETS[key]
                             or contains_secret(other)
-                            or contains_secret({k:v for k,v in env.items() if k != expected[0]})):
+                            or contains_secret({k:v for k,v in env.items() if k != expected})):
                         add("unexpected_secret_scope", job)
     except (ValueError, TypeError, KeyError, AttributeError, yaml.YAMLError):
         add("invalid_workflow_yaml_or_contract")
@@ -256,7 +306,13 @@ def inspect_repository(root):
     files = sorted((root / ".github/workflows").glob("*.y*ml"))
     if not files:
         findings.append(("no_workflows", ".github/workflows", "repository"))
+    present = {path.name for path in files if path.is_file() and not path.is_symlink()}
+    for missing in sorted({filename for filename, _ in D3_TARGETS} - present):
+        findings.append(("missing_d3_workflow", ".github/workflows/" + missing, "repository"))
     for path in files:
+        if path.name not in present:
+            findings.append(("invalid_workflow_file", path.relative_to(root).as_posix(), "repository"))
+            continue
         findings += inspect_workflow(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8"))
     for name in tracked_paths(root):
         path = root / name

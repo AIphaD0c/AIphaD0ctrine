@@ -23,6 +23,7 @@ import validate_maintenance_proposals as gate
 import maintenance_change_guard as guard
 import governance_policy
 from carbon_authority import carbon_dispatch, carbon_owns_all
+from issue_identity import CREATOR_FILTER, trusted_issue
 from collect_maintenance_evidence import artifact_bytes, json_api, EvidenceError, EVIDENCE_ERROR_CODES
 from diagnose_maintenance import load_json, timestamp
 from validate_catalog import source_catalog, FM_RE
@@ -140,7 +141,7 @@ def get_gate(now):
     require(current is not None and current["conclusion"] == "success", "latest_gate_unavailable")
     rid = current["id"]
     require(type(rid) is int and rid > 0, "invalid_gate_run_id")
-    report = json.loads(artifact_bytes(REPO, rid, "c43-security-gate", "security-gate.json"))
+    report = json.loads(artifact_bytes(REPO, current, "c43-security-gate", "security-gate.json"))
     require(type(report.get("schema_version")) is int and report["schema_version"] == 1
             and report.get("execution_authorized") is False
             and report.get("repository_write_authorized") is False
@@ -175,11 +176,11 @@ def upstream(diagnostic, source, now):
         "c1": ("c1-link-monitor.yml", "c1-link-report", "link-status.json"),
         "c3": ("c3-external-signals.yml", "c3-external-observations", "observations.json")}[source]
     meta = gh(f"/actions/runs/{rid}")
-    require(meta.get("path", "").split("@")[0] == ".github/workflows/"+workflow
+    require(meta.get("id") == rid and meta.get("path", "").split("@")[0] == ".github/workflows/"+workflow
             and meta.get("head_branch") == "main" and meta.get("conclusion") == "success"
             and meta.get("status") == "completed" and meta.get("event") in {"push", "schedule", "workflow_dispatch"}
             and meta.get("head_sha") == row["head_sha"], "source_provenance_mismatch")
-    payload = json.loads(artifact_bytes(REPO, rid, name, filename))
+    payload = json.loads(artifact_bytes(REPO, meta, name, filename))
     require(timestamp(payload["checked_at_utc"]) == timestamp(row["checked_at_utc"]),
             "source_timestamp_mismatch")
     return payload
@@ -481,38 +482,61 @@ def publish(root, now):
     return pr["number"]
 
 
+def review_issue_payload(row, gate_id):
+    key = row["finding_id"]
+    require(bool(ISSUE_ID.fullmatch(key)) and row["priority"] in ("P1", "P2")
+            and gate.ACTIONS.get(row["action"]) == "manual_review"
+            and gate.independent_action_allowed(key, row["priority"], row["action"]), "issue_id_denied")
+    body = (f"<!-- C44-ISSUE:{key} -->\n<!-- C44-GATE:{gate_id} -->\nC4.3 validated review decision.\n"
+            f"Priority: {row['priority']}\nAction: {row['action']}\n"
+            f"Gateway run: {gate_id}\n"
+            "Manual investigation required. No automatic fix, secret change or merge.")
+    return {"title": "[C4.4] Review "+key, "body": body}
+
+
+def existing_review(issue, gate_id):
+    if not trusted_issue(issue):
+        return None
+    fields = re.match(r"<!-- C44-ISSUE:([a-z0-9_.-]+) -->\n<!-- C44-GATE:([1-9][0-9]{0,18}) -->\n"
+                      r"C4\.3 validated review decision\.\nPriority: (P[12])\nAction: ([a-z_]+)\n", issue["body"])
+    if not fields or (issue["state"] == "closed" and fields[2] != str(gate_id)):
+        return None
+    key, prior_gate, priority, action = fields.groups()
+    try:
+        expected = review_issue_payload({"finding_id": key, "priority": priority, "action": action}, prior_gate)
+    except LoopError:
+        return None
+    return key if all(issue[k] == v for k, v in expected.items()) else None
+
+
 def sync_issues(plan_data):
     rows = plan_data["issues"]
     if not rows:
         return []
     existing = set()
-    gate_marker = f"<!-- C44-GATE:{plan_data['gate_run_id']} -->"
+    gate_id = plan_data["gate_run_id"]
+    require(type(gate_id) is int and gate_id > 0, "invalid_gate_run_id")
+    require(len(rows) <= MAX_ISSUES, "issue_id_denied")
+    pending = {row["finding_id"]: review_issue_payload(row, gate_id) for row in rows}
     for page in range(1, 21):
-        issues = gh(f"/issues?state=all&per_page=100&page={page}")
+        issues = gh(f"/issues?state=all&{CREATOR_FILTER}&per_page=100&page={page}")
         require(isinstance(issues, list), "invalid_issue_response")
         for issue in issues:
-            if "pull_request" not in issue:
-                body = issue.get("body") or ""
-                if issue.get("state") == "open" or gate_marker in body:
-                    existing.update(re.findall(r"<!-- C44-ISSUE:([a-z0-9_.-]+) -->", body))
+            key = existing_review(issue, gate_id)
+            if key:
+                existing.add(key)
         if len(issues) < 100:
             break
     else:
         raise LoopError("issue_history_limit")
     created = []
-    for row in rows:
-        key = row["finding_id"]
+    for key, payload in pending.items():
         if key in existing:
             continue
-        require(bool(ISSUE_ID.fullmatch(key)), "issue_id_denied")
-        body = (f"<!-- C44-ISSUE:{key} -->\n{gate_marker}\nC4.3 validated review decision.\n"
-                f"Priority: {row['priority']}\nAction: {row['action']}\n"
-                f"Gateway run: {plan_data['gate_run_id']}\n"
-                "Manual investigation required. No automatic fix, secret change or merge.")
-        response = gh("/issues", {"title": "[C4.4] Review "+key, "body": body}, "POST")
-        require(type(response.get("number")) is int, "invalid_issue_create_response")
+        response = gh("/issues", payload, "POST")
+        require(trusted_issue(response) and response["state"] == "open"
+                and all(response[k] == v for k, v in payload.items()), "invalid_issue_create_response")
         created.append(response["number"])
-        existing.add(key)
     return created
 
 
@@ -534,8 +558,8 @@ def feedback():
             a = latest_run("c1-link-monitor.yml", {"push", "schedule", "workflow_dispatch"}, commit)
             b = latest_run("site.yml", {"push", "workflow_dispatch"}, commit)
             if a and b and a["conclusion"] == b["conclusion"] == "success":
-                c1 = json.loads(artifact_bytes(REPO, a["id"], "c1-link-report", "link-status.json"))
-                c2 = json.loads(artifact_bytes(REPO, b["id"], "c2-discoverability", "discoverability.json"))
+                c1 = json.loads(artifact_bytes(REPO, a, "c1-link-report", "link-status.json"))
+                c2 = json.loads(artifact_bytes(REPO, b, "c2-discoverability", "discoverability.json"))
                 rows = [r for r in c1.get("results", []) if r.get("id") == "signal:"+marker[2]+":apple_music"
                         and isinstance(r.get("url"), str) and digest(r["url"].encode("utf-8")) == marker[3]]
                 if (c1.get("schema_version") == 1 and c1.get("mode") == "live"

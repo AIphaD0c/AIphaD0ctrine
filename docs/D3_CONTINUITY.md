@@ -18,6 +18,13 @@ does not require RUN. Site builds and publication from reviewed main are
 outside this automation gate; disable the site workflow separately if needed.
 CodeQL, Dependabot and external schedulers are not controlled by D3.
 
+With K6, D1 checks job permissions, dependencies and the placement of all
+six D3 gates offline. Before its gate, the C1 monitor already has a token
+with issue write access. C3 can reserve Brave quota and upload the receipt
+before its gate. STOP blocks the six protected operations in jobs that
+receive it. It cannot revoke issued tokens, release reservations or cancel
+steps already running.
+
 ## Carbon configuration (required before production activation)
 
 1. As AIphaD0c, open Settings > Environments and create d3-automation.
