@@ -60,10 +60,14 @@ class ReportingTests(unittest.TestCase):
             (root/"_signals").mkdir()
             (root/"_signals/heat.md").write_bytes(original)
             c = {"candidate_id": "b"*64, "gate_run_id": 123, "base_commit": BASE, "finding_ref": "F1",
+                 "apple_artist_id": 6777230412,
                  "operation": {"path": "_signals/heat.md", "field": "apple_music_url",
                     "new_url": URL, "base_sha256": hashlib.sha256(original).hexdigest()}}
             d = [{"finding_ref": "F1", "priority": "INFO", "finding_id": "c1.unregistered"}]
             q = report.approval_queue(root, [c], d, [])
+            self.assertEqual(q[0]["apple_artist_id"], 6777230412)
+            with self.assertRaises(ValueError):
+                report.approval_queue(root, [dict(c, apple_artist_id=42)], d, [])
             self.assertEqual(q[0]["state"], "awaiting_owner_approval")
             self.assertFalse(q[0]["identity_verified"])
             self.assertFalse(q[0]["execution_authorized"])

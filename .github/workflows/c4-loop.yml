@@ -29,6 +29,7 @@ on:
   pull_request:
     paths:
       - 'scripts/maintenance_loop.py'
+      - 'scripts/apple_identity.py'
       - 'scripts/maintenance_change_guard.py'
       - 'scripts/validate_maintenance_proposals.py'
       - 'scripts/propose_maintenance.py'
@@ -40,6 +41,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/maintenance_loop.py'
+      - 'scripts/apple_identity.py'
       - 'tests/test_maintenance_loop.py'
       - '.github/workflows/c4-loop.yml'
 

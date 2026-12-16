@@ -46,6 +46,22 @@ C4.2 runs keep their existing daily limit. The Actions environment is trusted
 only in reviewed workflows. Local environment variables cannot establish
 identity. These checks do not change app permissions or GitHub user roles.
 
+## K7.2 — Carbon review of sensitive changes
+
+For changes in `.github/`, `scripts/`, `docs/D*`, the artist registry,
+Brave budget or dependencies, use the PR template to explain permissions
+and secrets, costs and API calls, and external effects. Include the same
+fields when creating a PR through an API. State which items are unchanged.
+
+Open the D1 run summary and compare the description with **Files changed**
+at the latest revision. D1 compares the PR merge with its base locally.
+It counts job-level token grant changes and jobs gaining or losing secret
+references. Cost and external-effect hints use paths only. Inspect actual
+providers, triggers, job conditions, secret scopes and writes in the diff.
+If the comparison is unavailable, inspect all three areas directly.
+The PR can change the reporting code itself. The summary is advisory
+and adds no new approval, timer, token scope or PR comment.
+
 ## Repository owner: initial server setup if no ruleset exists
 
 After this PR has been merged and the new check names have appeared, open

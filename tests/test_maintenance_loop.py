@@ -30,7 +30,7 @@ DECISION = {"decision": "metadata_review", "action": "review_metadata",
 
 def evidence(url=URL, provider="apple-fi", slug="heat"):
     return {"url": url, "evidence": [{"url": url, "provider": provider,
-             "kind": "catalog_discovery", "signals": [slug]}]}
+             "kind": "catalog_discovery", "signals": [slug], "apple_artist_id": 6777230412}]}
 
 
 def report(rows=None):
@@ -43,6 +43,9 @@ class CandidateTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        registry = Path("_data/artist_platforms.yml")
+        (self.root/registry.parent).mkdir()
+        (self.root/registry).write_bytes((Path(__file__).resolve().parents[1]/registry).read_bytes())
         (self.root/"_signals").mkdir()
         self.file = self.root/"_signals/heat.md"
         self.file.write_bytes(HEADER+BODY)
@@ -55,6 +58,10 @@ class CandidateTests(unittest.TestCase):
         candidate = self.plan()[0]
         self.assertEqual(candidate["operation"]["new_url"], URL)
         self.assertEqual(candidate["track_id"], "456")
+        self.assertEqual(candidate["apple_artist_id"], 6777230412)
+        fields = dict(candidate)
+        cid = fields.pop("candidate_id")
+        self.assertEqual(cid, loop.digest(loop.canonical(fields)))
         self.assertEqual(candidate["operation"]["base_sha256"], hashlib.sha256(HEADER+BODY).hexdigest())
         self.assertEqual(len(candidate["candidate_id"]), 64)
         self.assertEqual(self.plan(), [candidate])
@@ -72,6 +79,41 @@ class CandidateTests(unittest.TestCase):
     def test_country_preference(self):
         rows = [evidence(URL.replace("/fi/", "/us/"), "apple-us"), evidence(URL)]
         self.assertEqual(self.plan(rows=rows)[0]["operation"]["new_url"], URL)
+
+    def test_artist_id_required_on_matching_evidence_and_in_registry(self):
+        wrong = evidence()
+        record = wrong["evidence"][0]
+        del record["apple_artist_id"]
+        self.assertEqual(self.plan([wrong]), [])
+        for value in (None, 42, "6777230412", 6777230412.0, True):
+            with self.subTest(value=value):
+                record["apple_artist_id"] = value
+                self.assertEqual(self.plan([wrong]), [])
+        other = evidence(URL.replace("456", "457"))
+        self.assertEqual(self.plan([wrong, other]), self.plan([other]))
+        registry = self.root / "_data/artist_platforms.yml"
+        registry.write_text(registry.read_text().replace("6777230412", "1234567890"))
+        with self.assertRaisesRegex(loop.LoopError, "apple_registry_invalid"):
+            self.plan()
+
+    def test_c3_to_c45_preserves_identity_without_authorizing_execution(self):
+        import observe_external_signals as c3
+        import maintenance_reporting as c45
+        rows = {"heat": {"title": "HE@T", "registered_release_links": []}}
+        track = {"artistId": 6777230412, "artistName": "AIphaD0c", "trackName": "Heat",
+                 "trackId": 456, "trackViewUrl": URL+"&uo=4"}
+        with patch.object(c3, "get_json", return_value={"results": [track]}):
+            source = c3.report(rows, [], c3.apple(rows, "fi"), [], NOW)
+        saved = json.loads(json.dumps(source))
+        def queue():
+            candidates = loop.candidates(self.root, BASE, 123, [DECISION], saved, {}, {"heat": "HE@T"})
+            return c45.approval_queue(self.root, candidates, [DECISION], [])
+        item, = queue()
+        self.assertEqual(item["apple_artist_id"], 6777230412)
+        self.assertFalse(item["identity_verified"])
+        self.assertFalse(item["execution_authorized"])
+        del saved["observations"][0]["evidence"][0]["apple_artist_id"]
+        self.assertEqual(queue(), [])
 
     def test_destination_restrictions(self):
         for url in [URL+"&token=abc", URL+"&i=457", URL+"#fragment",
@@ -93,13 +135,29 @@ class CandidateTests(unittest.TestCase):
         c1["results"][0]["url"] = URL
         self.assertEqual(self.plan(decisions=[decision], c1=c1), [])
 
+    @patch.object(loop, "build_opener")
+    def test_ambiguous_apple_lookup_stops_preflight(self, opener):
+        body = b'{"results":[{"artistId":42,"artistId":6777230412}]}'
+        opener.return_value.open.return_value = io.BytesIO(body)
+        with self.assertRaisesRegex(loop.LoopError, "independent_apple_lookup_unavailable"):
+            loop.lookup("fi", "456")
+
     def test_lookup_matches_track_title_artist_and_storefront(self):
         candidate = self.plan()[0]
-        row = {"trackId": 456, "wrapperType": "track", "kind": "song",
+        row = {"trackId": 456, "wrapperType": "track", "kind": "song", "artistId": 6777230412,
                "artistName": "AIphaD0c", "trackName": "Heat", "trackViewUrl": URL+"&uo=4"}
         requester = Mock(return_value={"results": [row]})
         self.assertTrue(loop.verify_identity(candidate, {"heat": "HE@T"}, requester))
         requester.assert_called_once_with("fi", "456")
+        for value in (42, "6777230412", 6777230412.0, True, None):
+            changed = dict(row, artistId=value)
+            if value is None:
+                del changed["artistId"]
+            with self.subTest(value=value), self.assertRaisesRegex(loop.LoopError, "apple_artist_id_mismatch"):
+                loop.verify_identity(candidate, {"heat": "HE@T"}, Mock(return_value={"results": [changed]}))
+        with self.assertRaisesRegex(loop.LoopError, "apple_artist_id_mismatch"):
+            loop.verify_identity(dict(candidate, apple_artist_id=42), {"heat": "HE@T"}, requester)
+        requester.assert_called_once()
         for field, value in [("artistName", "Other"), ("trackName", "Watch"),
                              ("trackViewUrl", URL.replace("/fi/", "/us/")), ("kind", "album")]:
             with self.subTest(field=field), self.assertRaises(loop.LoopError):
@@ -112,6 +170,8 @@ class CandidateTests(unittest.TestCase):
         c = self.plan()[0]
         p = {"base_commit": BASE, "gate_run_id": 123, "candidates": [c], "decisions": [DECISION]}
         self.assertEqual(loop.selected(self.root, p, 123, BASE, c["candidate_id"])[0], c)
+        with patch.dict(c, apple_artist_id=42), self.assertRaisesRegex(loop.LoopError, "apple_artist_id_mismatch"):
+            loop.selected(self.root, p, 123, BASE, c["candidate_id"])
         for rid, base, cid in [(124, BASE, c["candidate_id"]), (123, "b"*40, c["candidate_id"]),
                                (123, BASE, "c"*64)]:
             with self.assertRaises(loop.LoopError):
