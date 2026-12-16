@@ -81,18 +81,26 @@ def source_candidates(root):
             "video_id": video_id, "parent_url": "/peta-fab/",
             "about_id": HOME + "peta-fab/" + suffix, "scheduled_at": None,
         }
-    # Existing table is the authoritative live/Short pairing, in album order.
-    tracks = read_front(root / "peta-fab.md")["transmission_tracks"]
+    # Keep a canonical live-ID map independent of the approved watch records.
+    # The visible table links to the indexable watch pages, once per live track.
+    meta = read_front(root / "peta-fab.md")
+    tracks = meta["transmission_tracks"]
+    live_ids = meta.get("live_video_ids")
+    if (not isinstance(live_ids, dict)
+            or set(live_ids) != {track["key"] for track in tracks}
+            or any(not isinstance(vid, str) or not VIDEO_ID.fullmatch(vid)
+                   for vid in live_ids.values())):
+        raise ValueError("PETA_FAB live video IDs must match canonical album keys")
     rows = re.findall(
-        r"^\| ([^|\n]+) \| \[Watch live\]\(https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})\) \| "
-        r"\[Watch here\]\(\{\{ '/videos/peta-fab-live-([a-z0-9-]+)/' \| relative_url \}\}\) \| "
+        r"^\| ([^|\n]+) \| \[Watch live\]\(\{\{ '/videos/peta-fab-live-([a-z0-9-]+)/' \| relative_url \}\}\) \| "
         r"\[Short\]\(https://www\.youtube\.com/shorts/([A-Za-z0-9_-]{11})\) \| "
         r"\[Reel\]\(https://www\.instagram\.com/aiphad0c/reel/[A-Za-z0-9_-]+/\) \|$", peta, re.M)
-    if [(unescape(label), key) for label, _, key, _ in rows] != [
+    if [(unescape(label), key) for label, key, _ in rows] != [
             (track["title"], track["key"]) for track in tracks]:
         raise ValueError("PETA_FAB live media table must match canonical album order and keys")
     seen = {candidate["video_id"] for candidate in candidates.values()}
-    for _, video_id, key, short_id in rows:
+    for _, key, short_id in rows:
+        video_id = live_ids[key]
         if video_id == short_id or video_id in seen or short_id in seen:
             raise ValueError("PETA_FAB live and Short IDs must be unique")
         seen.update((video_id, short_id))
