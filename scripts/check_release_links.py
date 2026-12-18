@@ -24,6 +24,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import yaml
 
+import origin_monitor
 from validate_catalog import FM_RE
 
 PROVIDERS = {
@@ -337,12 +338,22 @@ def main() -> None:
     previous = None
     if args.previous and args.previous.is_file():
         previous = json.loads(args.previous.read_text(encoding="utf-8"))
+    # Keep the origin sample independent of the slower streaming providers.
+    origin = {}
+    if not args.offline:
+        origin_monitor.attach(origin, previous, args.root, os.environ)
+        if "j7_origin" in origin:
+            print("J7_ORIGIN " + json.dumps(origin["j7_origin"], sort_keys=True,
+                                            separators=(",", ":")), flush=True)
     report = build_report(targets, coverage, previous, offline=args.offline)
+    report.update(origin)
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "link-status.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     markdown = render_markdown(report)
+    if "j7_origin" in report:
+        markdown += origin_monitor.summary(report["j7_origin"])
     (args.output / "summary.md").write_text(markdown, encoding="utf-8")
     print(markdown)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
