@@ -1,7 +1,7 @@
 ---
 layout: "watch"
 title: "AIphaD0c — Micropenem | VIAL.6"
-description: "One cell divides. A mutation has a cost. A molecule changes the conditions; another branch survives. A signal about bacterial evolution, selection and resistance without a plan."
+description: "One cell divides. A mutation has a cost. A molecule changes the conditions; another branch survives. A signal about bacterial evolution, selection and resistance."
 video_id: "D1d1XJqDcxQ"
 source_path: "_signals/micropenem.md"
 parent_url: "/signals/micropenem/"
