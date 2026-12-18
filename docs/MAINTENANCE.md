@@ -133,6 +133,42 @@ not as confirmation of an outage.
 Never put personal access tokens, API keys or private playlists in the
 public registry. No external API credentials are required for C1.
 
+### J7 — Daily public origin check
+
+Only the first attempt of the scheduled C1 run on the original repository's
+main branch probes the origin. C1's offline validation, PRs, pushes, manual
+runs and reruns do not probe it. This avoids comparing a push with the
+previous deployment while Pages is still building.
+
+The existing read step makes one direct HTTPS GET per path on
+`aiphad0c.github.io`, with no redirects, retries, third-party services or
+credentials. The socket timeout is 10 seconds. The body limits are 500 KiB
+for robots and 2 MiB per XML file. Only HTTP 200 and the expected plain text
+or XML media types are accepted.
+
+- `/robots.txt` must advertise both project sitemaps and contain no other
+  directives. This file is deployed separately from the owner Pages repository.
+- `/AIphaD0ctrine/sitemap.xml` must cover the canonical checkout, with only
+  the reviewed Google verification files permitted as technical extras.
+- `/AIphaD0ctrine/video-sitemap.xml` must match the approved watch records,
+  their video metadata and the main sitemap's watch URLs.
+
+Read the C1 summary or the `j7_origin` object in `c1-link-report/link-status.json`.
+The same record appears on one `J7_ORIGIN` log line. The report retains HTTP
+codes, counts and bounded findings, never response bodies. A digest identifies
+a changed set of affected URLs without copying untrusted strings. The
+`j7_last_errors` list carries comparison keys across intervening verified C1
+runs. Missing history starts a baseline. No live sample is inferred from carryover.
+
+The private Carbon notification task reads scheduled evidence and suppresses
+unchanged findings and recoveries. It runs outside Actions. J7 does not create
+issues, modify the catalogue, contact Brave or submit anything to Google.
+Transport errors are observations from the runner. Confirm a finding against
+the current Pages deployment before changing content. Search Console remains
+the separate source for Google's fetch and indexing status.
+
+    python -m unittest discover -s tests -p 'test_origin*.py' -v
+
 
 ## Phase C2 — Static full-lyrics search and discoverability readiness
 
