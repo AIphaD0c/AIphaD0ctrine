@@ -7,6 +7,7 @@ lyrics_status: archived
 youtube_video_id: "JeK1ufaXeSc"
 youtube_publish_at: "2026-12-18T10:00:00Z"
 soundcloud_url: "https://soundcloud.com/aipha-d0c/50me-again"
+apple_music_url: "https://music.apple.com/fi/album/50me-again/6842368885?i=6842369131"
 ---
 
 Red ones stacked beside the door  
