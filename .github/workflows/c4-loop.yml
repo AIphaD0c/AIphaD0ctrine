@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       approve_pr:
-        description: 'Owner authorizes exactly one draft link PR (false = plan only)'
+        description: 'Owner authorizes one link branch for an AIphaC0d draft PR (false = plan only)'
         type: boolean
         default: false
         required: true
@@ -29,6 +29,7 @@ on:
   pull_request:
     paths:
       - 'scripts/maintenance_loop.py'
+      - 'scripts/maintenance_handoff.py'
       - 'scripts/apple_identity.py'
       - 'scripts/maintenance_change_guard.py'
       - 'scripts/validate_maintenance_proposals.py'
@@ -41,6 +42,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/maintenance_loop.py'
+      - 'scripts/maintenance_handoff.py'
       - 'scripts/apple_identity.py'
       - 'tests/test_maintenance_loop.py'
       - '.github/workflows/c4-loop.yml'
@@ -205,7 +207,7 @@ jobs:
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.59.1
       - run: node --test tests/search-browser.test.cjs
 
-  draft-pr:
+  prepare-branch:
     needs: preflight
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.approve_pr && github.actor == 'AIphaD0c' && github.run_attempt == 1
     runs-on: ubuntu-latest
@@ -214,7 +216,6 @@ jobs:
     permissions:
       contents: write
       actions: read
-      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -229,7 +230,7 @@ jobs:
         env:
           D3_AUTOMATION_ENABLE: ${{ secrets.D3_AUTOMATION_ENABLE }}
         run: python scripts/continuity_guard.py
-      - name: Revalidate current gate, main revision and preflight digest; create one draft PR
+      - name: Revalidate gate, main revision and preflight digest before preparing one branch
         env:
           GH_TOKEN: ${{ github.token }}
           C44_APPROVE: ${{ inputs.approve_pr }}
@@ -237,4 +238,13 @@ jobs:
           C44_BASE: ${{ inputs.base_commit }}
           C44_CANDIDATE: ${{ inputs.candidate_id }}
           C44_PREFLIGHT_SHA: ${{ needs.preflight.outputs.candidate_sha }}
+          C44_HANDOFF_DIR: ${{ runner.temp }}/c44-handoff
         run: python scripts/maintenance_loop.py publish
+      - name: Retain verified branch handoff for AIphaC0d
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c44-branch-handoff
+          path: ${{ runner.temp }}/c44-handoff/handoff.json
+          if-no-files-found: error
+          retention-days: 2

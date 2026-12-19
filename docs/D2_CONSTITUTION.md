@@ -135,7 +135,7 @@ The existing required D1 policy job runs the D2 regression tests and validates
 this manifest. C4.2 checks the contract before proposal operations; paid manual
 inference requires the Carbon actor, while scheduled inference retains its
 existing limits. C4.4 checks the contract before review issue writes, staging
-and draft PR publication. These are additional preconditions, not substitutes
+and branch creation. These are additional preconditions, not substitutes
 for the existing authorization and evidence guards. Account-wide quotas,
 identity-bound enforcement at all entry points, the CODEOWNERS server setting,
 and a budget controller remain separate controls.

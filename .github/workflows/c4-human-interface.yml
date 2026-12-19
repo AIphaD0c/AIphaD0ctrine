@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - 'scripts/maintenance_reporting.py'
+      - 'scripts/maintenance_handoff.py'
       - 'scripts/brave_monitoring.py'
       - 'scripts/brave_resilience.py'
       - 'tests/test_brave_resilience.py'
@@ -26,6 +27,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/maintenance_reporting.py'
+      - 'scripts/maintenance_handoff.py'
+      - 'tests/test_maintenance_handoff.py'
       - 'scripts/brave_monitoring.py'
       - 'scripts/brave_resilience.py'
       - 'tests/test_brave_resilience.py'

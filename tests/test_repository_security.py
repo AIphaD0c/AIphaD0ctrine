@@ -121,7 +121,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(set(policy.D3_TARGETS), {
             ("c1-link-monitor.yml", "monitor"), ("c3-external-signals.yml", "observe"),
             ("c4-proposals.yml", "propose"), ("c4-loop.yml", "issues"),
-            ("c4-loop.yml", "preflight"), ("c4-loop.yml", "draft-pr"),
+            ("c4-loop.yml", "preflight"), ("c4-loop.yml", "prepare-branch"),
         })
         for (filename, job), target in policy.D3_TARGETS.items():
             raw = (root / ".github/workflows" / filename).read_text()
@@ -163,6 +163,47 @@ class PolicyTests(unittest.TestCase):
                         changed["defaults"] = {"run": {"shell": "custom"}}
                     findings = policy.inspect_workflow(filename, policy.yaml.safe_dump(altered))
                     self.assertIn(("missing_or_unsafe_d3_guard", filename, job), findings)
+
+    def test_c44_writer_cannot_obtain_pr_permissions(self):
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/c4-loop.yml"
+        workflow = policy.yaml.load(path.read_text(), Loader=policy.StrictLoader)
+        perms = workflow["jobs"]["prepare-branch"]["permissions"]
+        self.assertEqual(perms, {"contents": "write", "actions": "read"})
+        for level in ("write", "read"):
+            perms["pull-requests"] = level
+            self.assertIn(f"unexpected_{level}_permissions", self.rules(policy.yaml.safe_dump(workflow), path.name))
+
+    def test_c44_requires_owner_bound_handoff_on_success_only(self):
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/c4-loop.yml"
+        raw = path.read_text()
+        for mutation in ("remove", "always", "ignore", "overbroad", "changed_gate", "missing_digest",
+                         "implicit_authority", "untrusted_directory", "replacement", "duplicate"):
+            with self.subTest(mutation=mutation):
+                workflow = policy.yaml.load(raw, Loader=policy.StrictLoader)
+                steps = workflow["jobs"]["prepare-branch"]["steps"]
+                writer, upload = steps[-2:]
+                if mutation == "remove":
+                    steps.pop()
+                elif mutation == "always":
+                    upload["if"] = "always()"
+                elif mutation == "ignore":
+                    upload["with"]["if-no-files-found"] = "ignore"
+                elif mutation == "overbroad":
+                    upload["with"]["path"] = policy.HANDOFF_DIR + "/*"
+                elif mutation == "changed_gate":
+                    writer["env"]["C44_GATE_RUN"] = "123"
+                elif mutation == "missing_digest":
+                    del writer["env"]["C44_PREFLIGHT_SHA"]
+                elif mutation == "implicit_authority":
+                    workflow["on"]["workflow_dispatch"]["inputs"]["approve_pr"]["default"] = "true"
+                elif mutation == "untrusted_directory":
+                    writer["env"]["C44_HANDOFF_DIR"] = "."
+                elif mutation == "replacement":
+                    upload["with"]["overwrite"] = "true"
+                elif mutation == "duplicate":
+                    workflow["jobs"]["plan"]["steps"].append(copy.deepcopy(upload))
+                rule = "misplaced_c44_handoff" if mutation == "duplicate" else "missing_or_unsafe_c44_handoff"
+                self.assertIn(rule, self.rules(policy.yaml.safe_dump(workflow), path.name))
 
     def test_d3_cannot_move_privileged_commands_into_other_jobs(self):
         for target in policy.D3_TARGETS.values():

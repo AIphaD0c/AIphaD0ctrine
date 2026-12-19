@@ -39,6 +39,7 @@ PRODUCERS = {
                                                  {"push", "workflow_dispatch", "workflow_run"}),
     ("c44-maintenance-plan", "maintenance-plan.json"): ("c4-loop.yml", 439910417,
                                                        MAIN_EVENTS | {"workflow_run"}),
+    ("c44-branch-handoff", "handoff.json"): ("c4-loop.yml", 439910417, {"workflow_dispatch"}),
 }
 MAX_BYTES = 8_000_000
 EVIDENCE_ERROR_CODES = frozenset({
