@@ -6,7 +6,7 @@ Proposed v0.1 for Carbon review. No new authority or credentials are granted.
 
 The fail-closed D3 gate applies to six existing privileged operations:
 C1 issue synchronization, C3 external observations, C4.2 live inference,
-C4.4 review issue writes, preflight staging and draft PR publication.
+C4.4 review issue writes, preflight staging and branch creation.
 The gate is a separate necessary precondition, not an authorization token.
 D1/D2, actor checks, approvals, quotas and evidence controls remain mandatory.
 The gate checks the exact string RUN; missing, blank, STOP or other values
@@ -23,7 +23,9 @@ six D3 gates offline. Before its gate, the C1 monitor already has a token
 with issue write access. C3 can reserve Brave quota and upload the receipt
 before its gate. STOP blocks the six protected operations in jobs that
 receive it. It cannot revoke issued tokens, release reservations or cancel
-steps already running.
+steps already running. STOP cannot revoke AIphaC0d's separate GitHub
+connection or remove an existing branch. During a suspension, leave
+pending branches untouched and suspend draft opening in ChatGPT as well.
 
 ## Carbon configuration (required before production activation)
 

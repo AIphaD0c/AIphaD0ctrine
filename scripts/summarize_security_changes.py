@@ -20,7 +20,8 @@ EFFECTS = {
     "Apple catalog and artist identity": ("scripts/apple_identity", "scripts/observe_external_signals",
                                           "_data/artist_platforms", "scripts/validate_artist_identity"),
     "C4.4 issues and draft PRs": (".github/workflows/c4-loop", "scripts/maintenance_loop",
-                                 "scripts/maintenance_change_guard"),
+                                 "scripts/maintenance_change_guard", "scripts/maintenance_handoff",
+                                 "scripts/maintenance_reporting", ".github/workflows/c4-human-interface"),
     "Pages deployment": (".github/workflows/site.",),
 }
 

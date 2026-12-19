@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 import maintenance_loop as loop
+import maintenance_handoff as handoff
 import brave_monitoring
 from collect_maintenance_evidence import artifact_bytes
 from diagnose_maintenance import (
@@ -202,10 +203,13 @@ def make_report(root, now, configured=None):
         # Recompute; never present stale candidates as actionable.
         keys = ("status", "gate_run_id", "base_commit", "proposal_run_id", "diagnostic_run_id",
                 "decisions", "candidates", "issues", "unproposed_refs", "additional_findings")
-        if not all(saved.get(k) == current.get(k) for k in keys):
+        if not all(loop.governance_policy.strict_equal(saved[k], current[k]) for k in keys):
             raise ValueError("plan superseded")
         loop.current_main(current["base_commit"])
-        result["approval_queue"] = approval_queue(root, current["candidates"], current["decisions"], history)
+        queue = approval_queue(root, current["candidates"], current["decisions"], history)
+        if queue:
+            handoff.annotate(root, queue, current, result["sources"]["c44"]["run_id"], now)
+        result["approval_queue"] = queue
         result["approval_queue_state"] = "current"
         result["gate_run"] = current["gate_run_id"]
         result["base_commit"] = current["base_commit"]
@@ -230,8 +234,14 @@ def render(report):
                   "  - Old: "+(row["old_url"] or ("registered; inspect source" if row["old_url_registered"] else "not registered")),
                   "  - New: "+row["new_url"], "  - Gate: "+str(row["gate_run"]),
                   "  - Apple artist ID (C3): "+str(row["apple_artist_id"]),
-                  "  - Base: "+row["base_commit"], "  - Candidate: "+row["candidate_id"],
-                  "  - Identity and reachability must pass preflight; [owner approval]("+row["approval_url"]+")."]
+                  "  - Base: "+row["base_commit"], "  - Candidate: "+row["candidate_id"]]
+        if row["state"] == "awaiting_owner_approval":
+            lines.append("  - Check the release with your distributor before [owner approval]("+row["approval_url"]+").")
+        elif row["state"] == "awaiting_aiphac0d_draft":
+            lines += ["  - Prepared commit: "+row["prepared_commit"],
+                      f"  - Send **K7.4 {row['dispatch_run_id']}** to AIphaC0d for a draft. Do not dispatch again."]
+        elif row["state"] == "branch_review_required":
+            lines.append("  - Inspect the existing branch and run history. Do not dispatch again.")
     if "discoverability" in report:
         lines += render_discoverability(report["discoverability"])
     lines += ["", "## Priority findings", "",

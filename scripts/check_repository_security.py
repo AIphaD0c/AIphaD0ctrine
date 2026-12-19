@@ -35,11 +35,13 @@ OWNER = ("github.ref == 'refs/heads/main' && github.event_name == 'workflow_disp
 UPSTREAM = ("github.event_name != 'workflow_run' || "
             "(github.event.workflow_run.head_repository.full_name == github.repository && "
             "github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request')")
+C44_WRITER = ("c4-loop.yml", "prepare-branch")
+HANDOFF_DIR = "${{ runner.temp }}/c44-handoff"
 WRITE_JOBS = {
     ("site.yml", "deploy"): {"pages", "id-token"},
     ("c1-link-monitor.yml", "monitor"): {"issues"},
     ("c4-loop.yml", "issues"): {"issues"},
-    ("c4-loop.yml", "draft-pr"): {"contents", "pull-requests"},
+    C44_WRITER: {"contents"},
     ("codeql.yml", "codeql"): {"security-events"},
 }
 I3_KEY_EXPRESSION = "${{ steps.budget.outputs.reserved == 'true' && steps.reservation.outputs.artifact-id != '' && secrets.BRAVE_SEARCH_API_KEY || '' }}"
@@ -59,7 +61,7 @@ D3_TARGETS = {
     ("c4-proposals.yml", "propose"): "python scripts/propose_maintenance.py --live",
     ("c4-loop.yml", "issues"): "python scripts/maintenance_loop.py issues",
     ("c4-loop.yml", "preflight"): "python scripts/maintenance_loop.py stage",
-    ("c4-loop.yml", "draft-pr"): "python scripts/maintenance_loop.py publish",
+    C44_WRITER: "python scripts/maintenance_loop.py publish",
 }
 # Keep read authority as narrow as write authority. All other jobs are
 # limited to reading repository contents unless separately reviewed.
@@ -77,7 +79,7 @@ EXTRA_READS = {
 D3_NEEDS = {
     ("c4-loop.yml", "issues"): "plan",
     ("c4-loop.yml", "preflight"): "plan",
-    ("c4-loop.yml", "draft-pr"): "preflight",
+    C44_WRITER: "preflight",
 }
 
 
@@ -91,7 +93,7 @@ def d3_gate(key):
 
 
 def d3_guard_valid(key, spec, steps):
-    condition = OWNER if key in {("c4-loop.yml", "preflight"), ("c4-loop.yml", "draft-pr")} else MAIN
+    condition = OWNER if key in {("c4-loop.yml", "preflight"), C44_WRITER} else MAIN
     if (spec.get("environment") != D3_ENVIRONMENT or spec.get("if") != condition
             or spec.get("needs") != D3_NEEDS.get(key, "validate")
             or spec.get("continue-on-error", "false") != "false"
@@ -107,6 +109,30 @@ def d3_guard_valid(key, spec, steps):
     return (operation.get("if") == d3_gate(key).get("if")
             and operation.get("continue-on-error", "false") == "false"
             and "shell" not in operation and "working-directory" not in operation)
+
+
+def c44_handoff_valid(workflow, steps):
+    """Only a successful, owner-bound writer can attest to the prepared branch."""
+    approve = workflow["on"]["workflow_dispatch"]["inputs"]["approve_pr"]
+    if (approve.get("type") != "boolean" or approve.get("default") != "false"
+            or approve.get("required") != "true" or len(steps) < 2):
+        return False
+    writer, upload = steps[-2:]
+    return (writer.get("run") == D3_TARGETS[C44_WRITER]
+            and writer.get("env") == {
+                "GH_TOKEN": "${{ github.token }}",
+                "C44_APPROVE": "${{ inputs.approve_pr }}",
+                "C44_GATE_RUN": "${{ inputs.gate_run }}",
+                "C44_BASE": "${{ inputs.base_commit }}",
+                "C44_CANDIDATE": "${{ inputs.candidate_id }}",
+                "C44_PREFLIGHT_SHA": "${{ needs.preflight.outputs.candidate_sha }}",
+                "C44_HANDOFF_DIR": HANDOFF_DIR}
+            and upload == {"name": "Retain verified branch handoff for AIphaC0d",
+                           "if": "success()",
+                           "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+                           "with": {"name": "c44-branch-handoff",
+                                    "path": HANDOFF_DIR + "/handoff.json",
+                                    "if-no-files-found": "error", "retention-days": "2"}})
 
 
 def verified_history(steps, source):
@@ -155,7 +181,7 @@ SENSITIVE_NAMES = re.compile(
     r"credentials\.json|service-account\.json|[^/]+\.(?:pem|p12|pfx|key))$", re.I)
 REPORT_DIRS = {"c1-report", "c1-offline", "c2-report", "c3-report", "c3-offline", "c3-budget",
                "c4-input", "c4-report", "c42-input", "c42-report", "c43-input", "c43-report",
-               "c44-report", "c45-report", "d1-report"}
+               "c44-report", "c44-handoff", "c45-report", "d1-report"}
 SECRET_PATTERNS = (
     re.compile(rb"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
     re.compile(rb"(?<![A-Za-z0-9_-])(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}|sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,})(?![A-Za-z0-9_-])"),
@@ -232,7 +258,7 @@ def inspect_workflow(path, raw):
             if actual != allowed:
                 add("unexpected_write_permissions", job)
             if actual:
-                expected = (OWNER if (filename, job) == ("c4-loop.yml", "draft-pr")
+                expected = (OWNER if key == C44_WRITER
                             else "github.ref == 'refs/heads/main' && needs.build.outputs.pages_source == 'workflow'"
                             if (filename, job) == ("site.yml", "deploy")
                             else MAIN if filename != "codeql.yml" else None)
@@ -252,6 +278,8 @@ def inspect_workflow(path, raw):
                 add("missing_d3_plan_dependency", job)
             if key in D3_TARGETS and ("defaults" in workflow or not d3_guard_valid(key, spec, steps)):
                 add("missing_or_unsafe_d3_guard", job)
+            if key == C44_WRITER and not c44_handoff_valid(workflow, steps):
+                add("missing_or_unsafe_c44_handoff", job)
             if key in {("c1-link-monitor.yml", "monitor"), ("c3-external-signals.yml", "observe")}:
                 if not verified_history(steps, filename[:2]):
                     add("missing_verified_history", job)
@@ -261,6 +289,9 @@ def inspect_workflow(path, raw):
                 if not isinstance(step, dict):
                     add("invalid_step", job)
                     continue
+                if (filename == "c4-loop.yml" and step.get("with", {}).get("name") == "c44-branch-handoff"
+                        and (key != C44_WRITER or step is not steps[-1])):
+                    add("misplaced_c44_handoff", job)
                 uses = step.get("uses")
                 if uses is not None:
                     if not isinstance(uses, str) or not PIN.fullmatch(uses):

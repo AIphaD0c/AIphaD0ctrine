@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""C4.4 controlled loop. Read-only planning; explicit approval for one draft PR.
+"""C4.4 controlled loop. Read-only planning and one owner-approved branch.
 
 No model calls, no merge, no direct main writes, no arbitrary patch execution.
 """
@@ -74,7 +74,7 @@ LOOP_ERROR_CODES = frozenset({
     "preflight_digest_mismatch", "preview_mismatch",
     "source_expired", "source_provenance_mismatch",
     "source_timestamp_mismatch", "source_unavailable",
-    "unexpected_local_diff", "unexpected_pr_response",
+    "unexpected_local_diff", "invalid_dispatch_run", "prepared_branch_mismatch",
     "unexpected_remote_diff", "unsupported_catalog_evidence",
     "wrong_repository",
 })
@@ -401,7 +401,7 @@ REQUIRED_MAIN_CHECKS = {"D1 policy", "build", "CodeQL (python)",
 
 
 def enforce_main_rules(rows):
-    """Fail closed for draft PR writes unless server-side main rules are active.
+    """Fail closed for branch writes unless server-side main rules are active.
 
     The branch-rules API reports active rules, not every bypass permission.
     The owner must independently ensure automation is not exempted.
@@ -430,6 +430,13 @@ def current_main(base):
     enforce_main_rules(gh("/rules/branches/main?per_page=100"))
 
 
+def current_gate(gate_run, base):
+    """Recheck the already validated gate before offering or preparing a branch."""
+    run = gate.ready_run(REPO, GATE_WORKFLOW, {"push", "workflow_dispatch", "workflow_run"})
+    require(run["id"] == gate_run and run["head_sha"] == base and run["run_attempt"] == 1
+            and run["conclusion"] == "success", "gate_superseded_or_mismatch")
+
+
 def approval(root, now):
     require(carbon_dispatch(os.environ)
             and os.environ.get("C44_APPROVE") == "true", "owner_dispatch_required")
@@ -440,6 +447,7 @@ def approval(root, now):
     require(bool(SHA.fullmatch(base)) and bool(DIGEST.fullmatch(cid)), "invalid_approval_fields")
     current_main(base)
     p = plan(root, now)
+    current_gate(int(raw), base)
     return selected(root, p, int(raw), base, cid)
 
 
@@ -455,9 +463,41 @@ def stage(root, now):
     return pv["candidate_sha256"]
 
 
+def branch_receipt(candidate, commit, run_id):
+    """Bind the writer's result to one dispatch. No instructions or PR authority."""
+    return {"schema_version": 1, "status": "branch_prepared", "run_id": run_id,
+            "repository": REPO, "branch": BRANCH_PREFIX + candidate["candidate_id"],
+            "head_sha": commit, "candidate": candidate, "execution_authorized": False}
+
+
+def verify_branch(candidate, commit):
+    """Check the sole parent, exact file bytes and current ref, even after publication."""
+    base = candidate["base_commit"]
+    path = candidate["operation"]["path"]
+    branch = BRANCH_PREFIX + candidate["candidate_id"]
+    require(isinstance(commit, str) and SHA.fullmatch(commit) and commit != base, "invalid_new_commit")
+    revision = gh("/commits/"+commit)
+    files = revision["files"]
+    require(revision["sha"] == commit and [p["sha"] for p in revision["parents"]] == [base]
+            and len(files) == 1 and files[0]["filename"] == path and files[0]["status"] == "modified",
+            "unexpected_remote_diff")
+    content = gh("/contents/"+path+"?ref="+commit)
+    require(content["type"] == "file" and content["path"] == path and content["sha"] == files[0]["sha"]
+            and content["encoding"] == "base64" and 0 < content["size"] <= guard.MAX_FILE + 512,
+            "prepared_branch_mismatch")
+    raw = base64.b64decode("".join(content["content"].splitlines()), validate=True)
+    require(len(raw) == content["size"] and digest(raw) == candidate["candidate_sha256"],
+            "prepared_branch_mismatch")
+    ref = gh("/git/ref/heads/"+branch)
+    require(ref["ref"] == "refs/heads/"+branch and ref["object"]["type"] == "commit"
+            and ref["object"]["sha"] == commit, "prepared_branch_mismatch")
+
+
 def publish(root, now):
     candidate, pv = approval(root, now)
     require(os.environ.get("C44_PREFLIGHT_SHA") == pv["candidate_sha256"], "preflight_digest_mismatch")
+    run = os.environ.get("GITHUB_RUN_ID", "")
+    require(bool(re.fullmatch(r"[1-9][0-9]{0,15}", run)), "invalid_dispatch_run")
     base = candidate["base_commit"]
     current_main(base)
     path = candidate["operation"]["path"]
@@ -472,25 +512,9 @@ def publish(root, now):
                  "content": base64.b64encode(pv["candidate_bytes"]).decode("ascii"),
                  "sha": old_blob, "branch": branch}, "PUT")
     commit = changed["commit"]["sha"]
-    require(bool(SHA.fullmatch(commit)), "invalid_new_commit")
-    compare = gh("/compare/"+base+"..."+commit)
-    require(compare.get("ahead_by") == 1 and compare.get("behind_by") == 0
-            and len(compare.get("files", [])) == 1
-            and compare["files"][0].get("filename") == path
-            and compare["files"][0].get("status") == "modified", "unexpected_remote_diff")
+    verify_branch(candidate, commit)
     current_main(base)
-    slug = guard.PATH.fullmatch(path).group(1)
-    url = candidate["operation"]["new_url"]
-    body = (f"<!-- C44:{candidate['candidate_id']}:{slug}:{digest(url.encode('ascii'))} -->\n"
-            f"Gate run: {candidate['gate_run_id']}\nBase: {base}\n"
-            f"Field: {FIELD}\nProposed destination: {url}\n"
-            f"Apple artist ID: {candidate['apple_artist_id']}\n"
-            "Independent Apple catalog lookup and local catalog/site checks passed before PR creation.\n"
-            "Human review and merge required. No automatic merge or playback claim.")
-    pr = gh("/pulls", {"title": "[C4.4] Review Apple Music link: "+slug,
-                        "head": branch, "base": "main", "body": body, "draft": True}, "POST")
-    require(type(pr.get("number")) is int and pr.get("draft") is True, "unexpected_pr_response")
-    return pr["number"]
+    return branch_receipt(candidate, commit, int(run))
 
 
 def review_issue_payload(row, gate_id):
@@ -610,7 +634,17 @@ def main():
                 file.write("candidate_sha="+value+"\n")
             return
         if args.mode == "publish":
-            print("Draft PR created: #"+str(publish(args.root, now)))
+            directory = Path(os.environ["C44_HANDOFF_DIR"])
+            directory.mkdir(exist_ok=False)
+            receipt = publish(args.root, now)
+            (directory/"handoff.json").write_bytes(canonical(receipt) + b"\n")
+            message = (f"Prepared `{receipt['branch']}` at `{receipt['head_sha']}`. "
+                       f"After C4.5 verifies the handoff, send **K7.4 {receipt['run_id']}** "
+                       "to AIphaC0d for a draft. No PR was opened by Actions.")
+            print(message)
+            if os.getenv("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+                    file.write(message + "\n")
             return
         if args.mode == "issues":
             p = plan(args.root, now)

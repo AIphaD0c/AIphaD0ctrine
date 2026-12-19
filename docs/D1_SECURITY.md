@@ -16,7 +16,7 @@
   from Jekyll. A limited tracked-text scan detects common credential formats
   and private filenames without printing matched values.
 - Dependabot includes the AIphaD0m Python project.
-- C4.4 cannot stage or publish an approved draft PR unless main is reported
+- C4.4 cannot stage an Apple link or create its branch unless main is reported
   protected and the active branch rules include deletion protection, force
   push protection, required pull requests with at least one approval,
   mandatory code owner review, stale-approval dismissal and strict checks for D1 policy, build
@@ -30,7 +30,7 @@ Under **Require a pull request before merging**, select **Require review from
 Code Owners**. Keep the existing single approval, stale-review dismissal, five
 required checks and empty bypass list. Verify the saved rule reports
 `require_code_owner_review: true`. A pull request cannot enable the server rule.
-Until it is enabled, C4.4 blocks staging and publishing Apple link drafts.
+Until it is enabled, C4.4 blocks staging and creating Apple link branches.
 Monitoring and routine review issues continue.
 
 AIphaC0d prepares changes. AIphaD0c reviews and merges through the owner's
@@ -39,7 +39,7 @@ without fallback to the owner account. A write collaborator can still merge
 an already approved change under a review-only ruleset. The account used
 for an approval does not prove which person or application operated it.
 
-The manual C3 release reservation, C4.2 live request and C4.4 draft request
+The manual C3 release reservation, C4.2 live request and C4.4 branch request
 require the original Carbon account ID and login, matching triggering login,
 the original repository and owner IDs, main, and a first attempt. Scheduled
 C4.2 runs keep their existing daily limit. The Actions environment is trusted
@@ -90,7 +90,7 @@ attributed to the owner), a separate trusted human reviewer with write
 access is needed for a one-review rule. Do not silently relax the rule or
 give the agent bypass privileges. Keep the sole owner as reviewer by
 having AIphaC0d author the PR. Owner-authored PRs can be blocked.
-A GitHub Actions bot-authored maintenance PR can be reviewed by the owner.
+For K7.4, GitHub Actions prepares the commit. AIphaC0d opens the draft.
 
 A scan job completing successfully means analysis completed, not that
 there are no findings. In the ruleset, if available, enable Require code
@@ -106,11 +106,9 @@ linear history as part of this baseline.
 - Settings > Actions > General: default token permissions read-only;
   require approval for all outside collaborators' fork workflow runs.
   Allow only trusted actions; require full SHA pins where available.
-  Leave automatic approval disabled. GitHub combines the ability for
-  Actions to create and approve PRs into one setting; C4.4 needs PR creation
-  but never calls approval. Enable that setting only after server-side
-  protections are active, if draft PR creation is desired. Otherwise
-  leave it off and use manual PR creation.
+  Leave **Allow GitHub Actions to create and approve pull requests** off.
+  The C4.4 `prepare-branch` job needs only `contents: write` and `actions: read`.
+  AIphaC0d uses its own GitHub connection outside Actions to open the draft.
 - Settings > Environments > github-pages: restrict deployment to main.
   Consider an owner-reviewed environment for the C4.4 writer in a later
   change. Do not add a nominal unprotected environment as a safety claim.
@@ -136,6 +134,6 @@ agent isolation and budget/credential governance are separate work.
 Public archive AIphaD0m/AIphaD0m_v0.1.zip should be reviewed separately
 before it is replaced or distributed further.
 
-For generated C4.4 PRs, if the GITHUB_TOKEN event does not trigger checks,
-run the site, CodeQL and D1 workflows manually on the candidate branch.
-Never merge without the required checks. Main still requires human review.
+Check all five required results on the draft's current head commit.
+The branch preflight alone does not satisfy those checks or Carbon review.
+See [K7.4 draft opening](MAINTENANCE.md#k74-draft-opening).

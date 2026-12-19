@@ -202,7 +202,9 @@ class CandidateTests(unittest.TestCase):
                     loop.approval(self.root, NOW)
             current_main.assert_not_called()
             plan.assert_not_called()
-            self.assertEqual(loop.approval(self.root, NOW)[0], c)
+            with patch.object(loop, "current_gate") as gate:
+                self.assertEqual(loop.approval(self.root, NOW)[0], c)
+                gate.assert_called_once_with(123, BASE)
             current_main.assert_called_once_with(BASE)
 
     @patch.object(loop, "current_main")
