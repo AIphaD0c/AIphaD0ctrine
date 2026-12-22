@@ -4,6 +4,7 @@ vial: 5
 order: 3
 layout: signal
 lyrics_status: archived
+youtube_video_id: "gCiujYA1jQY"
 soundcloud_url: "https://soundcloud.com/aipha-d0c/cxc"
 spotify_url: "https://open.spotify.com/track/4sitY0GGXRAY7Xmn5VCnEn"
 apple_music_url: "https://music.apple.com/fi/song/cxc/6809206638"
