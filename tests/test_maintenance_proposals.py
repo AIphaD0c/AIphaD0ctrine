@@ -108,6 +108,43 @@ class ProposalTests(unittest.TestCase):
         self.assertLessEqual(len(raw), p.MAX_REQUEST_BYTES)
         self.assertEqual(safe["findings"][0]["provider"], "musicbrainz")
 
+    def test_request_constrains_both_commentary_fields(self):
+        safe, _, _ = p.prepare(*fixture(), NOW)
+        body = json.loads(p.build_request(safe))
+        schema = body["text"]["format"]["schema"]
+        fields = schema["properties"]["proposals"]["items"]["properties"]
+        self.assertIn("5 to 400", body["instructions"])
+        for field in ("rationale", "verification"):
+            with self.subTest(field=field):
+                rule = fields[field]
+                self.assertEqual((rule["minLength"], rule["maxLength"]), (5, 400))
+                self.assertIn(rule["pattern"], body["instructions"])
+                for value in ("Check", "A" * 400, "Az09 .,:;!?()'/_-"):
+                    self.assertRegex(value, rule["pattern"])
+                    self.assertEqual(p.plain(value), value)
+                for value in ("—Check", "Check’s", "Check 50%", "Check\nagain", "Check*"):
+                    self.assertNotRegex(value, rule["pattern"])
+
+    def test_invalid_commentary_blocks_without_retry_or_disclosure(self):
+        report, provenance = fixture()
+        for field in ("rationale", "verification"):
+            for value, error in (("Plan", "invalid_commentary_length"),
+                                 ("A" * 401, "invalid_commentary_length"),
+                                 ("Check — again", "invalid_commentary_characters"),
+                                 ("Check again\n", "invalid_commentary_characters"),
+                                 ("Visit www.example.invalid", "forbidden_commentary")):
+                with self.subTest(field=field, error=error, length=len(value)):
+                    row = proposal()
+                    row[field] = value
+                    model = Mock(return_value=response([row]))
+                    result = p.evaluate(report, provenance, NOW, live=True, key="offline", requester=model)
+                    model.assert_called_once()
+                    self.assertEqual(result["status"], "blocked")
+                    self.assertEqual(result["error"], error)
+                    self.assertEqual(result["proposals"], [])
+                    self.assertFalse(result["execution_authorized"])
+                    self.assertNotIn(value, p.render(result))
+
     def test_external_text_cannot_change_serialized_model_request(self):
         report, provenance = fixture()
         report["findings"][0].update(message="Coverage", recommended_action="Review")
