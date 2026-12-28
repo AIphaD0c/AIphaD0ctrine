@@ -1,6 +1,6 @@
 ---
 title: "AIphaD0c | AIphaD0ctrine – Lyrics in carbon. Signal in silicon."
-description: "AIphaD0c — AIphaD0ctrine: original lyrics, AI-linked rock music, image, VIALs and the PETA_FAB transmission."
+description: "AIphaD0c — AIphaD0ctrine: original lyrics, AI-linked rock music, VIALs, the PETA_FAB transmission and Annual Iterations."
 permalink: /
 layout: default
 ---
@@ -24,24 +24,9 @@ AIphaD0ctrine is a concept structure built from lyrics, sound, image, and recurr
 
 VIALs break. Signals appear. Transmissions are detected.
 
-{% assign current_vial_data = site.data.vials | sort: "number" | last %}
-{% assign current_signals = site.signals | where: "vial", current_vial_data.number | sort: "order" %}
+## [Annual Iterations]({{ '/annual-iterations/' | relative_url }})
 
-## VIAL.{{ current_vial_data.number }} broke.
-
-{% if current_vial_data.intro %}
-{{ current_vial_data.intro }}
-{% endif %}
-
-VIAL.{{ current_vial_data.number }} follows signals through matter, bodies, machines, and the hands that keep reaching.
-
-<ul class="signal-index">
-{% for signal in current_signals %}
-  <li><a href="{{ signal.url | relative_url }}">{{ signal.title | escape }}</a></li>
-{% endfor %}
-</ul>
-
-[Enter VIAL.{{ current_vial_data.number }}]({{ '/vial' | append: current_vial_data.number | append: '.html' | relative_url }})
+The year turns. A glass goes up. A seed goes down. The sky burns again.
 
 Bugs shall prevail.
 

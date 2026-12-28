@@ -21,6 +21,8 @@
   {% elsif page.layout == "vial" %}
     {% assign vial_data = site.data.vials | where: "number", page.vial | first %}
     {% assign share_image = vial_data.cover | absolute_url %}
+  {% elsif page.cover %}
+    {% assign share_image = page.cover | absolute_url %}
   {% endif %}
 
   <title>{{ page_title | strip | escape }}</title>
@@ -73,6 +75,7 @@
   <nav class="archive-nav" aria-label="Archive navigation">
     <a href="{{ '/' | relative_url }}">Transmission</a>
     <a href="{{ '/peta-fab/' | relative_url }}">PETA_FAB</a>
+    <a {% if page.url == "/lyrics/" %}id="annual-iterations" {% endif %}href="{{ '/annual-iterations/' | relative_url }}">Annual Iterations</a>
     <a href="{{ '/search/' | relative_url }}">Search</a>
     <a href="{{ '/lyrics/' | relative_url }}">Lyrics</a>
     <a href="{{ '/about/' | relative_url }}">About</a>

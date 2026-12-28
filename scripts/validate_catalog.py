@@ -231,18 +231,23 @@ def built_catalog(built: Path, vials: list[dict], signals: list[dict]) -> list[s
                 if plain_text(first_line) not in plain_text(text):
                     errors.append(f"VIAL.{num}: missing lyrics for {signal['slug']}")
 
-    newest = max(v["number"] for v in vials)
     home = built / "index.html"
     listing = built / "lyrics" / "index.html"
-    for page in [home, listing]:
-        if not page.is_file():
-            errors.append(f"Missing catalog listing: {page}")
-            continue
-        text = page.read_text(encoding="utf-8")
-        required = signals if page == listing else by_vial[newest]
-        for signal in required:
+    if not home.is_file():
+        errors.append(f"Missing catalog listing: {home}")
+    else:
+        text = home.read_text(encoding="utf-8")
+        for section in ("annual-iterations", "lyrics"):
+            if f'href="/AIphaD0ctrine/{section}/"' not in text:
+                errors.append(f"index.html: missing {section} link")
+
+    if not listing.is_file():
+        errors.append(f"Missing catalog listing: {listing}")
+    else:
+        text = listing.read_text(encoding="utf-8")
+        for signal in signals:
             if f'/AIphaD0ctrine/signals/{signal["slug"]}/' not in text:
-                errors.append(f"{page.relative_to(built)}: missing {signal['slug']} link")
+                errors.append(f"lyrics/index.html: missing {signal['slug']} link")
 
     sitemap = built / "sitemap.xml"
     try:

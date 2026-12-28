@@ -210,6 +210,7 @@ def audit(root: Path, source: Path) -> dict:
         "/about/": (root / "about/index.html", False),
         "/lyrics/": (root / "lyrics/index.html", False),
         "/peta-fab/": (root / "peta-fab/index.html", False),
+        "/annual-iterations/": (root / "annual-iterations/index.html", True),
         "/annual-iterations/merry-me-world/": (
             root / "annual-iterations/merry-me-world/index.html", False
         ),

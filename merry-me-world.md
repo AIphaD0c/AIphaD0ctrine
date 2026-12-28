@@ -3,6 +3,9 @@ title: "Merry Me, World? — AIphaD0c | Annual Iterations"
 description: "Two cities count down to midnight. A carousel turns among the ruins."
 layout: default
 permalink: /annual-iterations/merry-me-world/
+film_url: https://youtu.be/upSo1WWquNk
+short_url: https://www.youtube.com/shorts/UCKc3IHe3IE
+reel_url: https://www.instagram.com/aiphad0c/reel/DhfZ0E0tVTX/
 ---
 
 <p class="signal-meta">AIphaD0c · Annual Iterations</p>
@@ -20,6 +23,6 @@ Another reaches for a hand on the stairs.
 The year turns.  
 The carousel turns.
 
-[Watch the full QHD film with lyrics](https://youtu.be/upSo1WWquNk) · [YouTube Short](https://www.youtube.com/shorts/UCKc3IHe3IE) · [Instagram Reel](https://www.instagram.com/aiphad0c/reel/DhfZ0E0tVTX/)
+[Watch the full QHD film with lyrics]({{ page.film_url }}) · [YouTube Short]({{ page.short_url }}) · [Instagram Reel]({{ page.reel_url }})
 
-[Annual Iterations]({{ '/lyrics/#annual-iterations' | relative_url }})
+[Annual Iterations]({{ '/annual-iterations/' | relative_url }})
