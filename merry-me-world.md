@@ -20,4 +20,6 @@ Another reaches for a hand on the stairs.
 The year turns.  
 The carousel turns.
 
+[Watch the full QHD film with lyrics](https://youtu.be/upSo1WWquNk) · [YouTube Short](https://www.youtube.com/shorts/UCKc3IHe3IE) · [Instagram Reel](https://www.instagram.com/aiphad0c/reel/DhfZ0E0tVTX/)
+
 [Annual Iterations]({{ '/lyrics/#annual-iterations' | relative_url }})
