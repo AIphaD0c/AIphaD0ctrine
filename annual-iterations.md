@@ -16,6 +16,8 @@ The year turns. The hands change. The gesture survives.
 On the Wiesn, a glass is raised. In the field, a mustard seed goes back into the earth.
 At midnight, one city counts down to the flash. Another counts the seconds until the blast.
 
+[Listen to Annual Iterations on SoundCloud](https://soundcloud.com/aipha-d0c/sets/annual-iterations)
+
 {% assign bustard = site.signals | where: "url", "/signals/bustard/" | first %}
 {% assign merry = site.pages | where: "permalink", "/annual-iterations/merry-me-world/" | first %}
 <table class="annual-iterations" aria-label="Annual Iterations signals">
@@ -46,6 +48,7 @@ At midnight, one city counts down to the flash. Another counts the seconds until
     <tr>
       <th scope="row"><a href="{{ merry.url | relative_url }}">Merry Me, World?</a></th>
       <td>
+        <a href="{{ merry.soundcloud_url }}">SoundCloud</a>
         <a href="{{ merry.film_url }}">Film</a>
         <a href="{{ merry.short_url }}">Short</a>
         <a href="{{ merry.reel_url }}">Reel</a>
