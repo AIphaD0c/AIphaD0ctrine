@@ -15,6 +15,18 @@ These works are presented as manifestations within **AIphaD0ctrine**.
 
 [Search titles and full lyrics]({{ '/search/' | relative_url }})
 
+## Annual Iterations {#annual-iterations}
+
+<section class="annual-iterations" aria-labelledby="annual-iterations">
+  <img src="{{ '/assets/images/annual-iterations.webp' | relative_url }}" width="360" height="360"
+       alt="A folded paper hexagram encircled by a beer stein and grain, mustard flowers and a piglet, and a carousel beneath fireworks.">
+  <ul class="signal-index">
+    <li><a href="https://soundcloud.com/aipha-d0c/cxc-auf-die-wiesn">CxC (Auf die Wiesn)</a></li>
+    <li><a href="{{ '/signals/bustard/' | relative_url }}">Bustard</a></li>
+    <li><a href="{{ '/annual-iterations/merry-me-world/' | relative_url }}">Merry Me, World?</a></li>
+  </ul>
+</section>
+
 ## VIAL structure
 
 {% assign vials = site.data.vials | sort: "number" %}
