@@ -185,6 +185,29 @@ a:focus-visible {
   border-bottom: 1px solid #263847;
   padding-bottom: 0.6rem;
 }
+.annual-iterations {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  border-bottom: 1px solid #263847;
+  padding-bottom: 1.5rem;
+}
+.annual-iterations img {
+  width: min(100%, 360px);
+  margin: 0;
+  border: 0;
+}
+.annual-iterations .signal-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.annual-iterations a {
+  display: inline-block;
+  padding: 0.45rem 0;
+  font-size: 1.15rem;
+}
 .individual-signal h1 {
   margin-top: 0.5rem;
 }
