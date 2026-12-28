@@ -56,7 +56,7 @@ identified as the instrumental PETA_FAB introduction.
 VIAL-specific image and verified SoundCloud album playlist URLs are in
 `_data/vials.yml`. A new VIAL needs one small `vialN.md` wrapper containing
 `layout: vial`, `vial: N`, and `permalink: /vialN.html`; no manual track
-lists are required. The homepage always displays the latest numbered VIAL.
+lists are required. The homepage links to Annual Iterations and the lyrics index.
 The lyrics index and individual /signals/<slug>/ pages update automatically.
 
 Do not invent song streaming links. Optionally add verified per-track URLs as
