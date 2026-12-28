@@ -4,6 +4,7 @@ vial: 4
 order: 5
 layout: signal
 lyrics_status: archived
+youtube_video_id: "74jVPLMbNyI"
 soundcloud_url: "https://soundcloud.com/aipha-d0c/3rd-rock"
 spotify_url: "https://open.spotify.com/track/3rqar8qdTU708akWFiGLNo"
 apple_music_url: "https://music.apple.com/fi/song/3rd-rock/6794613232"
