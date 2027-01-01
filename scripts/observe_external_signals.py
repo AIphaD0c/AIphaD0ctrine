@@ -135,8 +135,110 @@ def get_json(base, params, headers=None):
     return data
 
 
+def title_key(value):
+    """Keep title operators significant and retain the HE@T / Heat match."""
+    if not isinstance(value, str):
+        return ""
+    text = unicodedata.normalize("NFKC", value).casefold().replace("@", "a")
+    return re.sub(r"\s*([=→<])\s*", r"\1", " ".join(text.split()))
+
+
 def matches(title, rows):
-    return [slug for slug, row in rows.items() if norm(title) == norm(row["title"])]
+    key = title_key(title)
+    hits = [slug for slug, row in rows.items() if key and key == title_key(row["title"])]
+    return hits if len(hits) == 1 else []
+
+
+# Reviewed non-VIAL Apple recordings (H6). Keep their evidence outside the
+# canonical signal list consumed by C4.4. Never load the H6 patch map at runtime.
+PETA_ALBUM = 6818471812
+WIESN_ALBUM = 6809757265
+APPLE_VARIANTS = {
+    6818471815: (PETA_ALBUM, "peta_fab:t-before-zero", "t<0"),
+    6818472057: (PETA_ALBUM, "peta_fab:t-0", "t=0"),
+    6818472059: (PETA_ALBUM, "peta_fab:sugar-cane", "Sugar Cane"),
+    6818472060: (PETA_ALBUM, "peta_fab:heat-without-heirs", "Heat Without Heirs"),
+    6818472061: (PETA_ALBUM, "peta_fab:t-to-0", "T → 0"),
+    6818472062: (PETA_ALBUM, "peta_fab:vestigial-mind", "Vestigial Mind"),
+    6818472063: (PETA_ALBUM, "peta_fab:cxc", "CxC"),
+    6818472064: (PETA_ALBUM, "peta_fab:wasted-time", "Waisted Time"),
+    6818472065: (PETA_ALBUM, "peta_fab:end-trophy-optimized-obligated", "End Trophy"),
+    6809757266: (WIESN_ALBUM, "variant:cxc-auf-die-wiesn", "CxC Auf die Wiesn"),
+}
+VERSION_TITLES = {title_key(title) for _, _, title in APPLE_VARIANTS.values()}
+
+
+def apple_ids(url, country=None):
+    """Return (track, album) for a song URL or an album URL with exactly one i."""
+    if not isinstance(url, str) or len(url) > 1024:
+        return None
+    try:
+        p = urlsplit(url)
+        pairs = parse_qsl(p.query, keep_blank_values=True, max_num_fields=16)
+    except ValueError:
+        return None
+    path = re.fullmatch(r"/(fi|us)/(song|album)/(?:[^/]+/)?([1-9][0-9]{0,18})/?", p.path)
+    if (p.scheme != "https" or p.netloc != "music.apple.com" or p.fragment or not path
+            or (country and country != path[1])):
+        return None
+    ids = [v for k, v in pairs if k == "i"]
+    if path[2] == "song":
+        return (int(path[3]), None) if not ids else None
+    if len(ids) != 1 or not re.fullmatch(r"[1-9][0-9]{0,18}", ids[0]):
+        return None
+    return int(ids[0]), int(path[3])
+
+
+def registered_tracks(rows):
+    by_id = {}
+    for slug, row in rows.items():
+        for link in row.get("registered_release_links", []):
+            ids = apple_ids(link)
+            if ids:
+                by_id.setdefault(ids[0], set()).add((slug, ids[1]))
+    return by_id
+
+
+def apple_recording(item, country, rows, registered):
+    """Resolve one edition or abstain. A conflicting ID cannot fall back to a title."""
+    ids = apple_ids(item.get("trackViewUrl"), country)
+    if not ids:
+        return None
+    tid, album = ids
+    if "trackId" in item and (type(item["trackId"]) is not int or item["trackId"] != tid):
+        return None
+    if "collectionId" in item:
+        collection = item["collectionId"]
+        if type(collection) is not int or collection <= 0 or (album and collection != album):
+            return None
+        album = collection
+    title = title_key(item["trackName"])
+    owners = registered.get(tid, set())
+    if tid in APPLE_VARIANTS:
+        expected_album, key, expected_title = APPLE_VARIANTS[tid]
+        if owners or (album and album != expected_album) or title != title_key(expected_title):
+            return None
+        return tid, "catalog_variant", [], key
+    if album in {PETA_ALBUM, WIESN_ALBUM}:
+        return None
+    if owners:
+        if len(owners) != 1:
+            return None
+        (slug, expected_album), = owners
+        if expected_album and album and expected_album != album:
+            return None
+        # The attested distribution alias belongs to this Apple recording only.
+        alias = (tid == 6784344573 and slug == "aiphad0c" and title == "dummy matter")
+        if not alias and title != title_key(rows[slug]["title"]):
+            return None
+    else:
+        # Preserve discovery of new releases. A shared version title alone
+        # cannot establish which recording was observed.
+        hits = matches(title, rows)
+        if not hits or title in VERSION_TITLES or tid == 6784344573:
+            return None
+        slug, = hits
+    return tid, "catalog_discovery", [slug], "signal:" + slug
 
 
 def evidence(url, provider, kind, slugs=(), source_date=None, target=None):
@@ -154,17 +256,22 @@ def apple(rows, country):
     if not isinstance(data.get("results"), list):
         raise ValueError("missing results")
     results = []
+    registered = registered_tracks(rows)
     for item in data["results"]:
         if (not isinstance(item, dict) or not matches_apple_artist(item.get("artistId"))
+                or item.get("kind", "song") != "song" or item.get("wrapperType", "track") != "track"
                 or not isinstance(item.get("artistName"), str) or norm(item["artistName"]) != norm(ARTIST)
                 or not isinstance(item.get("trackName"), str)):
             continue
-        slugs = matches(item["trackName"], rows)
-        if slugs:
+        resolved = apple_recording(item, country, rows, registered)
+        if resolved:
+            tid, kind, slugs, key = resolved
             entry = evidence(item.get("trackViewUrl"), "apple-" + country,
-                             "catalog_discovery", slugs, item.get("releaseDate"))
+                             kind, slugs, item.get("releaseDate"))
             if entry is not None:
                 entry["apple_artist_id"] = item["artistId"]
+                entry["apple_track_id"] = tid
+                entry["recording_key"] = key
                 results.append(entry)
     return results
 
@@ -179,6 +286,9 @@ def musicbrainz(rows):
         names = [entry.get("name", "") for entry in item.get("artist-credit", [])
                  if isinstance(entry, dict)]
         if not any(norm(name) == norm(ARTIST) for name in names):
+            continue
+        # No cross-provider recording ID exists for these shared titles.
+        if title_key(item.get("title")) in VERSION_TITLES:
             continue
         slugs = matches(item.get("title", ""), rows)
         identifier = item.get("id", "")
@@ -429,10 +539,21 @@ def merge_observations(values, previous, stamp):
     return sorted(fresh.values(), key=lambda x: x["url"]), ledger
 
 
+def reconcile_apple(values):
+    """Withhold conflicting recording assignments even across storefronts."""
+    keys = {}
+    for entry in values:
+        if "apple_track_id" in entry:
+            keys.setdefault(entry["apple_track_id"], set()).add(entry["recording_key"])
+    conflicts = {tid for tid, names in keys.items() if len(names) > 1}
+    return [e for e in values if e.get("apple_track_id") not in conflicts], len(conflicts)
+
+
 def report(rows, coverage, observations, previous, now, previous_report=None, permit=None):
     stamp = now.isoformat(timespec="seconds")
     brave_values = [e for e in observations if e["provider"] == "brave"]
     catalog_values = [e for e in observations if e["provider"] != "brave"]
+    catalog_values, conflicts = reconcile_apple(catalog_values)
     brave_urls = {e["url"] for e in brave_values}
     brave_candidates = {e["url"] for e in brave_values if e["kind"].endswith("_candidate")}
     # Only aggregate counts, never Brave URLs/snippets or historical identities.
@@ -451,6 +572,7 @@ def report(rows, coverage, observations, previous, now, previous_report=None, pe
             "independent_candidate", "playlist_candidate"} for e in relevant)
             else "not_verified")
     result = {"schema_version": 2, "checked_at_utc": stamp, "coverage": coverage,
+            "apple_conflicting_track_ids": conflicts,
             "brave_summary": {"unique_matched_urls": len(brave_urls),
                               "candidate_urls": len(brave_candidates),
                               "individual_results_retained": False,
@@ -503,6 +625,7 @@ def render(result):
              *[f"- HTTP error: {provider} {status} {code or '-'} ({count} queries)"
                for (provider, status, code), count in sorted(http_errors.items())],
              f"- Catalog URLs observed: {len(observations)}",
+             f"- Conflicting Apple track IDs withheld: {result.get('apple_conflicting_track_ids', 0)}",
              f"- New URLs relative to retained baseline: {sum(x['new'] for x in observations)}",
              ]
     execution = result.get("brave_execution")
