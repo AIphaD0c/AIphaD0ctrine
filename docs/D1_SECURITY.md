@@ -23,6 +23,32 @@
   and the three CodeQL jobs. A missing/invalid rules response blocks writes.
   Read-only monitoring, proposals and review issue triage remain available.
 
+## CodeQL comparison on pull requests
+
+D1 checks that `.github/workflows/codeql.yml` runs the same three scans on
+main pushes and pull requests. The `codeql` job uses `matrix.language` for
+the required check name, language and [analysis category](https://docs.github.com/en/code-security/reference/code-scanning/workflow-configuration-options#analysis-category).
+Changing a category can leave an older configuration on GitHub even after
+all three scan jobs succeed. D1 cannot inspect or retire that server state.
+
+The [switch to three languages](https://github.com/AIphaD0c/AIphaD0ctrine/commit/486374c2615591b0f21e2c33b719015f2c978307)
+replaced the implicit Python category `.github/workflows/codeql.yml:codeql`.
+If [the comparison warning](https://github.com/AIphaD0c/AIphaD0ctrine/runs/164490184819)
+names that exact configuration, perform this one-time check on `main`:
+
+1. In **Security and quality → Code scanning → Tool status → CodeQL**,
+   verify current results for `/language:python`, `/language:javascript-typescript`
+   and `/language:actions`. Keep all three. Check the last run, file and rule
+   coverage and alerts of the old Python configuration against its replacement.
+2. Stop if the old entry is absent, ambiguous, still active or has unexplained
+   findings or coverage gaps. Otherwise [delete only the obsolete configuration](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/manage-your-configuration/use-the-tools-status-page-for-code-scanning#removing-configurations)
+   without a language suffix. Review the alert impact before confirming.
+   This can change alert states. Re-running the affected analysis
+   [restores its configuration](https://github.blog/changelog/2023-03-10-delete-stale-code-scanning-configurations-to-close-outdated-alerts/).
+3. Check a fresh pull request analysis against main. Verify all three jobs
+   and the separate **CodeQL** comparison. Require a completed comparison
+   without a missing configuration and review any reported alerts.
+
 ## K1 and K2 — Owner review and delegated access
 
 Edit the existing active `D1-main-governance` ruleset on the default branch.
