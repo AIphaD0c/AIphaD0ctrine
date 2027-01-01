@@ -90,6 +90,47 @@ class PolicyTests(unittest.TestCase):
             with self.subTest(path=path.name):
                 self.assertEqual(policy.inspect_workflow(path.name, path.read_text()), [])
 
+    def test_codeql_comparison(self):
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/codeql.yml"
+        workflow = policy.yaml.load(path.read_text(), Loader=policy.StrictLoader)
+        job = workflow["jobs"]["codeql"]
+        matrix = job["strategy"]["matrix"]
+        init, analyze = [step for step in job["steps"]
+                         if step.get("uses", "").startswith("github/codeql-action/")]
+        # Matrix ordering and immutable action updates preserve the categories.
+        matrix["language"].reverse()
+        analyze["uses"] = "github/codeql-action/analyze@" + PIN
+        self.assertEqual(self.rules(policy.yaml.safe_dump(workflow), path.name), set())
+        for target, key, value in (
+            (workflow["on"], "pull_request", None),
+            (workflow["on"], "push", {"branches": ["dev"]}),
+            (job, "name", "CodeQL"),
+            (job, "if", "github.event_name == 'push'"),
+            (matrix, "language", ["python", "actions"]),
+            (matrix, "language", dict.fromkeys(matrix["language"], "invalid")),
+            (matrix, "exclude", [{"language": "python"}]),
+            (init["with"], "languages", "python"),
+            (init["with"], "queries", None),
+            (analyze, "if", "false"),
+            (analyze["with"], "upload", "never"),
+            (analyze["with"], "ref", "refs/heads/main"),
+            (analyze["with"], "skip-queries", "true"),
+            (analyze["with"], "category", None),
+            (analyze["with"], "category", ".github/workflows/codeql.yml:codeql"),
+            (analyze["with"], "category", "/language:${{ matrix.language }}/${{ github.ref }}"),
+            (workflow["jobs"], "codeql", None),
+        ):
+            with self.subTest(key=key, value=value):
+                original = target.copy()
+                if value is None:
+                    del target[key]
+                else:
+                    target[key] = value
+                raw = policy.yaml.safe_dump(workflow)
+                target.clear()
+                target.update(original)
+                self.assertIn("codeql_comparison_contract", self.rules(raw, path.name))
+
     def test_verified_history_step_required_for_both_baselines(self):
         for workflow in ("c1-link-monitor.yml", "c3-external-signals.yml"):
             raw = (Path(__file__).resolve().parents[1] / ".github/workflows" / workflow).read_text()
@@ -278,6 +319,7 @@ class PolicyTests(unittest.TestCase):
             (root / "example.txt").write_text("ghp_" + "Z" * 36)
             subprocess.run(["git", "-C", tmp, "add", "."], check=True)
             result = policy.inspect_repository(root)
+            self.assertIn(("missing_codeql_workflow", ".github/workflows/codeql.yml", "repository"), result)
             self.assertEqual({name for rule, name, _ in result if rule == "missing_d3_workflow"},
                              {".github/workflows/" + filename for filename, _ in policy.D3_TARGETS})
             self.assertIn(("carbon_codeowners_required", ".github/CODEOWNERS", "repository"), result)

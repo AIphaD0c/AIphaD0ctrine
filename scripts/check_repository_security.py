@@ -193,6 +193,36 @@ SCOPES = {"actions", "attestations", "checks", "contents", "deployments", "discu
           "security-events", "statuses", "artifact-metadata"}
 
 
+def codeql_comparison_valid(workflow):
+    """Keep the same three scan identities on main and pull requests."""
+    events = workflow.get("on", {})
+    job = workflow["jobs"].get("codeql", {})
+    strategy = job.get("strategy", {})
+    matrix = strategy.get("matrix", {})
+    language = "${{ matrix.language }}"
+    if (events.get("push") != {"branches": ["main"]}
+            or events.get("pull_request") not in ("", {})
+            or job.get("name") != "CodeQL (" + language + ")"
+            or strategy.get("fail-fast") != "false"
+            or set(matrix) != {"language"}
+            or not isinstance(matrix["language"], list)
+            or sorted(matrix["language"]) != ["actions", "javascript-typescript", "python"]):
+        return False
+    steps = [step for step in job.get("steps", [])
+             if step.get("uses", "").startswith("github/codeql-action/")]
+    if [step["uses"].partition("@")[0] for step in steps] != [
+            "github/codeql-action/init", "github/codeql-action/analyze"]:
+        return False
+    if any("if" in item or item.get("continue-on-error", "false") != "false"
+           for item in (job, *steps)):
+        return False
+    init, analyze = (step.get("with", {}) for step in steps)
+    return (init.get("languages") == language and init.get("queries") == "security-extended"
+            and set(analyze) <= {"category", "upload"}
+            and analyze.get("category") == "/language:" + language
+            and analyze.get("upload", "always") == "always")
+
+
 def writes(permissions):
     if not isinstance(permissions, dict):
         raise ValueError("permissions must be an explicit mapping")
@@ -236,6 +266,8 @@ def inspect_workflow(path, raw):
         if writes(inherited):
             add("workflow_level_write")
         filename = Path(path).name
+        if filename == "codeql.yml" and not codeql_comparison_valid(workflow):
+            add("codeql_comparison_contract", "codeql")
         defaults = {"contents", "pages"} if filename == "site.yml" else {"contents"}
         if any(v == "read" and k not in defaults for k, v in inherited.items()):
             add("unexpected_workflow_read_permissions")
@@ -338,6 +370,8 @@ def inspect_repository(root):
     if not files:
         findings.append(("no_workflows", ".github/workflows", "repository"))
     present = {path.name for path in files if path.is_file() and not path.is_symlink()}
+    if "codeql.yml" not in present:
+        findings.append(("missing_codeql_workflow", ".github/workflows/codeql.yml", "repository"))
     for missing in sorted({filename for filename, _ in D3_TARGETS} - present):
         findings.append(("missing_d3_workflow", ".github/workflows/" + missing, "repository"))
     for path in files:
