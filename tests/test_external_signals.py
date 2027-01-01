@@ -1,3 +1,5 @@
+import copy
+import json
 import io
 import sys
 from urllib.error import HTTPError
@@ -20,6 +22,121 @@ def rows():
     return {"heat": {"title": "HE@T", "vial": 6, "registered_release_links": []},
             "watch": {"title": "Watch", "vial": 6,
                       "registered_release_links": ["https://soundcloud.com/aipha-d0c/watch"]}}
+
+
+class RecordingIdentity(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        root = Path(__file__).resolve().parents[1]
+        cls.rows, _ = c3.catalog(root)
+        # Historical H6 is an independent fixture, never a runtime patch source.
+        cls.h6 = json.loads((root / "docs/H6_cross_platform_map.json").read_text())
+
+    def observed(self, items, country="fi", rows=None):
+        with patch.object(c3, "get_json", return_value={"results": items}) as get:
+            result = c3.apple(self.rows if rows is None else rows, country)
+        get.assert_called_once()
+        return result
+
+    @staticmethod
+    def track(title, tid, album=None, country="fi"):
+        path = f"album/title/{album}?i={tid}&uo=4" if album else f"song/title/{tid}"
+        return {"artistId": 6777230412, "artistName": "AIphaD0c", "trackName": title,
+                "trackId": tid, "trackViewUrl": f"https://music.apple.com/{country}/{path}"}
+
+    def test_operator_titles_do_not_collapse(self):
+        for title, expected in (("t=0", ["t-0"]), ("Ｔ → ０", ["t-to-0"]),
+                                ("t<0", []), ("t0", []), ("t 0", [])):
+            with self.subTest(title=title):
+                self.assertEqual(c3.matches(title, self.rows), expected)
+        self.assertEqual(c3.matches("Heat", {**rows(), "other": {"title": "HEAT"}}), [])
+
+    def test_all_reviewed_apple_recordings_in_isolation_and_together(self):
+        import maintenance_loop
+        cases = [(r["key"], r["platforms"]["apple_music"]) for r in self.h6["records"]
+                 if "apple_music" in r["platforms"]]
+        self.assertEqual(len(cases), 28)
+        for country in ("fi", "us"):
+            items = []
+            for key, source in cases:
+                tid = int(source["url"].split("/")[-1])
+                item = self.track(source["title"], tid, country=country)
+                items.append(item)
+                with self.subTest(key=key, country=country):
+                    entry, = self.observed([item], country)
+                    if key.startswith("signal:"):
+                        self.assertEqual(entry["signals"], [key.split(":")[1]])
+                        self.assertEqual(entry["kind"], "catalog_discovery")
+                    else:
+                        self.assertEqual(entry["signals"], [])
+                        self.assertEqual(entry["kind"], "catalog_variant")
+                        self.assertEqual(entry["recording_key"], key)
+            found = self.observed(items, country)
+            self.assertEqual(len(found), 28)
+            report = c3.report(copy.deepcopy(self.rows), [], found, [], NOW)
+            eligible = maintenance_loop.apple_rows(report)
+            self.assertEqual(len(eligible), 18)
+            self.assertTrue(all(len(ids) == 1 for ids in eligible.values()))
+            self.assertIn("6784344573", eligible["aiphad0c"])
+
+    def test_live_alone_never_marks_a_canonical_signal_observed(self):
+        import maintenance_loop
+        items = [self.track(t, tid, 6818471812) for t, tid in [
+            ("t<0", 6818471815), ("t=0", 6818472057), ("T → 0", 6818472061),
+            ("CxC", 6818472063), ("Heat Without Heirs", 6818472060)]]
+        for item in items:
+            with self.subTest(tid=item["trackId"]):
+                found = self.observed([item])
+                self.assertEqual(len(found), 1)
+                report = c3.report(copy.deepcopy(self.rows), [], found, [], NOW)
+                self.assertTrue(all(s["discovery"] == "not_observed_this_run"
+                                    for s in report["signals"].values()))
+                self.assertEqual(maintenance_loop.apple_rows(report), {})
+
+    def test_recording_conflicts_fail_closed(self):
+        original = self.track("t=0", 6777230647, 6777230646)
+        for item in [
+            dict(original, trackName="T → 0"), dict(original, trackId=6790744989),
+            dict(original, kind="music-video"), dict(original, wrapperType="collection"),
+            self.track("50me again", 6842369131, 6809206635),
+            dict(original, trackId="6777230647"), dict(original, trackId=True),
+            dict(original, collectionId=6818471812),
+            dict(original, trackViewUrl=original["trackViewUrl"] + "&i=6790744989"),
+            dict(original, trackViewUrl="https://example.com/fi/song/title/6777230647"),
+            self.track("t=0", 6777230647, 6818471812), self.track("t=0", 999),
+            self.track("t<0", 6777230647), self.track("CxC", 6818472063, 6809206635),
+            self.track("Dummy matter", 999), self.track("Sugar Cane", 999),
+            self.track("Watch", 999, 6818471812), self.track("Watch", 999, country="us"),
+            self.track("Watch", 6818472063), self.track("Watch", 6809206638),
+        ]:
+            with self.subTest(item=item):
+                self.assertEqual(self.observed([item]), [])
+        collision = copy.deepcopy(self.rows)
+        collision["t-to-0"]["registered_release_links"].append(original["trackViewUrl"])
+        self.assertEqual(self.observed([original], rows=collision), [])
+
+    def test_conflicting_new_track_withheld_across_storefronts(self):
+        import maintenance_loop
+        for country in ("fi", "us"):
+            found = self.observed([self.track("Watch", 999)])
+            found += self.observed([self.track("Micropenem", 999, country=country)], country)
+            report = c3.report(copy.deepcopy(self.rows), [], found, [], NOW)
+            self.assertEqual(report["apple_conflicting_track_ids"], 1)
+            self.assertEqual(report["observations"], [])
+            self.assertEqual(maintenance_loop.apple_rows(report), {})
+
+    def test_new_and_existing_vial6_tracks(self):
+        found = self.observed([self.track("50me again", 6842369131, 6842368885),
+                               self.track("Watch", 6842369133, 6842368885)])
+        self.assertEqual([x["signals"] for x in found], [["50me-again"], ["watch"]])
+
+    def test_musicbrainz_cannot_borrow_apple_identity(self):
+        titles = ["t<0", "t=0", "T → 0", "CxC", "Dummy matter", "Watch", "Heat"]
+        records = [{"artist-credit": [{"name": "AIphaD0c"}], "title": t,
+                    "id": f"00000000-0000-0000-0000-{i:012d}"} for i, t in enumerate(titles)]
+        with patch.object(c3, "get_json", return_value={"recordings": records}):
+            self.assertEqual([e["signals"] for e in c3.musicbrainz(self.rows)],
+                             [["watch"], ["heat"]])
 
 
 class ExternalSignals(unittest.TestCase):
